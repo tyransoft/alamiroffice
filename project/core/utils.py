@@ -11,11 +11,13 @@ from bl_extractor.pipeline import process_document
 from .models import *
 
 
-TESSERACT_CMD = getattr(
-    settings,
-    "TESSERACT_CMD",
-    r"C:\Program Files\Tesseract-OCR\tesseract.exe",
-)
+#TESSERACT_CMD = getattr(
+#    settings,
+#    "TESSERACT_CMD",
+#    r"C:\Program Files\Tesseract-OCR\tesseract.exe",
+#)
+
+TESSERACT_CMD = "/home/alameerl/micromamba/envs/ocr/bin/tesseract"
 
 SHIPMENT_EXPENSE_CATEGORY_NAME = "مصاريف الشحنات"
 
