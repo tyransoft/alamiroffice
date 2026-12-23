@@ -28,9 +28,15 @@ SECRET_KEY = 'django-insecure-0hqnm(5$-b_mmrb3ucvzhqj$w7z))sisgl03yqwyim&5tk=)^z
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
 
 
+ALLOWED_HOSTS = [
+    'system.alameer.ly',
+]
+
+CSRF_TRUSTED_ORIGINS = [
+    'https://system.alameer.ly',
+]
 # Application definition
 
 INSTALLED_APPS = [
@@ -107,25 +113,31 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # https://docs.djangoproject.com/en/6.1/topics/i18n/
 
-LANGUAGE_CODE = 'en-us'
+LANGUAGE_CODE = 'ar'
 
-TIME_ZONE = 'UTC'
+TIME_ZONE = 'Africa/Tripoli'
 
 USE_I18N = True
-
 USE_TZ = True
-
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
-STATIC_URL = '/static/'
 
-STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 
 STATICFILES_DIRS = [
     os.path.join(BASE_DIR, 'static'),
 ]
+
+
+STATIC_URL = '/static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+
+STATICFILES_DIRS = [
+    os.path.join(BASE_DIR, 'static'),
+]
+
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
@@ -143,18 +155,6 @@ MAILERS = {
     },
 }
 AUTH_PASSWORD_VALIDATORS = []
-
-CELERY_BROKER_URL = os.environ.get(
-    "CELERY_BROKER_URL",
-    "redis://localhost:6379/0",
-)
-CELERY_RESULT_BACKEND = CELERY_BROKER_URL
-CELERY_TASK_ALWAYS_EAGER = False
-OCR_LANGUAGES = os.environ.get(
-    "OCR_LANGUAGES",
-    "eng+tur+ara",
-)
-
 
 CACHES = {
     'default': {
