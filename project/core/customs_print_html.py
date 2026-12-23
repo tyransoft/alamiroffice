@@ -131,7 +131,7 @@ def build_declaration_html(shipment, calibrate=False, form=False, boxes=False):
     t2_supp = [t2_rest[i:i + cfg.SUPP_T2_ROWS] for i in range(0, len(t2_rest), cfg.SUPP_T2_ROWS)]
     n_supp = max(len(t1_supp), len(t2_supp))
     if calibrate and not n_supp:
-        n_supp = 1                     # للمعايرة فقط: لعرض صفحة المكمل
+        n_supp = 1                     
     h['4'] = 6
     pages = []
     body = ''.join(_field(1, spec, h.get(k, ''), k, calibrate) for k, spec in cfg.PAGE1_FIELDS.items())
@@ -149,14 +149,11 @@ def build_declaration_html(shipment, calibrate=False, form=False, boxes=False):
         pages.append(_page(2, body, bg_mode))
 
     bar = ('<div class="bar">'
-           '<b>الطباعة:</b> A4 والمقياس 100% وبدون هوامش. '
+           
            '<button onclick="window.print()">طباعة</button> '
-           '<a href="?">البيانات فقط (على النموذج الجاهز)</a> | '
-           '<a href="?form=1">النموذج مع البيانات (ورقة بيضاء)</a> | '
-           '<a href="?calibrate=1">معايرة (النموذج + البيانات)</a> | '
-           '<a href="?boxes=1">مربعات الخانات</a>'
-           + ('<br><b style="color:#f88">تنبيه: صور النموذج غير موجودة. ضع مجلد customs_forms (p1.jpg و p2.jpg) '
-              'بجانب ملف customs_print_html.py</b>' if missing else '')
+           
+           + ('<br><b style="color:#f88">تنبيه: صور النموذج غير موجودة.ع   (p1.jpg و p2.jpg) '
+              '</b>' if missing else '')
            + '</div>')
     return (f'<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">'
             f'<title>إقرار {escape(str(shipment.file_number))}</title><style>{CSS}</style></head>'

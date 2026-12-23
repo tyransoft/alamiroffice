@@ -52,7 +52,7 @@ def _parse_date(value):
 def dashboard(request):
     today = timezone.localdate()
 
-    start_date = _parse_date(request.GET.get('start_date')) or today.replace(month=1, day=1)
+    start_date = _parse_date(request.GET.get('start_date')) or today.replace(month=today.month, day=1)
     end_date   = _parse_date(request.GET.get('end_date')) or today
 
     shipments_qs = ShipmentFile.objects.filter(
@@ -70,12 +70,9 @@ def dashboard(request):
         shipment__in=shipments_qs,
     )
 
-    total_commission = _dec(
-        expenses_ship_qs.aggregate(s=Sum('commission'))['s']
-    )
 
-    total_revenue = total_invoices_revenue + total_commission
 
+    total_revenue = total_invoices_revenue 
 
     total_shipment_expenses = _dec(
         expenses_ship_qs.aggregate(s=Sum('due_amount'))['s']
@@ -90,7 +87,7 @@ def dashboard(request):
         general_expenses_qs.aggregate(s=Sum('amount'))['s']
     )
 
-    total_expenses = total_shipment_expenses + total_general_expenses
+    total_expenses =   total_general_expenses
 
 
     total_profit = total_revenue - total_expenses
@@ -140,7 +137,7 @@ def dashboard(request):
 
         c_invoice_rev = _dec(c_shipments.aggregate(s=Sum('total_invoice_amount'))['s'])
         c_commission = _dec(c_expenses.aggregate(s=Sum('commission'))['s'])
-        c_revenue = c_invoice_rev + c_commission
+        c_revenue = c_invoice_rev 
 
         c_exp = _dec(c_expenses.aggregate(s=Sum('due_amount'))['s'])
         c_profit = c_revenue - c_exp
@@ -164,9 +161,7 @@ def dashboard(request):
     shipment_stats = []
     for s in shipments_qs.select_related('customer')[:500]:
         s_exp = ShipmentExpense.objects.filter(shipment=s)
-        s_rev = _dec(s.total_invoice_amount or 0) + _dec(
-            s_exp.aggregate(s=Sum('commission'))['s']
-        )
+        s_rev = _dec(s.total_invoice_amount or 0) 
         s_exp_total = _dec(s_exp.aggregate(s=Sum('due_amount'))['s'])
         s_profit = s_rev - s_exp_total
         s_margin = Decimal('0')
@@ -217,7 +212,6 @@ def dashboard(request):
         'end_date': end_date,
 
         'total_invoices_revenue': total_invoices_revenue,
-        'total_commission': total_commission,
         'total_revenue': total_revenue,
 
         'total_shipment_expenses': total_shipment_expenses,
@@ -1331,8 +1325,7 @@ def shipment_file_update_view(request, pk):
             with transaction.atomic():
                 obj = form.save(commit=False)
                 obj.save()
-                shipment_file.notes = f"{shipment_file.notes}\nتم  تعديل الشحنة  من قبل : {request.user}"
-                shipment_file.save(update_fields=['notes', 'updated_at'])
+                
 
             log(request.user,f'تعديل شحنة رقم {shipment_file.file_number}   ')
             return redirect("shipment_list")  
@@ -1974,11 +1967,10 @@ def shipment_file_send_to_declaration_view(request, pk):
             shipment_file.delivery_order = delivery_order if delivery_order else "-"
             shipment_file.delivery_order_date = delivery_order_date if delivery_order_date else None
             shipment_file.current_stage = ShipmentFile.Stage.PREPARING_DECLARATION
-            shipment_file.notes = f"{shipment_file.notes}\nتم استلام امر التسليم من قبل : {request.user}"
             
 
             shipment_file.save(
-                update_fields=["delivery_order", "delivery_order_date", "notes", "updated_at","current_stage"]
+                update_fields=["delivery_order", "delivery_order_date", "updated_at","current_stage"]
             )
             log(request.user,f'تأكيد استلام امر التسليم للشحنة :{shipment_file.file_number}')
 
@@ -2034,8 +2026,7 @@ def shipment_file_submit_declaration_view(request, pk):
         with transaction.atomic():
             shipment_file.declared_at = declared_at
             shipment_file.current_stage = ShipmentFile.Stage.WAITING_RELEASE
-            shipment_file.notes = f"{shipment_file.notes}\nتم  تقديم الاقرار  من قبل : {request.user}"
-            shipment_file.save(update_fields=["declared_at","notes", "updated_at", "current_stage"])
+            shipment_file.save(update_fields=["declared_at", "updated_at", "current_stage"])
             log(request.user,f'تأكيد  تقديم الاقرار  للشحنة :{shipment_file.file_number}')
 
         messages.success(request, "تم تقديم الإقرار الجمركي، الشحنة الآن بانتظار الإفراج.")

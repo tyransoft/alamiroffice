@@ -41,7 +41,27 @@
           {{ form.address }}
           {% for e in form.address.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
         </div>
+  {% if not customer %}
 
+
+  <div class="form-row-3">
+    <div class="form-group highlight-box">
+      <label class="form-label">الدين الافتتاحي (د.ل)</label>
+      {{ form.lyd_debt_balance }}
+      {% for e in form.lyd_debt_balance.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+    </div>
+    <div class="form-group highlight-box">
+      <label class="form-label">الدين الافتتاحي (USD)</label>
+      {{ form.usd_debt_balance }}
+      {% for e in form.usd_debt_balance.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+    </div>
+    <div class="form-group highlight-box">
+      <label class="form-label">الدين الافتتاحي (EUR)</label>
+      {{ form.eur_debt_balance }}
+      {% for e in form.eur_debt_balance.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+    </div>
+  </div>
+  {% endif %}
         <div class="form-check">
           {{ form.is_active }}
           <label class="form-label" for="{{ form.is_active.id_for_label }}" style="margin:0;">نشط</label>

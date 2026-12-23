@@ -374,19 +374,83 @@ class CurrencyExchangeForm(forms.Form):
         rate = self.cleaned_data.get('exchange_rate') or Decimal('0')
         return (amount * rate).quantize(Decimal('0.01'))  
 
+
 class CustomerForm(forms.ModelForm):
+    lyd_debt_balance = forms.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        required=False,
+        initial=0,
+        label='الدين الافتتاحي (د.ل)',
+        widget=forms.NumberInput(attrs={
+            'class': 'form-control',
+            'step': '0.01',
+            'min': '0',
+            'placeholder': '0.00',
+        })
+    )
+
+    usd_debt_balance = forms.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        required=False,
+        initial=0,
+        label='الدين الافتتاحي (USD)',
+        widget=forms.NumberInput(attrs={
+            'class': 'form-control',
+            'step': '0.01',
+            'min': '0',
+            'placeholder': '0.00',
+        })
+    )
+
+    eur_debt_balance = forms.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        required=False,
+        initial=0,
+        label='الدين الافتتاحي (EUR)',
+        widget=forms.NumberInput(attrs={
+            'class': 'form-control',
+            'step': '0.01',
+            'min': '0',
+            'placeholder': '0.00',
+        })
+    )
+
     class Meta:
         model = Customer
-    
-        fields = ['full_name', 'phone', 'address','census_number', 'is_active']
+        fields = [
+            'full_name', 'phone', 'address', 'census_number', 'is_active',
+            'lyd_debt_balance', 'usd_debt_balance', 'eur_debt_balance',
+        ]
         widgets = {
-            'full_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'الاسم الكامل '}),
+            'full_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'الاسم الكامل'}),
             'phone': forms.TextInput(attrs={'class': 'form-control', 'placeholder': '09xxxxxxxx'}),
             'census_number': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'XXXX'}),
-
             'address': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'العنوان'}),
             'is_active': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        if self.instance and self.instance.pk:
+            for field_name in ('lyd_debt_balance', 'usd_debt_balance', 'eur_debt_balance'):
+                self.fields[field_name].disabled = True
+                self.fields[field_name].widget.attrs['readonly'] = True
+
+    def save(self, commit=True):
+        customer = super().save(commit=False)
+
+        if not customer.pk:
+            customer.lyd_debt_balance = self.cleaned_data.get('lyd_debt_balance') or Decimal('0')
+            customer.usd_debt_balance = self.cleaned_data.get('usd_debt_balance') or Decimal('0')
+            customer.eur_debt_balance = self.cleaned_data.get('eur_debt_balance') or Decimal('0')
+
+        if commit:
+            customer.save()
+        return customer
 
 
 class CustomerPaymentForm(forms.ModelForm):

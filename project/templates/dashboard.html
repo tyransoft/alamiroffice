@@ -34,28 +34,24 @@
       <div class="stat-icon"><i class="bi bi-cash-stack"></i></div>
       <div class="stat-number">{{ total_revenue|floatformat:0|intcomma }}</div>
       <div class="stat-label">إجمالي الإيرادات</div>
-      <div class="stat-sub">فواتير {{ total_invoices_revenue|floatformat:0|intcomma }} + عمولات {{ total_commission|floatformat:0|intcomma }}</div>
     </div>
 
     <div class="stat-card expense">
       <div class="stat-icon"><i class="bi bi-wallet2"></i></div>
       <div class="stat-number">{{ total_expenses|floatformat:0|intcomma }}</div>
       <div class="stat-label">إجمالي المصروفات</div>
-      <div class="stat-sub">شحنات {{ total_shipment_expenses|floatformat:0|intcomma }} + عامة {{ total_general_expenses|floatformat:0|intcomma }}</div>
     </div>
 
     <div class="stat-card profit {% if total_profit >= 0 %}positive{% else %}negative{% endif %}">
       <div class="stat-icon"><i class="bi bi-graph-up-arrow"></i></div>
       <div class="stat-number">{{ total_profit|floatformat:0|intcomma }}</div>
       <div class="stat-label">الأرباح</div>
-      <div class="stat-sub">الإيرادات − المصروفات</div>
     </div>
 
     <div class="stat-card margin {% if profit_margin >= 0 %}positive{% else %}negative{% endif %}">
       <div class="stat-icon"><i class="bi bi-speedometer2"></i></div>
       <div class="stat-number">{{ profit_margin|floatformat:1 }}%</div>
       <div class="stat-label">نسبة الربحية</div>
-      <div class="stat-sub">الربح ÷ الإيرادات</div>
     </div>
   </div>
 
@@ -65,28 +61,24 @@
       <div class="stat-icon"><i class="bi bi-box-seam"></i></div>
       <div class="stat-number">{{ total_shipments_count }}</div>
       <div class="stat-label">عدد الشحنات</div>
-      <div class="stat-sub">في الفترة المحددة</div>
     </div>
 
     <div class="stat-card purple">
       <div class="stat-icon"><i class="bi bi-people"></i></div>
       <div class="stat-number">{{ total_customers_count }}</div>
       <div class="stat-label">إجمالي العملاء</div>
-      <div class="stat-sub">كل العملاء المسجلين</div>
     </div>
 
     <div class="stat-card success">
       <div class="stat-icon"><i class="bi bi-hand-thumbs-up"></i></div>
       <div class="stat-number">{{ total_paid_customers|floatformat:0|intcomma }}</div>
       <div class="stat-label">تحصيلات العملاء</div>
-      <div class="stat-sub">في الفترة المحددة</div>
     </div>
 
     <div class="stat-card warning">
       <div class="stat-icon"><i class="bi bi-truck"></i></div>
       <div class="stat-number">{{ total_supplier_payments|floatformat:0|intcomma }}</div>
       <div class="stat-label">تسديدات الموردين</div>
-      <div class="stat-sub">في الفترة المحددة</div>
     </div>
   </div>
 
