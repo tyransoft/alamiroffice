@@ -11,11 +11,11 @@
   <div class="card" style="max-width:680px;">
 
     <div class="customer-strip">
-      <div class="customer-strip-avatar">{{ customer.full_name|first|upper }}</div>
+      
       <div class="customer-strip-info">
         <div class="customer-strip-name">{{ customer.full_name }}</div>
         <div class="customer-strip-meta">
-          {% if customer.phone %}<span><i class="bi bi-phone"></i> {{ customer.phone }}</span>{% endif %}
+          {% if customer.phone %}<span> {{ customer.phone }}</span>{% endif %}
         </div>
       </div>
 <div class="customer-strip-debt">
@@ -25,6 +25,9 @@
   </div>
   <div class="debt-value {% if customer.usd_debt_balance > 0 %}has-debt{% endif %}">
     {{ customer.usd_debt_balance|floatformat:2 }} USD
+  </div>
+    <div class="debt-value {% if customer.eur_debt_balance > 0 %}has-debt{% endif %}">
+    {{ customer.eur_debt_balance|floatformat:2 }} EUR
   </div>
 </div>
     </div>

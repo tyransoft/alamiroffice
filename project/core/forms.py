@@ -519,12 +519,7 @@ class CustomerPaymentForm(forms.ModelForm):
                 if old_field == debt_field:
                     current_debt += self.instance.amount
 
-            if amount > current_debt:
-                self.add_error(
-                    'amount',
-                    f'المبلغ أكبر من دين العميل بالعملة المختارة. '
-                    f'المتاح: {current_debt:.2f}'
-                )
+
 
         return cleaned
 
