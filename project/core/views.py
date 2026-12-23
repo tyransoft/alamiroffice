@@ -2453,8 +2453,6 @@ def shipment_expense_list(request):
     })
 
 
-
-
 @login_required
 def shipment_invoice_print(request, pk):
     shipment = get_object_or_404(ShipmentFile, pk=pk)
@@ -2497,23 +2495,57 @@ def shipment_invoice_print(request, pk):
             'total_amount': total_amount,
         })
 
-    grand_due = sum(r['total_due'] for r in rows)
-    grand_paid = sum(r['total_paid'] for r in rows)
-    grand_commission = sum(r['total_commission'] for r in rows)
-    grand_total = sum(r['total_amount'] for r in rows)
+    grand_total_expenses = sum(r['total_amount'] for r in rows)
+    grand_total_commission = sum(r['total_commission'] for r in rows)
+
+    fee_amount = _dec(shipment.fee_amount)
+
+    grand_grand_total = grand_total_expenses + grand_total_commission + fee_amount
+
+    exchange_rate = _dec(shipment.exchange_rate)
+    is_foreign_currency = shipment.currency != 'LYD'
+
+    def to_foreign(amount_lyd):
+        if not is_foreign_currency or exchange_rate <= 0:
+            return amount_lyd
+        return amount_lyd / exchange_rate
+
+    for r in rows:
+        r['total_amount_foreign'] = to_foreign(r['total_amount'])
+        r['total_commission_foreign'] = to_foreign(r['total_commission'])
+
+    fee_amount_foreign = to_foreign(fee_amount)
+    grand_total_expenses_foreign = to_foreign(grand_total_expenses)
+    grand_total_commission_foreign = to_foreign(grand_total_commission)
+    grand_grand_total_foreign = to_foreign(grand_grand_total)
+
+    customer = shipment.customer
+    customer_debts = {
+        'lyd': _dec(customer.lyd_debt_balance),
+        'usd': _dec(customer.usd_debt_balance),
+        'eur': _dec(customer.eur_debt_balance),
+    }
 
     context = {
         'shipment': shipment,
         'rows': rows,
-        'grand_due': grand_due,
-        'grand_paid': grand_paid,
-        'grand_commission': grand_commission,
-        'grand_total': grand_total,
+        'grand_total_expenses': grand_total_expenses,
+        'grand_total_commission': grand_total_commission,
+        'fee_amount': fee_amount,
+        'grand_grand_total': grand_grand_total,
+        'exchange_rate': exchange_rate,
+        'is_foreign_currency': is_foreign_currency,
+        'currency': shipment.currency,
+        'fee_amount_foreign': fee_amount_foreign,
+        'grand_total_expenses_foreign': grand_total_expenses_foreign,
+        'grand_total_commission_foreign': grand_total_commission_foreign,
+        'grand_grand_total_foreign': grand_grand_total_foreign,
+        'customer_debts': customer_debts,
+        'notes': shipment.notes,
         'lang': lang,
         'is_rtl': lang == 'ar',
     }
     return render(request, 'shipments/invoice_print.html', context)
-
 
 @login_required
 def supplier_list(request):

@@ -419,6 +419,10 @@
         {{ payment.amount|floatformat:2 }}
         {% if payment.wallet.currency == 'USD' %}
           <span class="amount-currency">دولار أمريكي</span>
+
+        {% elif payment.wallet.currency == 'EUR' %}  
+          <span class="amount-currency">يورو</span>
+
         {% else %}
           <span class="amount-currency">دينار</span>
         {% endif %}
@@ -428,13 +432,18 @@
     <!-- Details -->
     <div class="details-section">
       <table class="details-table">
-        <tr>
-          <td>الدين المتبقي بالدولار الأمريكي</td>
-          <td>{{ customer.usd_debt_balance|floatformat:2 }} دولار أمريكي</td>
-        </tr>
+        
         <tr>
           <td>الدين المتبقي بالدينار</td>
           <td>{{ customer.lyd_debt_balance|floatformat:2 }} دينار</td>
+        </tr>
+         <tr>
+          <td>الدين المتبقي باليورو</td>
+          <td>{{ customer.eur_debt_balance|floatformat:2 }} يورو</td>
+        </tr>
+        <tr>
+          <td>الدين المتبقي بالدولار الأمريكي</td>
+          <td>{{ customer.usd_debt_balance|floatformat:2 }} دولار أمريكي</td>
         </tr>
         <tr>
           <td>تمت العملية بواسطة</td>

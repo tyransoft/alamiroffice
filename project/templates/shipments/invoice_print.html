@@ -86,15 +86,21 @@
     vertical-align: middle;
   }
   .expenses-table tbody tr:nth-child(even) { background: #f7faf9; }
-  .expenses-table .cat-row td {
+  .expenses-table .amount { font-weight: 700; white-space: nowrap; }
+  .expenses-table .zero { color: #999; }
+
+  /* صف إجمالي المصروفات */
+  .expenses-table .subtotal-row td {
     background: #eef2f0;
     font-weight: 700;
     color: #123D32;
-    text-align: {% if is_rtl %}right{% else %}left{% endif %};
+    border-top: 2px solid #123D32;
+    text-align: center;
   }
-  .expenses-table .cat-row td:first-child { padding-{% if is_rtl %}right{% else %}left{% endif %}: 10px; }
-  .expenses-table .amount { font-weight: 700; white-space: nowrap; }
-  .expenses-table .zero { color: #999; }
+  .expenses-table .subtotal-row td:first-child {
+    text-align: {% if is_rtl %}right{% else %}left{% endif %};
+    padding-{% if is_rtl %}right{% else %}left{% endif %}: 10px;
+  }
 
   /* ═══ 总计 ═══ */
   .totals-box {
@@ -104,7 +110,7 @@
   }
   .totals-table {
     border-collapse: collapse;
-    min-width: 260px;
+    min-width: 320px;
     font-size: 10pt;
   }
   .totals-table td {
@@ -114,6 +120,60 @@
   .totals-table .label { background: #eef2f0; font-weight: 700; color: #123D32; }
   .totals-table .value { font-weight: 800; text-align: {% if is_rtl %}left{% else %}right{% endif %}; }
   .totals-table .grand td { background: #123D32; color: #fff; font-size: 11pt; }
+
+  /* الملاحظات */
+  .notes-box {
+    margin: 14px 0;
+    padding: 10px 12px;
+    border: 1px solid #c8d2cd;
+    border-radius: 6px;
+    background: #f7faf9;
+    font-size: 9pt;
+  }
+  .notes-title {
+    font-weight: 800;
+    color: #123D32;
+    margin-bottom: 4px;
+    font-size: 9.5pt;
+  }
+  .notes-content {
+    color: #333;
+    line-height: 1.6;
+  }
+
+  /* ديون العميل */
+  .customer-debts-box {
+    margin: 14px 0;
+    padding: 10px 12px;
+    border: 1px solid #c8d2cd;
+    border-radius: 6px;
+    background: #fdf6f6;
+    font-size: 9pt;
+  }
+  .debts-title {
+    font-weight: 800;
+    color: #8b1e1e;
+    margin-bottom: 6px;
+    font-size: 9.5pt;
+  }
+  .debts-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .debts-table td {
+    padding: 4px 8px;
+    border: 1px solid #e0c8c8;
+  }
+  .debts-table .label {
+    background: #f7eaea;
+    font-weight: 700;
+    color: #8b1e1e;
+    width: 50%;
+  }
+  .debts-table .value {
+    text-align: center;
+    font-weight: 700;
+  }
 
   .signature-area {
     display: flex;
@@ -140,71 +200,74 @@
     body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .expenses-table { page-break-inside: avoid; }
     .totals-box { page-break-inside: avoid; }
+    .notes-box { page-break-inside: avoid; }
+    .customer-debts-box { page-break-inside: avoid; }
   }
+
   /* ═══ أزرار الطباعة (تختفي عند الطباعة) ═══ */
-.print-actions {
-  position: fixed;
-  bottom: 24px;
-  left: 24px;
-  display: flex;
-  gap: 10px;
-  z-index: 999;
-  font-family: 'Tajawal', 'Segoe UI', Tahoma, sans-serif;
-}
-.btn-print,
-.btn-back {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 44px;
-  padding: 0 20px;
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 700;
-  border-radius: 12px;
-  border: none;
-  cursor: pointer;
-  text-decoration: none;
-  transition: all 0.2s;
-  box-shadow: 0 4px 14px rgba(18, 61, 50, 0.2);
-}
-.btn-print {
-  background: linear-gradient(135deg, #26966F 0%, #1e6b4f 100%);
-  color: #fff;
-}
-.btn-print:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 6px 18px rgba(38, 150, 111, 0.4);
-}
-.btn-back {
-  background: #fff;
-  color: #5e6e66;
-  border: 1.5px solid #e8eeeb;
-}
-.btn-back:hover {
-  background: #f1f4f2;
-  color: #123D32;
-}
-.btn-print i,
-.btn-back i {
-  font-size: 16px;
-}
-
-
-/* ═══ إخفاء الأزرار عند الطباعة ═══ */
-@media print {
-  .no-print,
   .print-actions {
-    display: none !important;
+    position: fixed;
+    bottom: 24px;
+    left: 24px;
+    display: flex;
+    gap: 10px;
+    z-index: 999;
+    font-family: 'Tajawal', 'Segoe UI', Tahoma, sans-serif;
   }
-  body {
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
+  .btn-print,
+  .btn-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 20px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s;
+    box-shadow: 0 4px 14px rgba(18, 61, 50, 0.2);
   }
-}
+  .btn-print {
+    background: linear-gradient(135deg, #26966F 0%, #1e6b4f 100%);
+    color: #fff;
+  }
+  .btn-print:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(38, 150, 111, 0.4);
+  }
+  .btn-back {
+    background: #fff;
+    color: #5e6e66;
+    border: 1.5px solid #e8eeeb;
+  }
+  .btn-back:hover {
+    background: #f1f4f2;
+    color: #123D32;
+  }
+  .btn-print i,
+  .btn-back i {
+    font-size: 16px;
+  }
+
+  @media print {
+    .no-print,
+    .print-actions {
+      display: none !important;
+    }
+    body {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+  }
 </style>
 </head>
 <body>
+
+<!-- ═══ أزرار الطباعة ═══ -->
 <div class="no-print print-actions">
   <button type="button" class="btn-print" onclick="window.print()">
     <i class="bi bi-printer"></i> طباعة
@@ -213,6 +276,8 @@
     <i class="bi bi-arrow-right"></i> رجوع
   </a>
 </div>
+
+<!-- ═══ رأس الفاتورة ═══ -->
 <div class="invoice-header">
   <div class="header-left">
     <div class="logo-placeholder">A</div>
@@ -232,10 +297,12 @@
   </div>
 </div>
 
+<!-- ═══ العنوان ═══ -->
 <div class="invoice-title">
   {% if lang == 'ar' %}فاتورة مصاريف{% elif lang == 'en' %}Expense Invoice{% else %}Masraf Faturası{% endif %}
 </div>
 
+<!-- ═══ معلومات الشحنة ═══ -->
 <div class="info-grid">
   <div class="info-row">
     <span class="info-label">{% if lang == 'ar' %}رقم الفاتورة{% elif lang == 'en' %}Invoice No{% else %}Fatura No{% endif %}:</span>
@@ -263,59 +330,123 @@
   </div>
 </div>
 
+<!-- ═══ جدول الفئات ═══ -->
 <table class="expenses-table">
   <thead>
     <tr>
-      <th style="width:35px;">{% if lang == 'ar' %}م{% elif lang == 'en' %}#{% else %}No{% endif %}</th>
-      <th style="width:28%;">{% if lang == 'ar' %}البيان{% elif lang == 'en' %}Description{% else %}Açıklama{% endif %}</th>
-      <th style="width:14%;">{% if lang == 'ar' %}دينار{% elif lang == 'en' %}LYD{% else %}LYD{% endif %}</th>
-      <th style="width:14%;">{% if lang == 'ar' %}درهم{% elif lang == 'en' %}AED{% else %}AED{% endif %}</th>
+      <th style="width:8%;">{% if lang == 'ar' %}م{% elif lang == 'en' %}#{% else %}No{% endif %}</th>
+      <th style="width:42%;">{% if lang == 'ar' %}اسم الفئة{% elif lang == 'en' %}Category{% else %}Kategori{% endif %}</th>
+      <th style="width:25%;">{% if lang == 'ar' %}إجمالي القيمة (LYD){% elif lang == 'en' %}Total (LYD){% else %}Toplam (LYD){% endif %}</th>
+      {% if is_foreign_currency %}
+      <th style="width:25%;">{{ currency }}</th>
+      {% endif %}
     </tr>
   </thead>
   <tbody>
     {% for row in rows %}
-    <tr class="cat-row">
-      <td colspan="4">{{ row.category_name }}</td>
-    </tr>
-    {% for exp in row.expenses %}
     <tr>
       <td>{{ forloop.counter }}</td>
-      <td style="text-align:{% if is_rtl %}right{% else %}left{% endif %};">
-        {{ exp.description|default:exp.category.name }}
+      <td style="text-align:{% if is_rtl %}right{% else %}left{% endif %}; font-weight:700;">
+        {{ row.category_name }}
       </td>
-      <td class="amount {% if not exp.total_amount %}zero{% endif %}">
-        {{ exp.total_amount|floatformat:2|intcomma }}
+      <td class="amount {% if not row.total_amount %}zero{% endif %}">
+        {{ row.total_amount|floatformat:2|intcomma }}
       </td>
-      <td class="amount zero">—</td>
+      {% if is_foreign_currency %}
+      <td class="amount">{{ row.total_amount_foreign|floatformat:2|intcomma }}</td>
+      {% endif %}
     </tr>
-    {% endfor %}
     {% empty %}
     <tr>
-      <td colspan="4" style="text-align:center;padding:20px;color:#999;">
+      <td colspan="{% if is_foreign_currency %}4{% else %}3{% endif %}" style="text-align:center;padding:20px;color:#999;">
         {% if lang == 'ar' %}لا توجد مصاريف مسجلة{% elif lang == 'en' %}No expenses recorded{% else %}Kayıtlı masraf yok{% endif %}
       </td>
     </tr>
     {% endfor %}
+
+    {% if rows %}
+    <tr class="subtotal-row">
+      <td colspan="2" style="text-align:{% if is_rtl %}right{% else %}left{% endif %};">
+        {% if lang == 'ar' %}إجمالي المصروفات{% elif lang == 'en' %}Total Expenses{% else %}Toplam Masraflar{% endif %}
+      </td>
+      <td class="amount">{{ grand_total_expenses|floatformat:2|intcomma }}</td>
+      {% if is_foreign_currency %}
+      <td class="amount">{{ grand_total_expenses_foreign|floatformat:2|intcomma }}</td>
+      {% endif %}
+    </tr>
+    {% endif %}
   </tbody>
 </table>
 
+<!-- ═══ الإجماليات الشاملة ═══ -->
 <div class="totals-box">
   <table class="totals-table">
     <tr>
-      <td class="label">{% if lang == 'ar' %}المستحق{% elif lang == 'en' %}Due{% else %}Borç{% endif %}</td>
-      <td class="value">{{ grand_due|floatformat:2|intcomma }} LYD</td>
+      <td class="label">{% if lang == 'ar' %}إجمالي المصروفات{% elif lang == 'en' %}Total Expenses{% else %}Toplam Masraflar{% endif %}</td>
+      <td class="value">{{ grand_total_expenses|floatformat:2|intcomma }} LYD</td>
+      {% if is_foreign_currency %}
+      <td class="value">{{ grand_total_expenses_foreign|floatformat:2|intcomma }} {{ currency }}</td>
+      {% endif %}
     </tr>
     <tr>
-      <td class="label">{% if lang == 'ar' %}المدفوع{% elif lang == 'en' %}Paid{% else %}Ödenen{% endif %}</td>
-      <td class="value">{{ grand_paid|floatformat:2|intcomma }} LYD</td>
+      <td class="label">{% if lang == 'ar' %}إجمالي العمولات{% elif lang == 'en' %}Total Commission{% else %}Toplam Komisyon{% endif %}</td>
+      <td class="value">{{ grand_total_commission|floatformat:2|intcomma }} LYD</td>
+      {% if is_foreign_currency %}
+      <td class="value">{{ grand_total_commission_foreign|floatformat:2|intcomma }} {{ currency }}</td>
+      {% endif %}
     </tr>
     <tr>
-      <td class="label">{% if lang == 'ar' %}العمولة{% elif lang == 'en' %}Commission{% else %}Komisyon{% endif %}</td>
-      <td class="value">{{ grand_commission|floatformat:2|intcomma }} LYD</td>
+      <td class="label">{% if lang == 'ar' %}الأتعاب{% elif lang == 'en' %}Fees{% else %}Ücretler{% endif %}</td>
+      <td class="value">{{ fee_amount|floatformat:2|intcomma }} LYD</td>
+      {% if is_foreign_currency %}
+      <td class="value">{{ fee_amount_foreign|floatformat:2|intcomma }} {{ currency }}</td>
+      {% endif %}
     </tr>
+
+    {% if is_foreign_currency %}
+    <tr>
+      <td class="label">{% if lang == 'ar' %}سعر الصرف{% elif lang == 'en' %}Exchange Rate{% else %}Döviz Kuru{% endif %}</td>
+      <td class="value" colspan="2">{{ exchange_rate|floatformat:2|intcomma }} LYD / {{ currency }}</td>
+    </tr>
+    {% endif %}
+
     <tr class="grand">
-      <td class="label">{% if lang == 'ar' %}الإجمالي{% elif lang == 'en' %}Grand Total{% else %}Genel Toplam{% endif %}</td>
-      <td class="value">{{ grand_total|floatformat:2|intcomma }} LYD</td>
+      <td class="label">{% if lang == 'ar' %}الإجمالي الشامل{% elif lang == 'en' %}Grand Total{% else %}Genel Toplam{% endif %}</td>
+      <td class="value">{{ grand_grand_total|floatformat:2|intcomma }} LYD</td>
+      {% if is_foreign_currency %}
+      <td class="value">{{ grand_grand_total_foreign|floatformat:2|intcomma }} {{ currency }}</td>
+      {% endif %}
+    </tr>
+  </table>
+</div>
+
+<!-- ═══ الملاحظات ═══ -->
+{% if notes %}
+<div class="notes-box">
+  <div class="notes-title">
+    {% if lang == 'ar' %}ملاحظات{% elif lang == 'en' %}Notes{% else %}Notlar{% endif %}
+  </div>
+  <div class="notes-content">{{ notes|linebreaksbr }}</div>
+</div>
+{% endif %}
+
+<!-- ═══ ديون العميل ═══ -->
+<div class="customer-debts-box">
+  <div class="debts-title">
+    {% if lang == 'ar' %}ديون العميل{% elif lang == 'en' %}Customer Debts{% else %}Müşteri Borçları{% endif %}
+  </div>
+  <table class="debts-table">
+    <tr>
+      <td class="label">{% if lang == 'ar' %}دينار ليبي{% elif lang == 'en' %}LYD{% else %}LYD{% endif %}</td>
+      <td class="value">{{ customer_debts.lyd|floatformat:2|intcomma }}</td>
+    </tr>
+    <tr>
+      <td class="label">{% if lang == 'ar' %}دولار أمريكي{% elif lang == 'en' %}USD{% else %}USD{% endif %}</td>
+      <td class="value">{{ customer_debts.usd|floatformat:2|intcomma }}</td>
+    </tr>
+    <tr>
+      <td class="label">{% if lang == 'ar' %}يورو{% elif lang == 'en' %}EUR{% else %}EUR{% endif %}</td>
+      <td class="value">{{ customer_debts.eur|floatformat:2|intcomma }}</td>
     </tr>
   </table>
 </div>
@@ -323,12 +454,8 @@
 <div class="signature-area">
   <div class="signature-box">
     <div class="signature-line"></div>
-    <div>{% if lang == 'ar' %}المحاسب{% elif lang == 'en' %}Accountant{% else %}Muhasebe{% endif %}</div>
   </div>
-  <div class="signature-box">
-    <div class="signature-line"></div>
-    <div>{% if lang == 'ar' %}المدير{% elif lang == 'en' %}Manager{% else %}Müdür{% endif %}</div>
-  </div>
+
 </div>
 
 <div class="invoice-footer">
