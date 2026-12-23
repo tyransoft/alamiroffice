@@ -15,7 +15,7 @@
       <h2 class="page-title">تسديدات العملاء</h2>
     </div>
     <div class="page-header-actions">
-      <a href="{% url 'customer_payment_create' %}" class="btn btn-primary">
+      <a href="{% url 'payment_create' %}" class="btn btn-primary">
         تسديد جديد
       </a>
     </div>
@@ -92,7 +92,7 @@
             <div class="payment-card-amount">{{ p.amount|floatformat:2|intcomma }} د.ل</div>
           </div>
           <div class="payment-card-actions">
-            <a href="{% url 'customer_payment_delete' p.pk %}" class="btn btn-outline btn-sm btn-danger-outline"
+            <a href="{% url 'payment_delete' p.pk %}" class="btn btn-outline btn-sm btn-danger-outline"
                data-confirm="هل أنت متأكد من حذف هذا التسديد؟">
               حذف
             </a>
@@ -102,8 +102,6 @@
         <div class="empty-state">
           <div class="empty-icon"></div>
           <h5>لا توجد تسديدات</h5>
-          <p class="text-muted" style="font-size:14px;">ابدأ بتسديد جديد</p>
-          <a href="{% url 'customer_payment_create' %}" class="btn btn-primary mt-3">تسديد جديد</a>
         </div>
         {% endfor %}
       </div>
@@ -153,7 +151,7 @@
               </td>
               <td>
                 <div class="action-buttons">
-                  <a href="{% url 'customer_payment_delete' p.pk %}" class="btn btn-outline btn-sm btn-danger-outline"
+                  <a href="{% url 'payment_delete' p.pk %}" class="btn btn-outline btn-sm btn-danger-outline"
                      data-confirm="هل أنت متأكد من حذف هذا التسديد؟">
                     حذف
                   </a>
@@ -166,8 +164,6 @@
                 <div class="empty-state">
                   <div class="empty-icon"></div>
                   <h5>لا توجد تسديدات</h5>
-                  <p class="text-muted" style="font-size:14px;">ابدأ بتسديد جديد</p>
-                  <a href="{% url 'customer_payment_create' %}" class="btn btn-primary mt-3">تسديد جديد</a>
                 </div>
               </td>
             </tr>
