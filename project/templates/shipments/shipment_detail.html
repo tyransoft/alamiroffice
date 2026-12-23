@@ -91,14 +91,11 @@
           <i class="bi bi-file-earmark-text"></i> طباعة الإقرار
         </a>
         {% endif %}
-        {% if invoice %}
-        <a href="{% url 'commercial_invoice_print' shipment.pk %}" target="_blank" class="btn btn-outline btn-sm">
-          <i class="bi bi-receipt"></i> طباعة الفاتورة
-        </a>
-        {% endif %}
+        {% if shipment.status == 'open' %}
         <button type="button" class="btn btn-outline btn-sm" id="openFinalInvoiceBtn">
-  <i class="bi bi-file-earmark-text"></i> طباعة الفاتورة النهائية
-</button>
+         <i class="bi bi-file-earmark-text"></i> طباعة الفاتورة النهائية
+        </button>
+        {% endif %}
       </div>
     </div>
 

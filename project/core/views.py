@@ -48,6 +48,8 @@ def _parse_date(value):
         return None
 
 
+from decimal import Decimal
+
 @login_required
 def dashboard(request):
     today = timezone.localdate()
@@ -60,24 +62,29 @@ def dashboard(request):
         created_at__date__lte=end_date,
     ).exclude(status=ShipmentFile.FileStatus.CANCELLED)
 
+    # ═══ الإيراد: من الشحنات فقط (يشمل العمولة) ═══
     total_invoices_revenue = _dec(
         shipments_qs.aggregate(s=Sum('total_invoice_amount'))['s']
     )
+    total_revenue = total_invoices_revenue
 
+    # ═══ مصروفات الشحنات (بدون عمولة) ═══
     expenses_ship_qs = ShipmentExpense.objects.filter(
         expense_date__gte=start_date,
         expense_date__lte=end_date,
         shipment__in=shipments_qs,
     )
 
-
-
-    total_revenue = total_invoices_revenue 
-
-    total_shipment_expenses = _dec(
-        expenses_ship_qs.aggregate(s=Sum('due_amount'))['s']
+    # مجموع (total_amount - commission) لكل مصروف شحنة
+    ship_exp_no_comm = _dec(
+        expenses_ship_qs.aggregate(
+            s=Sum('total_amount') - Sum('commission')
+        )['s']
     )
+    # ملاحظة: إذا كان total_amount لا يشمل العمولة، استخدم Sum('total_amount') فقط
+    # وإذا كان due_amount هو المصروف بدون عمولة، استخدم Sum('due_amount')
 
+    # ═══ المصروفات العامة فقط ═══
     general_expenses_qs = Expense.objects.filter(
         expense_date__gte=start_date,
         expense_date__lte=end_date,
@@ -87,15 +94,16 @@ def dashboard(request):
         general_expenses_qs.aggregate(s=Sum('amount'))['s']
     )
 
-    total_expenses =   total_general_expenses
+    # ═══ إجمالي المصروفات = مصروفات الشحنات (بدون عمولة) + المصروفات العامة ═══
+    total_expenses = ship_exp_no_comm + total_general_expenses
 
-
+    # ═══ الربح ═══
     total_profit = total_revenue - total_expenses
     profit_margin = Decimal('0')
     if total_revenue > 0:
         profit_margin = (total_profit / total_revenue) * Decimal('100')
 
-
+    # ═══ التصنيفات ═══
     ship_cat = (
         expenses_ship_qs
         .values('category__name')
@@ -124,6 +132,7 @@ def dashboard(request):
         reverse=True,
     )[:10]
 
+    # ═══ إحصائيات العملاء ═══
     customers = Customer.objects.all()
     customer_stats = []
 
@@ -136,10 +145,12 @@ def dashboard(request):
         )
 
         c_invoice_rev = _dec(c_shipments.aggregate(s=Sum('total_invoice_amount'))['s'])
-        c_commission = _dec(c_expenses.aggregate(s=Sum('commission'))['s'])
-        c_revenue = c_invoice_rev 
+        c_revenue = c_invoice_rev
 
-        c_exp = _dec(c_expenses.aggregate(s=Sum('due_amount'))['s'])
+        # مصروفات العميل من الشحنات بدون عمولة
+        c_exp = _dec(
+            c_expenses.aggregate(s=Sum('total_amount') - Sum('commission'))['s']
+        )
         c_profit = c_revenue - c_exp
 
         margin = Decimal('0')
@@ -157,12 +168,16 @@ def dashboard(request):
 
     customer_stats.sort(key=lambda x: x['margin'], reverse=True)
 
-
+    # ═══ إحصائيات الشحنات ═══
     shipment_stats = []
     for s in shipments_qs.select_related('customer')[:500]:
         s_exp = ShipmentExpense.objects.filter(shipment=s)
-        s_rev = _dec(s.total_invoice_amount or 0) 
-        s_exp_total = _dec(s_exp.aggregate(s=Sum('due_amount'))['s'])
+        s_rev = _dec(s.total_invoice_amount or 0)
+
+        # مصروف الشحنة بدون عمولة
+        s_exp_total = _dec(
+            s_exp.aggregate(s=Sum('total_amount') - Sum('commission'))['s']
+        )
         s_profit = s_rev - s_exp_total
         s_margin = Decimal('0')
         if s_rev > 0:
@@ -178,7 +193,7 @@ def dashboard(request):
     shipment_stats.sort(key=lambda x: x['profit'], reverse=True)
     top_shipments = shipment_stats[:10]
 
-
+    # ═══ الخزينة ═══
     wallets = Wallets.objects.filter(is_active=True)
     total_treasury = _dec(wallets.aggregate(s=Sum('balance'))['s'])
 
@@ -188,10 +203,8 @@ def dashboard(request):
             treasury_by_currency.get(w.currency, Decimal('0')) + _dec(w.balance)
         )
 
-  
     monthly_data = _build_monthly_chart(start_date, end_date)
 
- 
     total_shipments_count = shipments_qs.count()
     total_customers_count = Customer.objects.count()
     total_paid_customers = _dec(
@@ -214,7 +227,7 @@ def dashboard(request):
         'total_invoices_revenue': total_invoices_revenue,
         'total_revenue': total_revenue,
 
-        'total_shipment_expenses': total_shipment_expenses,
+        'total_shipment_expenses': ship_exp_no_comm,
         'total_general_expenses': total_general_expenses,
         'total_expenses': total_expenses,
 
@@ -237,7 +250,6 @@ def dashboard(request):
         'monthly_chart': monthly_data,
     }
     return render(request, 'dashboard.html', context)
-
 
 def _build_monthly_chart(start_date, end_date):
  
@@ -1975,7 +1987,7 @@ def shipment_file_send_to_declaration_view(request, pk):
             log(request.user,f'تأكيد استلام امر التسليم للشحنة :{shipment_file.file_number}')
 
         messages.success(request, "تم تأكيد استلام امر التسليم")
-        return redirect("shipment_list")
+        return redirect("shipment_detail",shipment_file.pk)
 
     return render(
         request,
@@ -2030,7 +2042,7 @@ def shipment_file_submit_declaration_view(request, pk):
             log(request.user,f'تأكيد  تقديم الاقرار  للشحنة :{shipment_file.file_number}')
 
         messages.success(request, "تم تقديم الإقرار الجمركي، الشحنة الآن بانتظار الإفراج.")
-        return redirect("shipment_list")
+        return redirect("shipment_detail",shipment_file.pk)
 
    
     return render(
@@ -2096,7 +2108,7 @@ def _compute_preview(shipment, expenses_base):
 @transaction.atomic
 def shipment_finalize(request, pk):
     shipment = get_object_or_404(ShipmentFile, pk=pk)
-
+    customer = get_object_or_404(Customer,pk=shipment.customer.pk)
     expenses_qs = ShipmentExpense.objects.filter(shipment=shipment)
     expenses_base = _dec(
         expenses_qs.aggregate(s=Sum('total_amount'))['s']
@@ -2167,12 +2179,19 @@ def shipment_finalize(request, pk):
                 shipment.usd_total_invoice_amount = usd_total
                 shipment.eur_total_invoice_amount = eur_total
 
+                ZERO = Decimal('0.00')
+
+                customer.lyd_debt_balance = (customer.lyd_debt_balance or ZERO) + (shipment.total_invoice_amount or ZERO)
+                customer.usd_debt_balance = (customer.usd_debt_balance or ZERO) + (shipment.usd_total_invoice_amount or ZERO)
+                customer.eur_debt_balance = (customer.eur_debt_balance or ZERO) + (shipment.eur_total_invoice_amount or ZERO)
+                
+                customer.save(update_fields=['lyd_debt_balance', 'usd_debt_balance', 'eur_debt_balance'])
+ 
                 shipment.current_stage = ShipmentFile.Stage.COMPLETED
                 shipment.status = ShipmentFile.FileStatus.CLOSED
                 if not shipment.closed_at:
                     shipment.closed_at = timezone.now()
 
-                shipment.notes = f"{shipment.notes}\nتم انهاء الشحنة من قبل : {request.user}"
                 shipment.save()
 
 
