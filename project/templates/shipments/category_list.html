@@ -1,0 +1,465 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}تصنيفات مصاريف الشحنات{% endblock %}
+{% block page_title %}تصنيفات مصاريف الشحنات{% endblock %}
+{% block page_title_breadcrumb %}تصنيفات مصاريف الشحنات{% endblock %}
+{% block nav_shipment_expenses %}active{% endblock %}
+
+{% block content %}
+<div class="categories-page">
+
+  <div class="page-header">
+    <div class="page-header-left">
+      <h2 class="page-title">تصنيفات مصاريف الشحنات</h2>
+    </div>
+    <div class="page-header-actions">
+      <a href="{% url 'shipment_expense_list' %}" class="btn btn-outline">
+        <i class="bi bi-arrow-right"></i>
+        <span class="btn-text">رجوع للمصاريف</span>
+      </a>
+      <a href="{% url 'shipment_expense_category_create' %}" class="btn btn-primary">
+        <i class="bi bi-plus-lg"></i>
+        <span class="btn-text">إضافة تصنيف</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title">التصنيفات</span>
+        <span class="badge badge-primary">{{ page_obj.paginator.count }}</span>
+      </div>
+    </div>
+
+    <div class="card-body" style="padding:0;">
+
+      <div class="mobile-categories-view">
+        {% for c in page_obj %}
+        <div class="category-card-mobile">
+          <div class="category-card-header">
+            <div class="category-card-info">
+              <div class="category-card-name">{{ c.name }}</div>
+              <div class="category-card-meta">
+                {% if c.is_active %}
+                  <span class="badge badge-success">نشط</span>
+                {% else %}
+                  <span class="badge badge-danger">غير نشط</span>
+                {% endif %}
+                {% if c.expenses_count > 0 %}
+                  <span class="badge badge-info">{{ c.expenses_count }} مصروف</span>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+          <div class="category-card-actions">
+            <a href="{% url 'shipment_expense_category_update' c.pk %}" class="btn btn-outline btn-sm">
+              <i class="bi bi-pencil"></i> تعديل
+            </a>
+            <a href="{% url 'shipment_expense_category_delete' c.pk %}" class="btn btn-outline btn-sm btn-danger-outline"
+               data-confirm="هل أنت متأكد من حذف هذا التصنيف؟">
+              <i class="bi bi-trash"></i> حذف
+            </a>
+          </div>
+        </div>
+        {% empty %}
+        <div class="empty-state">
+          <div class="empty-icon"><i class="bi bi-tags"></i></div>
+          <h5>لا توجد تصنيفات</h5>
+          <p class="text-muted" style="font-size:14px;">ابدأ بإضافة تصنيف جديد</p>
+          <a href="{% url 'shipment_expense_category_create' %}" class="btn btn-primary mt-3">إضافة تصنيف</a>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="desktop-categories-view categories-table-wrap">
+        <table class="erp-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>اسم التصنيف</th>
+              <th>عدد المصاريف المرتبطة</th>
+              <th>الحالة</th>
+              <th>الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for c in page_obj %}
+            <tr>
+              <td>{{ forloop.counter0|add:page_obj.start_index }}</td>
+              <td>
+                <div class="fw-bold">{{ c.name }}</div>
+              </td>
+              <td>
+                {% if c.expenses_count > 0 %}
+                  <span class="badge badge-info">{{ c.expenses_count }}</span>
+                {% else %}
+                  <span class="text-muted">—</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if c.is_active %}
+                  <span class="badge badge-success">نشط</span>
+                {% else %}
+                  <span class="badge badge-danger">غير نشط</span>
+                {% endif %}
+              </td>
+              <td>
+                <div class="action-buttons">
+                  <a href="{% url 'shipment_expense_category_update' c.pk %}" class="btn btn-outline btn-sm">
+                    <i class="bi bi-pencil"></i> تعديل
+                  </a>
+                  <a href="{% url 'shipment_expense_category_delete' c.pk %}" class="btn btn-outline btn-sm btn-danger-outline"
+                     data-confirm="هل أنت متأكد من حذف هذا التصنيف؟">
+                    <i class="bi bi-trash"></i> حذف
+                  </a>
+                </div>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="5">
+                <div class="empty-state">
+                  <div class="empty-icon"><i class="bi bi-tags"></i></div>
+                  <h5>لا توجد تصنيفات</h5>
+                  <p class="text-muted" style="font-size:14px;">ابدأ بإضافة تصنيف جديد</p>
+                  <a href="{% url 'shipment_expense_category_create' %}" class="btn btn-primary mt-3">إضافة تصنيف</a>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+
+    {% if page_obj.has_other_pages %}
+    <div class="pagination-container">
+      <nav>
+        <ul class="pagination">
+          {% if page_obj.has_previous %}
+          <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if q %}&q={{ q }}{% endif %}{% if status %}&status={{ status }}{% endif %}">السابق</a>
+          </li>
+          {% else %}
+          <li class="page-item disabled">
+            <span class="page-link">السابق</span>
+          </li>
+          {% endif %}
+          <li class="page-item active">
+            <span class="page-link">{{ page_obj.number }}</span>
+          </li>
+          {% if page_obj.has_next %}
+          <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if q %}&q={{ q }}{% endif %}{% if status %}&status={{ status }}{% endif %}">التالي</a>
+          </li>
+          {% else %}
+          <li class="page-item disabled">
+            <span class="page-link">التالي</span>
+          </li>
+          {% endif %}
+        </ul>
+      </nav>
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+
+<style>
+  .categories-page { width: 100%; }
+
+  .page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .page-title { font-size: 20px; font-weight: 800; color: #123D32; margin: 0; }
+  .page-header-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .filter-card {
+    background: #fff;
+    border: 1px solid #e8eeeb;
+    border-radius: 16px;
+    padding: 18px 20px;
+    box-shadow: 0 2px 10px rgba(18, 61, 50, 0.05);
+    margin-bottom: 20px;
+  }
+  .filter-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: flex-end;
+  }
+  .filter-form .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+    min-width: 160px;
+  }
+  .filter-form .form-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #5e6e66;
+  }
+  .filter-form .form-control {
+    width: 100%;
+    padding: 10px 12px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 13px;
+    color: #2d3a34;
+    background: #f7faf9;
+    border: 1.5px solid #e8eeeb;
+    border-radius: 10px;
+    transition: all 0.2s;
+  }
+  .filter-form .form-control:focus {
+    outline: none;
+    border-color: #26966F;
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(38, 150, 111, 0.12);
+  }
+  .filter-actions {
+    display: flex;
+    gap: 8px;
+    align-items: flex-end;
+  }
+  .filter-actions .btn { height: 42px; padding: 0 20px; font-size: 13px; }
+
+  .card {
+    background: #fff;
+    border-radius: 16px;
+    border: 1px solid #e8eeeb;
+    box-shadow: 0 2px 12px rgba(18, 61, 50, 0.06);
+    overflow: hidden;
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 20px 24px;
+    background: #fff;
+    border-bottom: 1px solid #eef2f0;
+  }
+  .card-header-left { display: flex; align-items: center; gap: 10px; }
+  .card-title { font-size: 17px; font-weight: 700; color: #123D32; margin: 0; }
+
+  .badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 26px; height: 24px; padding: 0 10px;
+    font-size: 12px; font-weight: 700; border-radius: 999px;
+    white-space: nowrap;
+  }
+  .badge-primary { background: #e6f7ef; color: #1e6b4f; border: 1px solid #c6ecda; }
+  .badge-success { background: #e6f7ef; color: #1e6b4f; }
+  .badge-danger { background: #fdecec; color: #c0392b; }
+  .badge-info { background: #e8f1fb; color: #1e5b8b; border: 1px solid #c2dcf2; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 8px;
+    height: 42px; padding: 0 20px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 14px; font-weight: 700;
+    border-radius: 12px;
+    border: none; cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #26966F 0%, #1e6b4f 100%);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(38, 150, 111, 0.28);
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(38, 150, 111, 0.4); color: #fff; }
+  .btn-outline { background: transparent; color: #5e6e66; border: 1.5px solid #e8eeeb; }
+  .btn-outline:hover { background: #f1f4f2; color: #123D32; border-color: #c8d2cd; }
+  .btn-sm { height: 36px; padding: 0 14px; font-size: 13px; }
+  .btn-danger-outline { color: #c0392b; border-color: #f5c6c6; }
+  .btn-danger-outline:hover { background: #fdecec; color: #c0392b; border-color: #f5c6c6; }
+
+  .erp-table { width: 100%; border-collapse: collapse; }
+  .erp-table thead th {
+    text-align: right; padding: 14px 18px;
+    background: #f1f4f2;
+    font-size: 13px; font-weight: 700;
+    color: #5e6e66;
+    border-bottom: 1px solid #e0e6e3;
+    white-space: nowrap;
+  }
+  .erp-table tbody td {
+    padding: 14px 18px;
+    font-size: 14px; color: #2d3a34;
+    border-bottom: 1px solid #f1f4f2;
+    vertical-align: middle;
+  }
+  .erp-table tbody tr:last-child td { border-bottom: none; }
+  .erp-table tbody tr:hover { background: #f0faf5; }
+
+  .categories-table-wrap { width: 100%; overflow: visible; }
+  .categories-table-wrap .erp-table { width: 100%; table-layout: fixed; }
+  .categories-table-wrap .erp-table thead th,
+  .categories-table-wrap .erp-table tbody td {
+    padding: 12px 10px;
+    white-space: normal;
+    word-break: break-word;
+  }
+  .categories-table-wrap .erp-table th:last-child,
+  .categories-table-wrap .erp-table td:last-child {
+    width: 190px;
+    text-align: center;
+  }
+
+  .action-buttons {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .action-buttons .btn-sm { padding: 0 10px; height: 34px; font-size: 12px; }
+
+  .fw-bold { font-weight: 700; color: #123D32; }
+  .text-muted { color: #8a9a93; }
+
+  .mobile-categories-view { display: none; padding: 12px; gap: 12px; flex-direction: column; }
+
+  .category-card-mobile {
+    background: #fff;
+    border: 1px solid #e8eeeb;
+    border-radius: 12px;
+    padding: 14px 16px;
+    transition: all 0.2s;
+  }
+  .category-card-mobile:hover {
+    border-color: #26966F;
+    box-shadow: 0 2px 8px rgba(18, 61, 50, 0.08);
+  }
+  .category-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .category-card-info { flex: 1; min-width: 0; }
+  .category-card-name {
+    font-weight: 700;
+    font-size: 15px;
+    color: #123D32;
+    margin-bottom: 6px;
+  }
+  .category-card-meta {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .category-card-actions {
+    display: flex;
+    gap: 8px;
+    border-top: 1px solid #f1f4f2;
+    padding-top: 12px;
+    justify-content: flex-end;
+  }
+  .category-card-actions .btn { flex: 1; }
+
+  .empty-state { text-align: center; padding: 40px 20px; }
+  .empty-icon { font-size: 48px; margin-bottom: 12px; color: #c8d2cd; }
+  .empty-state h5 { font-size: 18px; color: #123D32; margin-bottom: 4px; font-weight: 700; }
+
+  .pagination-container {
+    display: flex;
+    justify-content: center;
+    padding: 18px 0;
+    border-top: 1px solid #eef2f0;
+  }
+  .pagination {
+    display: flex;
+    gap: 6px;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .pagination .page-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 38px;
+    height: 38px;
+    padding: 0 14px;
+    border: 1.5px solid #e8eeeb;
+    border-radius: 10px;
+    color: #5e6e66;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    transition: all 0.2s;
+    background: #fff;
+  }
+  .pagination .page-link:hover {
+    background: #f1f4f2;
+    border-color: #26966F;
+    color: #1e6b4f;
+  }
+  .pagination .active .page-link {
+    background: linear-gradient(135deg, #26966F 0%, #1e6b4f 100%);
+    color: #fff;
+    border-color: transparent;
+  }
+  .pagination .disabled .page-link {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  @media (max-width: 768px) {
+    .desktop-categories-view { display: none !important; }
+    .mobile-categories-view { display: flex !important; }
+
+    .page-header { flex-direction: column; align-items: stretch; }
+    .page-header-actions { justify-content: stretch; }
+    .page-header-actions .btn { flex: 1; }
+
+    .filter-form { flex-direction: column; align-items: stretch; }
+    .filter-form .form-group { min-width: unset; }
+    .filter-actions { flex-direction: column; }
+    .filter-actions .btn { width: 100%; }
+
+    .card-header {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 12px;
+      padding: 16px 18px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .page-title { font-size: 17px; }
+    .card-header { padding: 14px 16px; }
+    .card-title { font-size: 15px; }
+  }
+
+  @media (min-width: 769px) {
+    .desktop-categories-view { display: block !important; }
+    .mobile-categories-view { display: none !important; }
+  }
+</style>
+
+<script>
+(function () {
+  document.addEventListener('click', function (e) {
+    const el = e.target.closest('[data-confirm]');
+    if (el && !confirm(el.getAttribute('data-confirm'))) {
+      e.preventDefault();
+    }
+  });
+})();
+</script>
+{% endblock %}

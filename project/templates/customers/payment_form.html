@@ -1,0 +1,264 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block page_title_breadcrumb %}{{ customer.full_name }}{% endblock %}
+{% block nav_clients %}active{% endblock %}
+
+{% block content %}
+<div class="form-page">
+  <div class="card" style="max-width:680px;">
+
+    <div class="customer-strip">
+      <div class="customer-strip-avatar">{{ customer.full_name|first|upper }}</div>
+      <div class="customer-strip-info">
+        <div class="customer-strip-name">{{ customer.full_name }}</div>
+        <div class="customer-strip-meta">
+          {% if customer.phone %}<span><i class="bi bi-phone"></i> {{ customer.phone }}</span>{% endif %}
+        </div>
+      </div>
+<div class="customer-strip-debt">
+  <div class="debt-label">الدين المتبقي</div>
+  <div class="debt-value {% if customer.lyd_debt_balance > 0 %}has-debt{% endif %}">
+    {{ customer.lyd_debt_balance|floatformat:2 }} LYD
+  </div>
+  <div class="debt-value {% if customer.usd_debt_balance > 0 %}has-debt{% endif %}">
+    {{ customer.usd_debt_balance|floatformat:2 }} USD
+  </div>
+</div>
+    </div>
+
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title">
+          {% if payment %}تعديل دفعة{% else %}إضافة دفعة جديدة{% endif %}
+        </span>
+      </div>
+    </div>
+
+    <div class="card-body">
+      <form method="post" novalidate>
+        {% csrf_token %}
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label">المبلغ *</label>
+            {{ form.amount }}
+            {% for e in form.amount.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">تاريخ التسديد *</label>
+            {{ form.payment_date }}
+            {% for e in form.payment_date.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+          </div>
+        </div>
+
+<div class="form-group">
+  <label class="form-label">العملة *</label>
+  {{ form.currency }}
+  {% for e in form.currency.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+</div>
+
+<div class="form-group">
+  <label class="form-label">المحفظة *</label>
+  {{ form.wallet }}
+  {% for e in form.wallet.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+ 
+</div>
+        <div class="form-group">
+          <label class="form-label">ملاحظات</label>
+          {{ form.notes }}
+          {% for e in form.notes.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+        </div>
+
+        {% if form.non_field_errors %}
+        <div class="alert alert-danger">
+          {% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}
+        </div>
+        {% endif %}
+
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-check-lg"></i> حفظ
+          </button>
+          <a href="{% url 'customer_payments' customer.pk %}" class="btn btn-outline">إلغاء</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<style>
+  .form-page { width: 100%; }
+
+  .card {
+    background: #fff; border-radius: 16px;
+    border: 1px solid #e8eeeb;
+    box-shadow: 0 2px 12px rgba(18, 61, 50, 0.06);
+    overflow: hidden;
+  }
+
+  /* Strip */
+  .customer-strip {
+    display: flex; align-items: center; gap: 14px;
+    padding: 18px 22px;
+    background: linear-gradient(135deg, #f0faf5 0%, #e6f7ef 100%);
+    border-bottom: 1px solid #c6ecda;
+    flex-wrap: wrap;
+  }
+  .customer-strip-avatar {
+    width: 48px; height: 48px; border-radius: 50%;
+    background: #26966F; color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 20px; flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(38, 150, 111, 0.3);
+  }
+  .customer-strip-info { flex: 1; min-width: 140px; }
+  .customer-strip-name { font-weight: 700; font-size: 16px; color: #123D32; }
+  .customer-strip-meta {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 12px; color: #5e6e66; margin-top: 2px;
+  }
+  .customer-strip-debt { text-align: left; flex-shrink: 0; }
+  .debt-label { font-size: 11px; color: #5e6e66; font-weight: 500; }
+  .debt-value { font-size: 18px; font-weight: 800; color: #123D32; }
+  .debt-value.has-debt { color: #c0392b; }
+
+  .card-header { padding: 18px 24px; border-bottom: 1px solid #eef2f0; }
+  .card-title { font-size: 16px; font-weight: 700; color: #123D32; }
+  .card-body { padding: 24px; }
+
+  /* Form */
+  .form-row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .form-group { margin-bottom: 18px; }
+  .form-label {
+    display: block; font-size: 13px; font-weight: 600;
+    color: #2d3a34; margin-bottom: 6px;
+  }
+  .form-control {
+    width: 100%; padding: 11px 14px;
+    font-family: 'Tajawal', sans-serif; font-size: 14px;
+    color: #2d3a34; background: #f7faf9;
+    border: 1.5px solid #e8eeeb; border-radius: 10px;
+    transition: all 0.2s;
+  }
+  .form-control:focus {
+    outline: none; border-color: #26966F;
+    background: #fff; box-shadow: 0 0 0 4px rgba(38, 150, 111, 0.12);
+  }
+  .form-error { color: #c0392b; font-size: 12px; margin-top: 4px; }
+  .form-hint {
+    display: flex; align-items: center; gap: 6px;
+    color: #8a9a93; font-size: 12px; margin-top: 6px;
+  }
+  .form-hint i { color: #26966F; font-size: 13px; }
+
+  /* Info note */
+  .info-note {
+    background: #f0faf5;
+    border: 1px solid #c6ecda;
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    color: #1e6b4f;
+  }
+  .info-note i { font-size: 16px; margin-left: 4px; vertical-align: middle; }
+  .info-note span { font-weight: 700; }
+  .info-note ul {
+    margin: 8px 0 0 0;
+    padding-right: 20px;
+    color: #2d3a34;
+  }
+  .info-note li { margin-bottom: 4px; line-height: 1.5; }
+  .info-note li:last-child { margin-bottom: 0; }
+
+  /* Alert */
+  .alert {
+    padding: 12px 16px; border-radius: 10px;
+    font-size: 13px; margin-bottom: 14px;
+  }
+  .alert-danger { background: #fdecec; color: #c0392b; border: 1px solid #f5c6c6; }
+
+  /* Actions */
+  .form-actions {
+    display: flex; gap: 10px;
+    margin-top: 10px;
+    padding-top: 18px;
+    border-top: 1px solid #f1f4f2;
+  }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 8px;
+    height: 42px; padding: 0 20px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 14px; font-weight: 700;
+    border-radius: 12px;
+    border: none; cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #26966F 0%, #1e6b4f 100%);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(38, 150, 111, 0.28);
+  }
+  .btn-primary:hover { transform: translateY(-1px); color: #fff; }
+  .btn-outline { background: transparent; color: #5e6e66; border: 1.5px solid #e8eeeb; }
+  .btn-outline:hover { background: #f1f4f2; color: #123D32; }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .form-row-2 { grid-template-columns: 1fr; gap: 0; }
+    .card-body { padding: 18px; }
+    .card-header { padding: 14px 18px; }
+    .customer-strip { padding: 14px 18px; }
+    .customer-strip-debt { width: 100%; text-align: right; padding-top: 10px; border-top: 1px dashed #c6ecda; }
+    .form-actions { flex-direction: column-reverse; }
+    .form-actions .btn { width: 100%; }
+  }
+</style>
+<script>
+(function () {
+  'use strict';
+
+  const walletCurrencies = {
+    {% for w in form.fields.wallet.queryset %}
+      "{{ w.id }}": "{{ w.currency }}"{% if not forloop.last %},{% endif %}
+    {% endfor %}
+  };
+
+  const currencySelect = document.getElementById('id_currency');
+  const walletSelect   = document.getElementById('id_wallet');
+
+  function filterWallets() {
+    if (!currencySelect || !walletSelect) return;
+    const cur = currencySelect.value;
+
+    Array.from(walletSelect.options).forEach(function (opt) {
+      if (!opt.value) return; 
+      const matches = walletCurrencies[opt.value] === cur;
+      opt.hidden = !matches;
+      opt.disabled = !matches;
+    });
+
+    const current = walletSelect.value;
+    if (current && walletCurrencies[current] !== cur) {
+      walletSelect.value = '';
+    }
+  }
+
+  if (currencySelect) {
+    currencySelect.addEventListener('change', filterWallets);
+    filterWallets();
+  }
+})();
+</script>
+{% endblock %}

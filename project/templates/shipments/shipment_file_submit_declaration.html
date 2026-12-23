@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block page_title_breadcrumb %}{{ title }}{% endblock %}
+{% block nav_shipments %}active{% endblock %}
+
+{% block content %}
+<div class="shipment-create-page">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title">تقديم الإقرار الجمركي</span>
+        <small class="card-subtitle">
+          رقم الملف: {{ shipment_file.file_number }}
+          — الحالة الحالية: {{ shipment_file.get_current_stage_display }}
+        </small>
+      </div>
+      <div class="card-header-right">
+        <a href="{% url 'shipment_list' %}" class="btn btn-outline">
+          <i class="bi bi-arrow-right"></i>
+          <span class="btn-text">العودة للقائمة</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="card-body" style="padding:24px;">
+      <form method="post" class="create-form">
+        {% csrf_token %}
+
+        {% if messages %}
+          {% for message in messages %}
+            <div class="alert-err">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="id_declared_at" class="form-label">
+              تاريخ تقديم الإقرار الجمركي <span class="req">*</span>
+            </label>
+            <input type="date"
+                   id="id_declared_at"
+                   name="declared_at"
+                   class="form-control"
+                   value="{{ declared_at|date:'Y-m-d' }}">
+            {% if errors.declared_at %}
+              <div class="field-error">{{ errors.declared_at }}</div>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-top:16px;">
+          <label class="form-label">بيانات الشحنة</label>
+          <div class="info-box">
+            <div><strong>العميل:</strong> {{ shipment_file.customer }}</div>
+            <div><strong>طريقة الشحن:</strong> {{ shipment_file.get_transport_type_display }}</div>
+            <div><strong>رقم أمر التسليم:</strong> {{ shipment_file.delivery_order|default:"—" }}</div>
+            <div><strong>تاريخ أمر التسليم:</strong> {{ shipment_file.delivery_order_date|date:"Y-m-d"|default:"—" }}</div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <a href="{% url 'shipment_list' %}" class="btn btn-outline">
+            <i class="bi bi-x-circle"></i>
+            <span class="btn-text">إلغاء</span>
+          </a>
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-check2-circle"></i>
+            <span class="btn-text">تقديم الإقرار</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<style>
+  .shipment-create-page { width: 100%; }
+  .card {
+    background: #fff;
+    border-radius: 16px;
+    border: 1px solid #e8eeeb;
+    box-shadow: 0 2px 12px rgba(18, 61, 50, 0.06);
+    overflow: hidden;
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 24px;
+    border-bottom: 1px solid #eef2f0;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .card-header-left { display: flex; flex-direction: column; gap: 4px; }
+  .card-title { font-size: 17px; font-weight: 700; color: #123D32; }
+  .card-subtitle { font-size: 12.5px; color: #5d736c; font-weight: 600; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  @media (max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-label { font-size: 13.5px; font-weight: 700; color: #123D32; }
+  .req { color: #c62828; }
+  .form-control {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid #d5e0db;
+    border-radius: 10px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 14px;
+    color: #123D32;
+    background: #fff;
+  }
+  .form-control:focus {
+    outline: none;
+    border-color: #26966F;
+    box-shadow: 0 0 0 3px rgba(38, 150, 111, 0.14);
+  }
+  .alert-err {
+    padding: 12px 16px;
+    border-radius: 10px;
+    background: #fdecec;
+    color: #9e1c1c;
+    margin-bottom: 16px;
+    font-weight: 700;
+  }
+  .field-error {
+    color: #c0392b;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .info-box {
+    background: #f6faf8;
+    border: 1px solid #e1ece7;
+    border-radius: 10px;
+    padding: 12px 16px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    font-size: 13.5px;
+    color: #123D32;
+  }
+  @media (max-width: 768px) { .info-box { grid-template-columns: 1fr; } }
+  .form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 24px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 42px;
+    padding: 0 20px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s ease;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #26966F 0%, #1e6b4f 100%);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(38, 150, 111, 0.28);
+  }
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(38, 150, 111, 0.4);
+    color: #fff;
+  }
+  .btn-outline {
+    background: transparent;
+    color: #123D32;
+    border: 1px solid #cfe0d9;
+  }
+  .btn-outline:hover { background: #f1f4f2; }
+</style>
+{% endblock %}

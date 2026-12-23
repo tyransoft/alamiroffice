@@ -1,0 +1,654 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}الخزينة{% endblock %}
+{% block page_title %}الخزينة{% endblock %}
+{% block page_title_breadcrumb %}الخزينة{% endblock %}
+{% block nav_treasury %}active{% endblock %}
+
+{% block content %}
+<div class="treasury-page">
+
+  <div class="currency-summary">
+
+    <div class="currency-card count-card">
+      <div class="currency-card-head">
+        <span class="currency-flag"><i class="bi bi-wallet2"></i></span>
+        <span class="currency-name">المحافظ</span>
+      </div>
+      <div class="currency-total">{{ wallets.count }}</div>
+      <div class="currency-label">إجمالي المحافظ</div>
+    </div>
+
+    {% for row in currency_summary %}
+    <div class="currency-card">
+      <div class="currency-card-head">
+        <span class="currency-flag">{{ row.code }}</span>
+        <span class="currency-name">{{ row.label }}</span>
+      </div>
+
+      <div class="currency-total">{{ row.total|floatformat:2 }}</div>
+      <div class="currency-label">إجمالي الرصيد</div>
+
+      <div class="currency-split">
+        <div class="split-item cash">
+          <i class="bi bi-cash-stack"></i>
+          <div>
+            <div class="split-value">{{ row.cash|floatformat:2 }}</div>
+            <div class="split-label">نقدي</div>
+          </div>
+        </div>
+        <div class="split-item bank">
+          <i class="bi bi-bank"></i>
+          <div>
+            <div class="split-value">{{ row.bank|floatformat:2 }}</div>
+            <div class="split-label">بنكي</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title">المحافظ</span>
+        <span class="badge badge-primary">{{ wallets.count }}</span>
+      </div>
+      <div class="card-header-right">
+        <a href="{% url 'transactions_list' %}" class="btn btn-outline">
+          <i class="bi bi-list-check"></i> الحركات المالية
+        </a>
+        <a href="{% url 'currency_exchange' %}" class="btn btn-outline">
+         <i class="bi bi-currency-exchange"></i>
+         <span class="btn-text">صرف عملة</span>
+        </a>
+        <a href="{% url 'wallet_transfer' %}" class="btn btn-outline">
+          <i class="bi bi-arrow-left-right"></i>
+          <span class="btn-text">نقل رصيد</span>
+        </a>
+        <a href="{% url 'wallet_create' %}" class="btn btn-primary">
+          <i class="bi bi-plus-lg"></i>
+          <span class="btn-text">محفظة جديدة</span>
+        </a>
+      </div>
+    </div>
+    <div class="card-body" style="padding:0;overflow:hidden;">
+
+      <div class="mobile-wallets-view">
+        {% for w in wallets %}
+        <div class="wallet-card-mobile">
+          <div class="wallet-card-header">
+            <div class="wallet-icon {% if w.kind == 'cash' %}cash{% else %}bank{% endif %}">
+              <i class="bi {% if w.kind == 'cash' %}bi-cash-stack{% else %}bi-bank{% endif %}"></i>
+            </div>
+            <div class="wallet-card-info">
+              <div class="wallet-card-name">{{ w.name }}</div>
+              <div class="wallet-card-kind">{{ w.get_kind_display }} · {{ w.get_currency_display }}</div>
+              <div class="wallet-card-kind">
+                {% if w.is_active %}
+                <span class="badge badge-success">مفعل</span>
+                {% else %}
+                <span class="badge badge-danger">معطل</span>
+                {% endif %}
+              </div>
+            </div>
+            <div class="wallet-card-balance">{{ w.balance|floatformat:2 }} {{ w.currency }}</div>
+          </div>
+          <div class="wallet-card-actions">
+            <a href="{% url 'wallet_transaction' w.id %}" class="btn btn-primary btn-sm">
+              <i class="bi bi-arrow-left-right"></i> حركة
+            </a>
+            <a href="{% url 'wallet_activate' w.id %}" class="btn btn-outline btn-sm" data-confirm="هل أنت متأكد من تفعيل/تعطيل المحفظة؟">
+              <i class="bi bi-power"></i> {{ w.is_active|yesno:"تعطيل,تفعيل" }}
+            </a>
+            <a href="{% url 'wallet_edit' w.pk %}" class="btn btn-outline btn-sm">
+              <i class="bi bi-pencil"></i> تعديل
+            </a>
+            <a href="{% url 'wallet_add_balance' w.pk %}" class="btn btn-primary btn-sm">
+              <i class="bi bi-plus-lg"></i> إضافة رصيد
+            </a>
+          </div>
+        </div>
+        {% empty %}
+        <div class="empty-state">
+          <div class="empty-icon"><i class="bi bi-wallet2"></i></div>
+          <h5>لا توجد محافظ بعد</h5>
+          <a href="{% url 'wallet_create' %}" class="btn btn-primary mt-3">إضافة محفظة</a>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="table-responsive desktop-wallets-view">
+        <table class="erp-table">
+          <thead>
+            <tr>
+              <th>المحفظة</th>
+              <th>النوع</th>
+              <th>العملة</th>
+              <th>الرصيد</th>
+              <th>الحالة</th>
+              <th>الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for w in wallets %}
+            <tr>
+              <td>
+                <div class="wallet-cell">
+                  <div class="wallet-icon {% if w.kind == 'cash' %}cash{% else %}bank{% endif %}">
+                    <i class="bi {% if w.kind == 'cash' %}bi-cash-stack{% else %}bi-bank{% endif %}"></i>
+                  </div>
+                  <div class="fw-bold">{{ w.name }}</div>
+                </div>
+              </td>
+              <td>
+                <span class="badge {% if w.kind == 'cash' %}badge-primary{% else %}badge-info{% endif %}">
+                  {{ w.get_kind_display }}
+                </span>
+              </td>
+              <td>
+                <span class="badge badge-info">{{ w.get_currency_display }}</span>
+              </td>
+              <td>
+                <span class="balance-value">{{ w.balance|floatformat:2 }} {{ w.currency }}</span>
+              </td>
+              <td>
+                {% if w.is_active %}
+                <span class="badge badge-success">مفعل</span>
+                {% else %}
+                <span class="badge badge-danger">معطل</span>
+                {% endif %}
+              </td>
+              <td>
+                <div class="actions-dropdown">
+                  <button type="button" class="btn btn-outline btn-sm dropdown-toggle-btn" data-dropdown-toggle>
+                    <i class="bi bi-three-dots-vertical"></i>
+                  </button>
+                  <div class="dropdown-menu dropdown-menu-right">
+                    <a href="{% url 'wallet_transaction' w.id %}" class="dropdown-item">
+                      <i class="bi bi-arrow-left-right"></i> حركة مالية
+                    </a>
+                    <a href="{% url 'wallet_add_balance' w.pk %}" class="dropdown-item">
+                      <i class="bi bi-plus-lg"></i> إضافة رصيد
+                    </a>
+                    <a href="{% url 'wallet_edit' w.pk %}" class="dropdown-item">
+                      <i class="bi bi-pencil"></i> تعديل
+                    </a>
+                    <div class="dropdown-divider"></div>
+                    <a href="{% url 'wallet_activate' w.id %}" class="dropdown-item dropdown-item-danger"
+                       data-confirm="هل أنت متأكد من تفعيل/تعطيل المحفظة؟">
+                      <i class="bi bi-power"></i> {{ w.is_active|yesno:"تعطيل,تفعيل" }}
+                    </a>
+                  </div>
+                </div>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="6">
+                <div class="empty-state">
+                  <div class="empty-icon"><i class="bi bi-wallet2"></i></div>
+                  <h5>لا توجد محافظ بعد</h5>
+                  <p class="text-muted" style="font-size:14px;">ابدأ بإضافة محفظة جديدة</p>
+                  <a href="{% url 'wallet_create' %}" class="btn btn-primary mt-3">إضافة محفظة</a>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:24px;">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title">آخر العمليات المالية</span>
+      </div>
+    </div>
+    <div class="card-body" style="padding:0;overflow:hidden;">
+      <div class="table-responsive">
+        <table class="erp-table">
+          <thead>
+            <tr>
+              <th>التاريخ</th>
+              <th>المحفظة</th>
+              <th>النوع</th>
+              <th>المبلغ</th>
+              <th>الوصف</th>
+              <th>بواسطة</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for t in recent_transactions %}
+            <tr>
+              <td>{{ t.created_at|date:"Y-m-d H:i" }}</td>
+              <td>{{ t.wallet.name }}</td>
+              <td>
+                {% if t.transaction_type == 'income' %}
+                <span class="badge badge-success">إيراد</span>
+                {% else %}
+                <span class="badge badge-danger">مصروف</span>
+                {% endif %}
+              </td>
+              <td>
+                <span class="{% if t.transaction_type == 'income' %}text-income{% else %}text-expense{% endif %}">
+                  {% if t.transaction_type == 'income' %}+{% else %}-{% endif %}{{ t.amount|floatformat:2 }} {{ t.wallet.currency }}
+                </span>
+              </td>
+              <td>{{ t.description|default:"—" }}</td>
+              <td>{{ t.created_by.username|default:"—" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="6" style="text-align:center;padding:30px;color:#8a9a93;">
+                لا توجد عمليات بعد
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<style>
+  .treasury-page { width: 100%; }
+
+  .currency-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .currency-card {
+    background: #fff;
+    border: 1px solid #e8eeeb;
+    border-radius: 16px;
+    padding: 18px 20px;
+    box-shadow: 0 2px 10px rgba(18, 61, 50, 0.05);
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .currency-card-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .currency-flag {
+    width: 38px; height: 38px;
+    border-radius: 10px;
+    background: #e6f7ef;
+    color: #1e6b4f;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+    flex-shrink: 0;
+  }
+
+  .currency-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: #5e6e66;
+  }
+
+  .currency-total {
+    font-size: 26px;
+    font-weight: 800;
+    color: #123D32;
+    line-height: 1.1;
+    margin-bottom: 2px;
+  }
+
+  .currency-label {
+    font-size: 11px;
+    color: #8a9a93;
+    margin-bottom: 14px;
+  }
+
+  .currency-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px dashed #e8eeeb;
+  }
+
+  .split-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: #f7faf9;
+  }
+  .split-item i { font-size: 15px; flex-shrink: 0; }
+  .split-item.cash i { color: #26966F; }
+  .split-item.bank i { color: #1e5b8b; }
+
+  .split-value {
+    font-size: 13px;
+    font-weight: 800;
+    color: #123D32;
+    line-height: 1.1;
+  }
+  .split-label {
+    font-size: 10px;
+    color: #5e6e66;
+  }
+
+  .count-card::before {
+    background: linear-gradient(135deg, #1e5b8b 0%, #123D32 100%);
+  }
+  .count-card .currency-flag {
+    background: #e8f1fb;
+    color: #1e5b8b;
+  }
+
+  .card {
+    background: #fff;
+    border-radius: 16px;
+    border: 1px solid #e8eeeb;
+    box-shadow: 0 2px 12px rgba(18, 61, 50, 0.06);
+    overflow: hidden;
+  }
+  .card-header {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 16px;
+    padding: 20px 24px;
+    background: #fff;
+    border-bottom: 1px solid #eef2f0;
+  }
+  .card-header-left { display: flex; align-items: center; gap: 10px; }
+  .card-title { font-size: 17px; font-weight: 700; color: #123D32; margin: 0; }
+
+  .badge.badge-primary {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 26px; height: 24px; padding: 0 10px;
+    font-size: 12px; font-weight: 700;
+    color: #1e6b4f; background: #e6f7ef;
+    border: 1px solid #c6ecda; border-radius: 999px;
+  }
+  .badge.badge-info { background: #e8f1fb; color: #1e5b8b; border: 1px solid #c2dcf2; }
+  .badge.badge-success { background: #e6f7ef; color: #1e6b4f; }
+  .badge.badge-danger { background: #fdecec; color: #c0392b; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 8px;
+    height: 42px; padding: 0 20px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 14px; font-weight: 700;
+    border-radius: 12px;
+    border: none; cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #26966F 0%, #1e6b4f 100%);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(38, 150, 111, 0.28);
+  }
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(38, 150, 111, 0.4);
+    color: #fff;
+  }
+  .btn-outline {
+    background: transparent;
+    color: #5e6e66;
+    border: 1.5px solid #e8eeeb;
+  }
+  .btn-outline:hover {
+    background: #f1f4f2;
+    color: #123D32;
+    border-color: #c8d2cd;
+  }
+  .btn-sm { height: 36px; padding: 0 14px; font-size: 13px; }
+
+  .table-responsive { width: 100%; overflow-x: auto; }
+
+  .erp-table { width: 100%; border-collapse: collapse; }
+  .erp-table thead th {
+    text-align: right; padding: 14px 18px;
+    background: #f1f4f2;
+    font-size: 13px; font-weight: 700;
+    color: #5e6e66;
+    border-bottom: 1px solid #e0e6e3;
+    white-space: nowrap;
+  }
+  .erp-table tbody td {
+    padding: 14px 18px;
+    font-size: 14px; color: #2d3a34;
+    border-bottom: 1px solid #f1f4f2;
+    vertical-align: middle;
+  }
+  .erp-table tbody tr:last-child td { border-bottom: none; }
+  .erp-table tbody tr:hover { background: #f0faf5; }
+
+  .wallet-cell { display: flex; align-items: center; gap: 12px; }
+  .wallet-icon {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .wallet-icon.cash { background: #e6f7ef; color: #26966F; }
+  .wallet-icon.bank { background: #e8f1fb; color: #1e5b8b; }
+
+  .balance-value {
+    font-weight: 800;
+    font-size: 15px;
+    color: #123D32;
+  }
+
+  .text-income { color: #1e6b4f; font-weight: 700; }
+  .text-expense { color: #c0392b; font-weight: 700; }
+
+  .action-buttons { display: flex; gap: 8px; }
+  .fw-bold { font-weight: 700; color: #123D32; }
+  .text-muted { color: #5e6e66; }
+
+  .mobile-wallets-view { display: none; padding: 12px; gap: 12px; flex-direction: column; }
+
+  .wallet-card-mobile {
+    background: #fff;
+    border: 1px solid #e8eeeb;
+    border-radius: 12px;
+    padding: 14px 16px;
+    transition: all 0.2s;
+  }
+  .wallet-card-mobile:hover {
+    border-color: #26966F;
+    box-shadow: 0 2px 8px rgba(18, 61, 50, 0.08);
+  }
+  .wallet-card-header {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 12px;
+  }
+  .wallet-card-info { flex: 1; min-width: 0; }
+  .wallet-card-name { font-weight: 600; font-size: 15px; color: #123D32; }
+  .wallet-card-kind { font-size: 12px; color: #5e6e66; margin-top: 2px; }
+  .wallet-card-balance {
+    font-weight: 800; font-size: 16px; color: #123D32;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .wallet-card-actions {
+    display: flex; gap: 8px;
+    border-top: 1px solid #f1f4f2;
+    padding-top: 12px;
+    justify-content: flex-end;
+  }
+  .wallet-card-actions .btn { flex: 1; }
+
+  .empty-state { text-align: center; padding: 40px 20px; }
+  .empty-icon { font-size: 48px; margin-bottom: 12px; color: #c8d2cd; }
+  .empty-state h5 { font-size: 18px; color: #123D32; margin-bottom: 4px; font-weight: 700; }
+
+  .actions-dropdown {
+    position: relative;
+    display: inline-block;
+  }
+
+  .dropdown-toggle-btn {
+    gap: 6px;
+  }
+  .dropdown-toggle-btn i {
+    font-size: 14px;
+  }
+
+  .dropdown-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    min-width: 190px;
+    background: #fff;
+    border: 1px solid #e8eeeb;
+    border-radius: 12px;
+    box-shadow: 0 8px 28px rgba(18, 61, 50, 0.14);
+    padding: 6px;
+    z-index: 50;
+
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-6px);
+    transition: all 0.18s ease;
+    pointer-events: none;
+  }
+  .dropdown-menu.dropdown-menu-right {
+    right: 0;
+    left: auto;
+  }
+
+  .actions-dropdown.open .dropdown-menu {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  .dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 12px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: #2d3a34;
+    text-decoration: none;
+    border-radius: 8px;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .dropdown-item i {
+    font-size: 14px;
+    color: #5e6e66;
+    width: 16px;
+    text-align: center;
+  }
+  .dropdown-item:hover {
+    background: #f0faf5;
+    color: #1e6b4f;
+  }
+  .dropdown-item:hover i { color: #1e6b4f; }
+
+  .dropdown-item-danger { color: #c0392b; }
+  .dropdown-item-danger i { color: #c0392b; }
+  .dropdown-item-danger:hover {
+    background: #fdecec;
+    color: #c0392b;
+  }
+
+  .dropdown-divider {
+    height: 1px;
+    background: #eef2f0;
+    margin: 6px 4px;
+  }
+
+  @media (max-width: 768px) {
+    .desktop-wallets-view { display: none !important; }
+    .mobile-wallets-view { display: flex !important; }
+
+    .card-header {
+      flex-direction: column; align-items: stretch; gap: 12px;
+      padding: 16px 18px;
+    }
+    .card-header-right .btn { width: 100%; }
+
+    .currency-summary {
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .currency-total { font-size: 20px; }
+    .currency-split { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 480px) {
+    .currency-summary { grid-template-columns: 1fr; }
+    .currency-total { font-size: 22px; }
+    .card-header { padding: 14px 16px; }
+    .card-title { font-size: 15px; }
+  }
+
+  @media (min-width: 769px) {
+    .desktop-wallets-view { display: block !important; }
+    .mobile-wallets-view { display: none !important; }
+  }
+</style>
+<script>
+(function () {
+  document.addEventListener('click', function (e) {
+    const toggle = e.target.closest('[data-dropdown-toggle]');
+    const insideMenu = e.target.closest('.actions-dropdown');
+
+    document.querySelectorAll('.actions-dropdown.open').forEach(function (dd) {
+      if (!insideMenu || dd !== insideMenu) {
+        dd.classList.remove('open');
+      }
+    });
+
+    if (toggle) {
+      const dropdown = toggle.closest('.actions-dropdown');
+      if (dropdown.classList.contains('open')) {
+        dropdown.classList.remove('open');
+      } else {
+        dropdown.classList.add('open');
+      }
+    }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.actions-dropdown.open').forEach(function (dd) {
+        dd.classList.remove('open');
+      });
+    }
+  });
+
+  document.addEventListener('click', function (e) {
+    const el = e.target.closest('[data-confirm]');
+    if (el && !confirm(el.getAttribute('data-confirm'))) {
+      e.preventDefault();
+    }
+  });
+})();
+</script>
+{% endblock %}

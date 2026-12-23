@@ -1,0 +1,322 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block page_title_breadcrumb %}صرف عملة{% endblock %}
+{% block nav_treasury %}active{% endblock %}
+
+{% block content %}
+<div class="form-page">
+  <div class="card" style="max-width:720px;">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title">{{ title }}</span>
+      </div>
+    </div>
+
+    <div class="card-body">
+      <form method="post" novalidate id="exchangeForm">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+        <div class="alert alert-danger">
+          <i class="bi bi-exclamation-triangle-fill"></i>
+          <div>
+            {% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        <div class="transfer-grid">
+          <div class="transfer-block source">
+            <div class="transfer-block-icon">
+              <i class="bi bi-arrow-up-circle-fill"></i>
+            </div>
+            <label class="form-label">من محفظة *</label>
+            {{ form.from_wallet }}
+            {% for e in form.from_wallet.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+            <div class="wallet-balance-info" id="fromBalanceInfo">
+              الرصيد المتاح: <span id="fromBalance">—</span>
+            </div>
+          </div>
+
+          <div class="transfer-arrow">
+            <i class="bi bi-arrow-left"></i>
+          </div>
+
+          <div class="transfer-block target">
+            <div class="transfer-block-icon">
+              <i class="bi bi-arrow-down-circle-fill"></i>
+            </div>
+            <label class="form-label">إلى محفظة *</label>
+            {{ form.to_wallet }}
+            {% for e in form.to_wallet.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+            <div class="wallet-balance-info" id="toBalanceInfo">
+              الرصيد الحالي: <span id="toBalance">—</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row-2" style="margin-top:22px;">
+          <div class="form-group">
+            <label class="form-label">المبلغ  *</label>
+            {{ form.amount }}
+            {% for e in form.amount.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+          </div>
+          <div class="form-group">
+            <label class="form-label">سعر الصرف *</label>
+            {{ form.exchange_rate }}
+            {% for e in form.exchange_rate.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+           
+          </div>
+        </div>
+
+        <div class="exchange-preview" id="exchangePreview">
+          <div class="preview-row">
+            <span class="preview-label">سيُخصم من المصدر:</span>
+            <span class="preview-value" id="previewOut">—</span>
+          </div>
+          <div class="preview-row">
+            <span class="preview-label">سيُضاف للمستقبل:</span>
+            <span class="preview-value income" id="previewIn">—</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">ملاحظات</label>
+          {{ form.notes }}
+          {% for e in form.notes.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-arrow-left-right"></i> تنفيذ 
+          </button>
+          <a href="{% url 'treasury_overview' %}" class="btn btn-outline">إلغاء</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<style>
+  .form-page { width: 100%; }
+  .card {
+    background: #fff; border-radius: 16px;
+    border: 1px solid #e8eeeb;
+    box-shadow: 0 2px 12px rgba(18, 61, 50, 0.06);
+    overflow: hidden;
+  }
+  .card-header { padding: 18px 24px; border-bottom: 1px solid #eef2f0; }
+  .card-title { font-size: 17px; font-weight: 700; color: #123D32; }
+  .card-body { padding: 24px; }
+
+  .transfer-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 14px;
+    align-items: end;
+  }
+  .transfer-block {
+    background: #f7faf9;
+    border: 1.5px solid #e8eeeb;
+    border-radius: 12px;
+    padding: 16px;
+    transition: all 0.2s;
+  }
+  .transfer-block.source:focus-within { border-color: #e74c3c; background: #fdf5f5; }
+  .transfer-block.target:focus-within { border-color: #26966F; background: #f0faf5; }
+
+  .transfer-block-icon {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    margin-bottom: 10px;
+  }
+  .transfer-block.source .transfer-block-icon { background: #fdecec; color: #c0392b; }
+  .transfer-block.target .transfer-block-icon { background: #e6f7ef; color: #1e6b4f; }
+
+  .wallet-balance-info {
+    font-size: 11px; color: #5e6e66;
+    margin-top: 8px; padding-top: 8px;
+    border-top: 1px dashed #e0e6e3;
+  }
+  .wallet-balance-info span { font-weight: 800; color: #123D32; font-size: 13px; }
+
+  .transfer-arrow {
+    align-self: center;
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    background: #e6f7ef; color: #26966F;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; flex-shrink: 0;
+    margin-bottom: 40px;
+  }
+
+  .form-row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .form-group { margin-bottom: 18px; }
+  .form-label {
+    display: block; font-size: 13px; font-weight: 600;
+    color: #2d3a34; margin-bottom: 6px;
+  }
+  .form-control {
+    width: 100%; padding: 11px 14px;
+    font-family: 'Tajawal', sans-serif; font-size: 14px;
+    color: #2d3a34; background: #fff;
+    border: 1.5px solid #e8eeeb; border-radius: 10px;
+    transition: all 0.2s;
+  }
+  .form-control:focus {
+    outline: none; border-color: #26966F;
+    box-shadow: 0 0 0 4px rgba(38, 150, 111, 0.12);
+  }
+  .form-error { color: #c0392b; font-size: 12px; margin-top: 4px; }
+  .form-hint {
+    display: flex; align-items: center; gap: 6px;
+    color: #8a9a93; font-size: 12px; margin-top: 6px;
+  }
+  .form-hint i { color: #26966F; font-size: 13px; }
+
+  .exchange-preview {
+    background: linear-gradient(135deg, #f0faf5 0%, #e6f7ef 100%);
+    border: 1px solid #c6ecda;
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin: 8px 0 20px;
+  }
+  .preview-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 6px 0;
+    font-size: 14px;
+  }
+  .preview-row + .preview-row { border-top: 1px dashed #c6ecda; }
+  .preview-label { color: #5e6e66; font-weight: 600; }
+  .preview-value {
+    font-weight: 800; font-size: 16px; color: #c0392b;
+  }
+  .preview-value.income { color: #1e6b4f; }
+
+  .alert {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 12px 16px; border-radius: 10px;
+    font-size: 13px; margin-bottom: 14px; line-height: 1.5;
+  }
+  .alert i { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+  .alert-danger { background: #fdecec; color: #c0392b; border: 1px solid #f5c6c6; }
+
+  .form-actions {
+    display: flex; gap: 10px;
+    margin-top: 10px; padding-top: 18px;
+    border-top: 1px solid #f1f4f2;
+  }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 8px;
+    height: 42px; padding: 0 20px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 14px; font-weight: 700;
+    border-radius: 12px;
+    border: none; cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #26966F 0%, #1e6b4f 100%);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(38, 150, 111, 0.28);
+  }
+  .btn-primary:hover { transform: translateY(-1px); color: #fff; }
+  .btn-outline { background: transparent; color: #5e6e66; border: 1.5px solid #e8eeeb; }
+  .btn-outline:hover { background: #f1f4f2; color: #123D32; }
+
+  @media (max-width: 640px) {
+    .transfer-grid { grid-template-columns: 1fr; }
+    .transfer-arrow { margin: 0 auto; transform: rotate(90deg); }
+    .form-row-2 { grid-template-columns: 1fr; gap: 0; }
+    .card-body { padding: 18px; }
+    .card-header { padding: 14px 18px; }
+    .form-actions { flex-direction: column-reverse; }
+    .form-actions .btn { width: 100%; }
+  }
+</style>
+
+<script>
+(function () {
+  'use strict';
+
+  const walletData = {
+    {% for w in form.fields.from_wallet.queryset %}
+      "{{ w.id }}": { balance: "{{ w.balance|floatformat:2 }}", currency: "{{ w.currency }}" }{% if not forloop.last %},{% endif %}
+    {% endfor %}
+  };
+
+  const fromSelect = document.getElementById('id_from_wallet');
+  const toSelect   = document.getElementById('id_to_wallet');
+  const amountEl   = document.getElementById('id_amount');
+  const rateEl     = document.getElementById('id_exchange_rate');
+
+  const fromBalanceEl = document.getElementById('fromBalance');
+  const toBalanceEl   = document.getElementById('toBalance');
+  const previewOut    = document.getElementById('previewOut');
+  const previewIn     = document.getElementById('previewIn');
+
+  function fmt(n) { return Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+
+  function updateBalances() {
+    const f = walletData[fromSelect.value];
+    const t = walletData[toSelect.value];
+    fromBalanceEl.textContent = f ? `${f.balance} ${f.currency}` : '—';
+    toBalanceEl.textContent   = t ? `${t.balance} ${t.currency}`   : '—';
+    updatePreview();
+  }
+
+  function updatePreview() {
+    const f = walletData[fromSelect.value];
+    const t = walletData[toSelect.value];
+    const amount = parseFloat(amountEl.value) || 0;
+    const rate   = parseFloat(rateEl.value) || 0;
+
+    if (f && amount > 0) {
+      previewOut.textContent = `${fmt(amount)} ${f.currency}`;
+    } else {
+      previewOut.textContent = '—';
+    }
+
+    if (t && amount > 0 && rate > 0) {
+      previewIn.textContent = `${fmt(amount * rate)} ${t.currency}`;
+    } else {
+      previewIn.textContent = '—';
+    }
+  }
+
+  [fromSelect, toSelect, amountEl, rateEl].forEach(function (el) {
+    if (el) el.addEventListener('input', updatePreview);
+    if (el) el.addEventListener('change', updatePreview);
+  });
+
+  if (fromSelect) fromSelect.addEventListener('change', updateBalances);
+  if (toSelect)   toSelect.addEventListener('change', updateBalances);
+  updateBalances();
+
+  if (fromSelect && toSelect) {
+    function syncOptions() {
+      Array.from(toSelect.options).forEach(function (opt) {
+        opt.disabled = (opt.value && opt.value === fromSelect.value);
+      });
+      Array.from(fromSelect.options).forEach(function (opt) {
+        opt.disabled = (opt.value && opt.value === toSelect.value);
+      });
+    }
+    fromSelect.addEventListener('change', syncOptions);
+    toSelect.addEventListener('change', syncOptions);
+    syncOptions();
+  }
+})();
+</script>
+{% endblock %}

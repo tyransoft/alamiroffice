@@ -1,0 +1,187 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>{% block title %}مكتب الأمير | لوحة التحكم{% endblock %}</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+    {% block extra_css %}{% endblock %}
+
+</head>
+<body>
+
+  <div class="app-wrapper">
+
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <a href="/" class="logo-area">
+        
+          <div class="logo-text">
+            <span class="office-name">مكتب الأمير</span>
+            <span class="office-sub">للتخليص الجمركي</span>
+          </div>
+        </a>
+        <button class="sidebar-toggle-desktop" id="sidebarToggleDesktop" aria-label="طي القائمة">
+          <i class="bi bi-chevron-double-right"></i>
+        </button>
+      </div>
+
+<nav class="sidebar-nav">
+  <a href="{% url 'dashboard' %}" class="nav-item {% block nav_dashboard %}{% endblock %}">
+    <span class="nav-icon"><i class="bi bi-grid-1x2"></i></span>
+    <span class="nav-label">لوحة التحكم</span>
+  </a>
+  <a href="{% url 'treasury_overview' %}" class="nav-item {% block nav_treasury %}{% endblock %}">
+    <span class="nav-icon"><i class="bi bi-safe"></i></span>
+    <span class="nav-label">الخزينة</span>
+  </a>
+  <a href="{% url 'shipment_list' %}" class="nav-item {% block nav_shipments %}{% endblock %}">
+    <span class="nav-icon"><i class="bi bi-truck"></i></span>
+    <span class="nav-label">الشحنات</span>
+  </a>
+
+  <a href="{% url 'shipment_expense_list' %}" class="nav-item {% block nav_shipment_expenses %}{% endblock %}">
+    <span class="nav-icon"><i class="bi bi-wallet2"></i></span>
+    <span class="nav-label">مصاريف الشحنات</span>
+  </a>
+
+  <a href="{% url 'expense_list' %}" class="nav-item {% block nav_expenses %}{% endblock %}">
+    <span class="nav-icon"><i class="bi bi-receipt"></i></span>
+    <span class="nav-label">المصروفات العامة</span>
+  </a>
+
+
+  <a href="{% url 'hr_dashboard' %}" class="nav-item {% block nav_hr %}{% endblock %}">
+    <span class="nav-icon"><i class="bi bi-people"></i></span>
+    <span class="nav-label">إدارة الموارد البشرية</span>
+  </a>
+
+  <a href="{% url 'customers_list' %}" class="nav-item {% block nav_clients %}{% endblock %}">
+    <span class="nav-icon"><i class="bi bi-person-badge"></i></span>
+    <span class="nav-label">العملاء</span>
+  </a>
+  <a href="{% url 'customer_payment_list' %}" class="nav-item {% block nav_payments %}{% endblock %}">
+    <span class="nav-icon"><i class="bi bi-credit-card"></i></span>
+    <span class="nav-label">مدفوعات العملاء</span>
+  </a>
+
+  <a href="{% url 'supplier_list' %}" class="nav-item {% block nav_suppliers %}{% endblock %}">
+    <span class="nav-icon"><i class="bi bi-truck-front"></i></span>
+    <span class="nav-label">الموردون</span>
+  </a>
+ 
+
+
+
+
+
+  <a href="{% url 'users_list' %}" class="nav-item {% block nav_users %}{% endblock %}">
+    <span class="nav-icon"><i class="bi bi-people"></i></span>
+    <span class="nav-label">المستخدمين</span>
+  </a>
+
+  <a href="{% url 'activity_log_list' %}" class="nav-item {% block nav_activity_log %}{% endblock %}">
+    <span class="nav-icon"><i class="bi bi-clock-history"></i></span>
+    <span class="nav-label">السجل</span>
+  </a>
+</nav>
+
+      <div class="sidebar-footer">
+        <div class="user-profile">
+          <div class="user-avatar">{{ request.user.username|first }}</div>
+          <div class="user-info">
+            <span class="user-name">{{ request.user.username}} </span>
+            <span class="user-role">{{ request.user.get_role_display }}</span>
+          </div>
+        </div>
+        <form method="post" action="{% url 'logout' %}" class="logout-form">
+    {% csrf_token %}
+    <button type="submit" class="logout-btn">
+      <span class="nav-icon"><i class="bi bi-box-arrow-right"></i></span>
+      <span class="logout-text">تسجيل الخروج</span>
+    </button>
+  </form>
+      </div>
+    </aside>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <div class="main-content" id="mainContent">
+      
+      <header class="top-header">
+        <div class="header-left">
+          <button class="hamburger-btn" id="hamburgerBtn" aria-label="فتح القائمة">
+            <i class="bi bi-list"></i>
+          </button>
+          
+          <div class="page-title-area">
+            <h1 class="page-title">{% block page_title %}لوحة التحكم{% endblock %}</h1>
+            <div class="breadcrumb">
+              <i class="bi bi-house"></i>
+              <span>الرئيسية</span>
+              <i class="bi bi-chevron-left"></i>
+              <span>{% block page_title_breadcrumb %}لوحة التحكم{% endblock %}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="header-right">
+         
+
+          <button class="profile-trigger">
+            <div class="user-avatar">{{ request.user.username|first }}</div>
+            <div class="user-info hidden-mobile">
+              <span class="user-name">{{ request.user.username }}</span>
+              <span class="user-role">{{ request.user.get_role_display }}</span>
+            </div>
+            <i class="bi bi-chevron-down hidden-mobile"></i>
+          </button>
+        </div>
+      </header>
+
+<main class="content-area">
+  {% if messages %}
+  <div class="messages-container" id="messagesContainer">
+    {% for message in messages %}
+    <div class="message-toast message-{% if message.tags == 'error' %}danger{% elif message.tags == 'success' %}success{% elif message.tags == 'warning' %}warning{% else %}info{% endif %}" data-auto-dismiss="4000">
+      <div class="message-icon">
+        {% if message.tags == 'success' %}
+          <i class="bi bi-check-circle-fill"></i>
+        {% elif message.tags == 'error' %}
+          <i class="bi bi-x-circle-fill"></i>
+        {% elif message.tags == 'warning' %}
+          <i class="bi bi-exclamation-triangle-fill"></i>
+        {% else %}
+          <i class="bi bi-info-circle-fill"></i>
+        {% endif %}
+      </div>
+      <div class="message-text">{{ message }}</div>
+      <button type="button" class="message-close" aria-label="إغلاق">
+        <i class="bi bi-x-lg"></i>
+      </button>
+      <div class="message-progress"></div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% block content %}{% endblock %}
+</main>
+    </div>
+  </div>
+<script src="{% static 'js/main.js' %}"></script>
+  
+{% block extra_js %}{% endblock %}
+
+</body>
+</html>

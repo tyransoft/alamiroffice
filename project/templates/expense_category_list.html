@@ -1,0 +1,335 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}فئات المصروفات{% endblock %}
+{% block page_title %}فئات المصروفات{% endblock %}
+{% block page_title_breadcrumb %}فئات المصروفات{% endblock %}
+{% block nav_expenses %}active{% endblock %}
+
+{% block content %}
+<div class="categories-page">
+
+  <div class="page-header">
+    <div class="page-header-left">
+      <h2 class="page-title">فئات المصروفات</h2>
+    </div>
+    <div class="page-header-actions">
+      <a href="{% url 'expense_list' %}" class="btn btn-outline">
+        <i class="bi bi-arrow-right"></i>
+        <span class="btn-text">رجوع للمصروفات</span>
+      </a>
+      <a href="{% url 'expense_category_add' %}" class="btn btn-primary">
+        <i class="bi bi-plus-lg"></i>
+        <span class="btn-text">إضافة فئة</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title">الفئات</span>
+        <span class="badge badge-primary">{{ categories|length }}</span>
+      </div>
+    </div>
+
+    <div class="card-body" style="padding:0;">
+
+      <div class="mobile-categories-view">
+        {% for cat in categories %}
+        <div class="category-card-mobile">
+          <div class="category-card-header">
+            <div class="category-card-info">
+              <div class="category-card-name">{{ cat.name }}</div>
+              {% if cat.description %}
+              <div class="category-card-desc">{{ cat.description }}</div>
+              {% endif %}
+            </div>
+            <div class="category-card-amount">{{ cat.total_expenses|floatformat:0 }} د.ل</div>
+          </div>
+          <div class="category-card-actions">
+            <a href="{% url 'expense_category_edit' pk=cat.pk %}" class="btn btn-outline btn-sm">
+              <i class="bi bi-pencil"></i> تعديل
+            </a>
+          </div>
+        </div>
+        {% empty %}
+        <div class="empty-state">
+          <div class="empty-icon"><i class="bi bi-tags"></i></div>
+          <h5>لا توجد فئات</h5>
+          <p class="text-muted" style="font-size:14px;">ابدأ بإضافة فئة جديدة</p>
+          <a href="{% url 'expense_category_add' %}" class="btn btn-primary mt-3">إضافة فئة</a>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="desktop-categories-view categories-table-wrap">
+        <table class="erp-table">
+          <thead>
+            <tr>
+              <th>اسم الفئة</th>
+              <th>الوصف</th>
+              <th>إجمالي المصروفات</th>
+              <th>الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for cat in categories %}
+            <tr>
+              <td>
+                <div class="fw-bold">{{ cat.name }}</div>
+              </td>
+              <td>
+                <span class="text-muted">{{ cat.description|default:"—" }}</span>
+              </td>
+              <td>
+                <span class="amount-value">{{ cat.total_expenses|floatformat:0 }} د.ل</span>
+              </td>
+              <td>
+                <div class="action-buttons">
+                  <a href="{% url 'expense_category_edit' pk=cat.pk %}" class="btn btn-outline btn-sm">
+                    <i class="bi bi-pencil"></i> تعديل
+                  </a>
+                </div>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="4">
+                <div class="empty-state">
+                  <div class="empty-icon"><i class="bi bi-tags"></i></div>
+                  <h5>لا توجد فئات</h5>
+                  <p class="text-muted" style="font-size:14px;">ابدأ بإضافة فئة جديدة</p>
+                  <a href="{% url 'expense_category_add' %}" class="btn btn-primary mt-3">إضافة فئة</a>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .categories-page { width: 100%; }
+
+  .page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .page-title {
+    font-size: 20px;
+    font-weight: 800;
+    color: #123D32;
+    margin: 0;
+  }
+  .page-header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .card {
+    background: #fff;
+    border-radius: 16px;
+    border: 1px solid #e8eeeb;
+    box-shadow: 0 2px 12px rgba(18, 61, 50, 0.06);
+    overflow: hidden;
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 20px 24px;
+    background: #fff;
+    border-bottom: 1px solid #eef2f0;
+  }
+  .card-header-left { display: flex; align-items: center; gap: 10px; }
+  .card-title { font-size: 17px; font-weight: 700; color: #123D32; margin: 0; }
+
+  .badge.badge-primary {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 26px; height: 24px; padding: 0 10px;
+    font-size: 12px; font-weight: 700;
+    color: #1e6b4f; background: #e6f7ef;
+    border: 1px solid #c6ecda; border-radius: 999px;
+  }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 8px;
+    height: 42px; padding: 0 20px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 14px; font-weight: 700;
+    border-radius: 12px;
+    border: none; cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #26966F 0%, #1e6b4f 100%);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(38, 150, 111, 0.28);
+  }
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(38, 150, 111, 0.4);
+    color: #fff;
+  }
+  .btn-outline {
+    background: transparent;
+    color: #5e6e66;
+    border: 1.5px solid #e8eeeb;
+  }
+  .btn-outline:hover {
+    background: #f1f4f2;
+    color: #123D32;
+    border-color: #c8d2cd;
+  }
+  .btn-sm { height: 36px; padding: 0 14px; font-size: 13px; }
+
+  .erp-table { width: 100%; border-collapse: collapse; }
+  .erp-table thead th {
+    text-align: right; padding: 14px 18px;
+    background: #f1f4f2;
+    font-size: 13px; font-weight: 700;
+    color: #5e6e66;
+    border-bottom: 1px solid #e0e6e3;
+    white-space: nowrap;
+  }
+  .erp-table tbody td {
+    padding: 14px 18px;
+    font-size: 14px; color: #2d3a34;
+    border-bottom: 1px solid #f1f4f2;
+    vertical-align: middle;
+  }
+  .erp-table tbody tr:last-child td { border-bottom: none; }
+  .erp-table tbody tr:hover { background: #f0faf5; }
+
+  .categories-table-wrap {
+    width: 100%;
+    overflow: visible;
+  }
+  .categories-table-wrap .erp-table {
+    width: 100%;
+    table-layout: fixed;
+  }
+  .categories-table-wrap .erp-table thead th,
+  .categories-table-wrap .erp-table tbody td {
+    padding: 12px 10px;
+    white-space: normal;
+    word-break: break-word;
+  }
+  .categories-table-wrap .erp-table th:last-child,
+  .categories-table-wrap .erp-table td:last-child {
+    width: 130px;
+    text-align: center;
+  }
+
+  .action-buttons {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .amount-value {
+    font-weight: 800;
+    font-size: 14px;
+    color: #c0392b;
+    white-space: nowrap;
+  }
+  .fw-bold { font-weight: 700; color: #123D32; }
+  .text-muted { color: #8a9a93; }
+
+  .mobile-categories-view { display: none; padding: 12px; gap: 12px; flex-direction: column; }
+
+  .category-card-mobile {
+    background: #fff;
+    border: 1px solid #e8eeeb;
+    border-radius: 12px;
+    padding: 14px 16px;
+    transition: all 0.2s;
+  }
+  .category-card-mobile:hover {
+    border-color: #26966F;
+    box-shadow: 0 2px 8px rgba(18, 61, 50, 0.08);
+  }
+  .category-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .category-card-info { flex: 1; min-width: 0; }
+  .category-card-name {
+    font-weight: 700;
+    font-size: 15px;
+    color: #123D32;
+    margin-bottom: 4px;
+  }
+  .category-card-desc {
+    font-size: 12px;
+    color: #5e6e66;
+  }
+  .category-card-amount {
+    font-weight: 800;
+    font-size: 16px;
+    color: #c0392b;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .category-card-actions {
+    display: flex;
+    gap: 8px;
+    border-top: 1px solid #f1f4f2;
+    padding-top: 12px;
+    justify-content: flex-end;
+  }
+  .category-card-actions .btn { flex: 1; }
+
+  .empty-state { text-align: center; padding: 40px 20px; }
+  .empty-icon { font-size: 48px; margin-bottom: 12px; color: #c8d2cd; }
+  .empty-state h5 { font-size: 18px; color: #123D32; margin-bottom: 4px; font-weight: 700; }
+
+  @media (max-width: 768px) {
+    .desktop-categories-view { display: none !important; }
+    .mobile-categories-view { display: flex !important; }
+
+    .page-header {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .page-header-actions { justify-content: stretch; }
+    .page-header-actions .btn { flex: 1; }
+
+    .card-header {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 12px;
+      padding: 16px 18px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .page-title { font-size: 17px; }
+    .card-header { padding: 14px 16px; }
+    .card-title { font-size: 15px; }
+  }
+
+  @media (min-width: 769px) {
+    .desktop-categories-view { display: block !important; }
+    .mobile-categories-view { display: none !important; }
+  }
+</style>
+{% endblock %}

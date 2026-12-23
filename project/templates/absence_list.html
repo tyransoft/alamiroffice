@@ -1,0 +1,387 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}سجل الغيابات{% endblock %}
+{% block page_title %}سجل الغيابات{% endblock %}
+{% block page_title_breadcrumb %}الغيابات والسلف{% endblock %}
+{% block nav_hr %}active{% endblock %}
+
+{% block content %}
+<div class="absences-page">
+
+  <div class="page-header">
+    <div class="page-header-left">
+      <h2 class="page-title">سجل الغيابات والسلف</h2>
+    </div>
+    <div class="page-header-actions">
+      <a href="{% url 'hr_dashboard' %}" class="btn btn-outline">
+        <i class="bi bi-arrow-right"></i> رجوع
+      </a>
+      <a href="{% url 'absence_create' %}" class="btn btn-primary">
+        <i class="bi bi-plus-lg"></i> تسجيل غياب
+      </a>
+    </div>
+  </div>
+
+  <!-- فلاتر النوع -->
+  <div class="filter-tabs">
+    <a href="?type=all" class="filter-tab {% if selected_type == 'all' or not selected_type %}active{% endif %}">
+      <i class="bi bi-list-ul"></i> الكل
+    </a>
+    <a href="?type=absence" class="filter-tab filter-tab-danger {% if selected_type == 'absence' %}active{% endif %}">
+      <i class="bi bi-calendar-x"></i> الغياب فقط
+    </a>
+    <a href="?type=advance" class="filter-tab filter-tab-success {% if selected_type == 'advance' %}active{% endif %}">
+      <i class="bi bi-piggy-bank"></i> السلف فقط
+    </a>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title">السجلات</span>
+        <span class="badge badge-primary">{{ absences|length }}</span>
+      </div>
+    </div>
+
+    <div class="card-body" style="padding:0;">
+
+      <div class="mobile-absences-view">
+        {% for absence in absences %}
+        <div class="absence-card-mobile">
+          <div class="absence-card-header">
+            <div class="absence-card-info">
+              <div class="absence-card-name">{{ absence.employee.full_name }}</div>
+              <div class="absence-card-meta">
+                <span class="absence-card-date" dir="ltr">{{ absence.absence_date|date:"Y-m-d" }}</span>
+                {% if absence.record_type == 'advance' %}
+                <span class="badge badge-success">سلفة</span>
+                {% else %}
+                <span class="badge badge-danger">غياب</span>
+                {% endif %}
+              </div>
+            </div>
+            <div class="absence-card-amount">{{ absence.deduction_amount|floatformat:0 }} د.ل</div>
+          </div>
+          {% if absence.reason %}
+          <div class="absence-card-reason">{{ absence.reason }}</div>
+          {% endif %}
+          <div class="absence-card-actions">
+            <a href="{% url 'absence_delete' absence.pk %}" class="btn btn-outline btn-sm btn-danger-outline"
+               data-confirm="هل أنت متأكد من حذف هذا السجل؟">
+              <i class="bi bi-trash"></i> حذف
+            </a>
+          </div>
+        </div>
+        {% empty %}
+        <div class="empty-state">
+          <div class="empty-icon"><i class="bi bi-calendar-x"></i></div>
+          <h5>لا توجد سجلات</h5>
+          <p class="text-muted" style="font-size:14px;">ابدأ بتسجيل غياب أو سلفة جديدة</p>
+          <a href="{% url 'absence_create' %}" class="btn btn-primary mt-3">تسجيل غياب</a>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="desktop-absences-view absences-table-wrap">
+        <table class="erp-table">
+          <thead>
+            <tr>
+              <th>الموظف</th>
+              <th>تاريخ الغياب</th>
+              <th>النوع</th>
+              <th>قيمة الخصم</th>
+              <th>السبب</th>
+              <th>الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for absence in absences %}
+            <tr>
+              <td>
+                <div class="fw-bold">{{ absence.employee.full_name }}</div>
+              </td>
+              <td>
+                <span class="date-value" dir="ltr">{{ absence.absence_date|date:"Y-m-d" }}</span>
+              </td>
+              <td>
+                {% if absence.record_type == 'advance' %}
+                <span class="badge badge-success">سلفة</span>
+                {% else %}
+                <span class="badge badge-danger">غياب</span>
+                {% endif %}
+              </td>
+              <td>
+                <span class="amount-red">{{ absence.deduction_amount|floatformat:0 }} د.ل</span>
+              </td>
+              <td>
+                <span class="text-muted">{{ absence.reason|default:"—" }}</span>
+              </td>
+              <td>
+                <div class="action-buttons">
+                  <a href="{% url 'absence_delete' absence.pk %}" class="btn btn-outline btn-sm btn-danger-outline"
+                     data-confirm="هل أنت متأكد من حذف هذا السجل؟">
+                    <i class="bi bi-trash"></i> حذف
+                  </a>
+                </div>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="6">
+                <div class="empty-state">
+                  <div class="empty-icon"><i class="bi bi-calendar-x"></i></div>
+                  <h5>لا توجد سجلات</h5>
+                  <p class="text-muted" style="font-size:14px;">ابدأ بتسجيل غياب أو سلفة جديدة</p>
+                  <a href="{% url 'absence_create' %}" class="btn btn-primary mt-3">تسجيل غياب</a>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .absences-page { width: 100%; }
+
+  .page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .page-title { font-size: 20px; font-weight: 800; color: #123D32; margin: 0; }
+  .page-header-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  /* Filter Tabs */
+  .filter-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+    background: #fff;
+    border: 1px solid #e8eeeb;
+    border-radius: 16px;
+    padding: 12px;
+    box-shadow: 0 2px 10px rgba(18, 61, 50, 0.05);
+  }
+  .filter-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: #5e6e66;
+    background: transparent;
+    border: 1.5px solid #e8eeeb;
+    border-radius: 10px;
+    text-decoration: none;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .filter-tab:hover {
+    background: #f1f4f2;
+    color: #123D32;
+    border-color: #c8d2cd;
+  }
+  .filter-tab.active {
+    background: linear-gradient(135deg, #26966F 0%, #1e6b4f 100%);
+    color: #fff;
+    border-color: transparent;
+    box-shadow: 0 4px 14px rgba(38, 150, 111, 0.28);
+  }
+  .filter-tab-danger.active {
+    background: linear-gradient(135deg, #c0392b 0%, #922b21 100%);
+    box-shadow: 0 4px 14px rgba(192, 57, 43, 0.28);
+  }
+  .filter-tab-success.active {
+    background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+    box-shadow: 0 4px 14px rgba(22, 163, 74, 0.28);
+  }
+
+  .card {
+    background: #fff;
+    border-radius: 16px;
+    border: 1px solid #e8eeeb;
+    box-shadow: 0 2px 12px rgba(18, 61, 50, 0.06);
+    overflow: hidden;
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 20px 24px;
+    background: #fff;
+    border-bottom: 1px solid #eef2f0;
+  }
+  .card-header-left { display: flex; align-items: center; gap: 10px; }
+  .card-title { font-size: 17px; font-weight: 700; color: #123D32; margin: 0; }
+
+  .badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 26px; height: 24px; padding: 0 10px;
+    font-size: 12px; font-weight: 700; border-radius: 999px;
+    white-space: nowrap;
+  }
+  .badge-primary { background: #e6f7ef; color: #1e6b4f; border: 1px solid #c6ecda; }
+  .badge-success { background: #e6f7ef; color: #1e6b4f; }
+  .badge-danger { background: #fdecec; color: #c0392b; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 8px;
+    height: 42px; padding: 0 20px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 14px; font-weight: 700;
+    border-radius: 12px;
+    border: none; cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #26966F 0%, #1e6b4f 100%);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(38, 150, 111, 0.28);
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(38, 150, 111, 0.4); color: #fff; }
+  .btn-outline { background: transparent; color: #5e6e66; border: 1.5px solid #e8eeeb; }
+  .btn-outline:hover { background: #f1f4f2; color: #123D32; border-color: #c8d2cd; }
+  .btn-sm { height: 36px; padding: 0 14px; font-size: 13px; }
+  .btn-danger-outline { color: #c0392b; border-color: #f5c6c6; }
+  .btn-danger-outline:hover { background: #fdecec; color: #c0392b; border-color: #f5c6c6; }
+
+  .erp-table { width: 100%; border-collapse: collapse; }
+  .erp-table thead th {
+    text-align: right; padding: 14px 18px;
+    background: #f1f4f2;
+    font-size: 13px; font-weight: 700;
+    color: #5e6e66;
+    border-bottom: 1px solid #e0e6e3;
+    white-space: nowrap;
+  }
+  .erp-table tbody td {
+    padding: 14px 18px;
+    font-size: 14px; color: #2d3a34;
+    border-bottom: 1px solid #f1f4f2;
+    vertical-align: middle;
+  }
+  .erp-table tbody tr:last-child td { border-bottom: none; }
+  .erp-table tbody tr:hover { background: #f0faf5; }
+
+  .absences-table-wrap { width: 100%; overflow: visible; }
+  .absences-table-wrap .erp-table { width: 100%; table-layout: fixed; }
+  .absences-table-wrap .erp-table thead th,
+  .absences-table-wrap .erp-table tbody td {
+    padding: 12px 8px;
+    white-space: normal;
+    word-break: break-word;
+  }
+  .absences-table-wrap .erp-table th:last-child,
+  .absences-table-wrap .erp-table td:last-child {
+    width: 90px;
+    text-align: center;
+  }
+
+  .action-buttons { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+  .action-buttons .btn-sm { padding: 0 10px; height: 34px; font-size: 12px; }
+
+  .fw-bold { font-weight: 700; color: #123D32; }
+  .text-muted { color: #8a9a93; }
+  .date-value { font-size: 13px; color: #5e6e66; white-space: nowrap; }
+  .amount-red { color: #c0392b; font-weight: 700; white-space: nowrap; }
+
+  .mobile-absences-view { display: none; padding: 12px; gap: 12px; flex-direction: column; }
+
+  .absence-card-mobile {
+    background: #fff;
+    border: 1px solid #e8eeeb;
+    border-radius: 12px;
+    padding: 14px 16px;
+    transition: all 0.2s;
+  }
+  .absence-card-mobile:hover {
+    border-color: #26966F;
+    box-shadow: 0 2px 8px rgba(18, 61, 50, 0.08);
+  }
+  .absence-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .absence-card-info { flex: 1; min-width: 0; }
+  .absence-card-name {
+    font-weight: 700;
+    font-size: 15px;
+    color: #123D32;
+    margin-bottom: 6px;
+  }
+  .absence-card-meta { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .absence-card-date { font-size: 12px; color: #5e6e66; }
+  .absence-card-amount {
+    font-weight: 800;
+    font-size: 16px;
+    color: #c0392b;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .absence-card-reason {
+    font-size: 13px;
+    color: #5e6e66;
+    padding-top: 8px;
+    border-top: 1px dashed #eef2f0;
+    margin-bottom: 8px;
+  }
+  .absence-card-actions {
+    display: flex;
+    gap: 8px;
+    border-top: 1px solid #f1f4f2;
+    padding-top: 12px;
+    justify-content: flex-end;
+  }
+  .absence-card-actions .btn { flex: 1; }
+
+  .empty-state { text-align: center; padding: 40px 20px; }
+  .empty-icon { font-size: 48px; margin-bottom: 12px; color: #c8d2cd; }
+  .empty-state h5 { font-size: 18px; color: #123D32; margin-bottom: 4px; font-weight: 700; }
+
+  @media (max-width: 768px) {
+    .desktop-absences-view { display: none !important; }
+    .mobile-absences-view { display: flex !important; }
+    .page-header { flex-direction: column; align-items: stretch; }
+    .page-header-actions { justify-content: stretch; }
+    .page-header-actions .btn { flex: 1; }
+    .filter-tabs { padding: 10px; }
+    .filter-tab { flex: 1; justify-content: center; }
+    .card-header { flex-direction: column; align-items: stretch; gap: 12px; padding: 16px 18px; }
+  }
+
+  @media (min-width: 769px) {
+    .desktop-absences-view { display: block !important; }
+    .mobile-absences-view { display: none !important; }
+  }
+</style>
+
+<script>
+(function () {
+  document.addEventListener('click', function (e) {
+    const el = e.target.closest('[data-confirm]');
+    if (el && !confirm(el.getAttribute('data-confirm'))) {
+      e.preventDefault();
+    }
+  });
+})();
+</script>
+{% endblock %}

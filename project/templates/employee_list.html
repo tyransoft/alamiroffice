@@ -1,0 +1,374 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}إدارة الموظفين{% endblock %}
+{% block page_title %}إدارة الموظفين{% endblock %}
+{% block page_title_breadcrumb %}قائمة الموظفين{% endblock %}
+{% block nav_hr %}active{% endblock %}
+
+{% block content %}
+<div class="employees-page">
+
+  <div class="page-header">
+    <div class="page-header-left">
+      <h2 class="page-title">قائمة الموظفين</h2>
+    </div>
+    <div class="page-header-actions">
+      <a href="{% url 'hr_dashboard' %}" class="btn btn-outline">
+        <i class="bi bi-arrow-right"></i> رجوع
+      </a>
+      <a href="{% url 'employee_create' %}" class="btn btn-primary">
+        <i class="bi bi-plus-lg"></i> موظف جديد
+      </a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title">الموظفون</span>
+        <span class="badge badge-primary">{{ employees|length }}</span>
+      </div>
+    </div>
+
+    <div class="card-body" style="padding:0;">
+
+      <div class="mobile-employees-view">
+        {% for emp in employees %}
+        <div class="employee-card-mobile">
+          <div class="employee-card-header">
+            <div class="employee-card-info">
+              <div class="employee-card-name">{{ emp.full_name }}</div>
+              <div class="employee-card-position">{{ emp.position }}</div>
+            </div>
+            <div class="employee-card-status">
+              {% if emp.status == 'active' %}
+              <span class="badge badge-success">نشط</span>
+              {% elif emp.status == 'inactive' %}
+              <span class="badge badge-secondary">غير نشط</span>
+              {% else %}
+              <span class="badge badge-warning">في إجازة</span>
+              {% endif %}
+            </div>
+          </div>
+          <div class="employee-card-body">
+            <div class="employee-card-row">
+              <span class="label">الراتب</span>
+              <span class="value salary">{{ emp.monthly_salary|floatformat:0 }} د.ل</span>
+            </div>
+            <div class="employee-card-row">
+              <span class="label">المتبقي</span>
+              <span class="value">
+                {% if emp.monthly_remaining == 0 %}
+                  <span class="remaining-zero">✔ مسدد</span>
+                {% elif emp.monthly_remaining > 0 %}
+                  <span class="remaining-positive">✘ {{ emp.monthly_remaining|floatformat:0 }} د.ل</span>
+                {% else %}
+                  <span class="remaining-negative">⚠ {{ emp.monthly_remaining|floatformat:0 }} د.ل</span>
+                {% endif %}
+              </span>
+            </div>
+          </div>
+          <div class="employee-card-actions">
+            <a href="{% url 'employee_edit' emp.pk %}" class="btn btn-outline btn-sm">
+              <i class="bi bi-pencil"></i> تعديل
+            </a>
+            <a href="{% url 'monthly_salary_statement' emp.pk %}" class="btn btn-outline btn-sm">
+              <i class="bi bi-file-text"></i> كشف
+            </a>
+            <a href="{% url 'monthly_salary_payment' emp.pk %}" class="btn btn-primary btn-sm">
+              <i class="bi bi-cash-stack"></i> دفع
+            </a>
+            <a href="{% url 'employee_delete' emp.pk %}" class="btn btn-outline btn-sm btn-danger-outline"
+               data-confirm="هل أنت متأكد من حذف هذا الموظف؟">
+              <i class="bi bi-trash"></i> حذف
+            </a>
+          </div>
+        </div>
+        {% empty %}
+        <div class="empty-state">
+          <div class="empty-icon"><i class="bi bi-people"></i></div>
+          <h5>لا يوجد موظفون</h5>
+          <p class="text-muted" style="font-size:14px;">ابدأ بإضافة موظف جديد</p>
+          <a href="{% url 'employee_create' %}" class="btn btn-primary mt-3">موظف جديد</a>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="desktop-employees-view employees-table-wrap">
+        <table class="erp-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>الاسم</th>
+              <th>الوظيفة</th>
+              <th>الراتب</th>
+              <th>المتبقي</th>
+              <th>الحالة</th>
+              <th>الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for emp in employees %}
+            <tr>
+              <td>{{ forloop.counter }}</td>
+              <td>
+                <div class="fw-bold">{{ emp.full_name }}</div>
+              </td>
+              <td>{{ emp.position }}</td>
+              <td>
+                <span class="amount-green">{{ emp.monthly_salary|floatformat:0 }} د.ل</span>
+              </td>
+              <td>
+                {% if emp.monthly_remaining == 0 %}
+                  <span class="remaining-zero">✔</span>
+                {% elif emp.monthly_remaining > 0 %}
+                  <span class="remaining-positive">✘ {{ emp.monthly_remaining|floatformat:0 }} د.ل</span>
+                {% else %}
+                  <span class="remaining-negative">⚠ {{ emp.monthly_remaining|floatformat:0 }} د.ل</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if emp.status == 'active' %}
+                <span class="badge badge-success">نشط</span>
+                {% elif emp.status == 'inactive' %}
+                <span class="badge badge-secondary">غير نشط</span>
+                {% else %}
+                <span class="badge badge-warning">في إجازة</span>
+                {% endif %}
+              </td>
+              <td>
+                <div class="action-buttons">
+                  <a href="{% url 'employee_edit' emp.pk %}" class="btn btn-outline btn-sm">
+                    <i class="bi bi-pencil"></i> تعديل
+                  </a>
+                  <a href="{% url 'monthly_salary_statement' emp.pk %}" class="btn btn-outline btn-sm">
+                    <i class="bi bi-file-text"></i> كشف
+                  </a>
+                  <a href="{% url 'monthly_salary_payment' emp.pk %}" class="btn btn-primary btn-sm">
+                    <i class="bi bi-cash-stack"></i> دفع
+                  </a>
+                  <a href="{% url 'employee_delete' emp.pk %}" class="btn btn-outline btn-sm btn-danger-outline"
+                     data-confirm="هل أنت متأكد من حذف هذا الموظف؟">
+                    <i class="bi bi-trash"></i> حذف
+                  </a>
+                </div>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="7">
+                <div class="empty-state">
+                  <div class="empty-icon"><i class="bi bi-people"></i></div>
+                  <h5>لا يوجد موظفون</h5>
+                  <p class="text-muted" style="font-size:14px;">ابدأ بإضافة موظف جديد</p>
+                  <a href="{% url 'employee_create' %}" class="btn btn-primary mt-3">موظف جديد</a>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .employees-page { width: 100%; }
+
+  .page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .page-title { font-size: 20px; font-weight: 800; color: #123D32; margin: 0; }
+  .page-header-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .card {
+    background: #fff;
+    border-radius: 16px;
+    border: 1px solid #e8eeeb;
+    box-shadow: 0 2px 12px rgba(18, 61, 50, 0.06);
+    overflow: hidden;
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 20px 24px;
+    background: #fff;
+    border-bottom: 1px solid #eef2f0;
+  }
+  .card-header-left { display: flex; align-items: center; gap: 10px; }
+  .card-title { font-size: 17px; font-weight: 700; color: #123D32; margin: 0; }
+
+  .badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 26px; height: 24px; padding: 0 10px;
+    font-size: 12px; font-weight: 700; border-radius: 999px;
+    white-space: nowrap;
+  }
+  .badge-primary { background: #e6f7ef; color: #1e6b4f; border: 1px solid #c6ecda; }
+  .badge-success { background: #e6f7ef; color: #1e6b4f; }
+  .badge-secondary { background: #f3f4f6; color: #4b5563; }
+  .badge-warning { background: #fff8e1; color: #8a6d1a; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 8px;
+    height: 42px; padding: 0 20px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 14px; font-weight: 700;
+    border-radius: 12px;
+    border: none; cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #26966F 0%, #1e6b4f 100%);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(38, 150, 111, 0.28);
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(38, 150, 111, 0.4); color: #fff; }
+  .btn-outline { background: transparent; color: #5e6e66; border: 1.5px solid #e8eeeb; }
+  .btn-outline:hover { background: #f1f4f2; color: #123D32; border-color: #c8d2cd; }
+  .btn-sm { height: 36px; padding: 0 14px; font-size: 13px; }
+  .btn-danger-outline { color: #c0392b; border-color: #f5c6c6; }
+  .btn-danger-outline:hover { background: #fdecec; color: #c0392b; border-color: #f5c6c6; }
+
+  .erp-table { width: 100%; border-collapse: collapse; }
+  .erp-table thead th {
+    text-align: right; padding: 14px 18px;
+    background: #f1f4f2;
+    font-size: 13px; font-weight: 700;
+    color: #5e6e66;
+    border-bottom: 1px solid #e0e6e3;
+    white-space: nowrap;
+  }
+  .erp-table tbody td {
+    padding: 14px 18px;
+    font-size: 14px; color: #2d3a34;
+    border-bottom: 1px solid #f1f4f2;
+    vertical-align: middle;
+  }
+  .erp-table tbody tr:last-child td { border-bottom: none; }
+  .erp-table tbody tr:hover { background: #f0faf5; }
+
+  .employees-table-wrap { width: 100%; overflow: visible; }
+  .employees-table-wrap .erp-table { width: 100%; table-layout: fixed; }
+  .employees-table-wrap .erp-table thead th,
+  .employees-table-wrap .erp-table tbody td {
+    padding: 12px 8px;
+    white-space: normal;
+    word-break: break-word;
+  }
+  .employees-table-wrap .erp-table th:last-child,
+  .employees-table-wrap .erp-table td:last-child {
+    width: 340px;
+    text-align: center;
+  }
+
+  .action-buttons {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .action-buttons .btn-sm { padding: 0 10px; height: 34px; font-size: 12px; }
+
+  .fw-bold { font-weight: 700; color: #123D32; }
+  .text-muted { color: #8a9a93; }
+  .amount-green { color: #16a34a; font-weight: 700; white-space: nowrap; }
+
+  .remaining-zero { color: #16a34a; font-size: 18px; font-weight: 800; }
+  .remaining-positive { color: #c0392b; font-weight: 700; }
+  .remaining-negative { color: #d97706; font-weight: 700; }
+
+  .mobile-employees-view { display: none; padding: 12px; gap: 12px; flex-direction: column; }
+
+  .employee-card-mobile {
+    background: #fff;
+    border: 1px solid #e8eeeb;
+    border-radius: 12px;
+    padding: 14px 16px;
+    transition: all 0.2s;
+  }
+  .employee-card-mobile:hover {
+    border-color: #26966F;
+    box-shadow: 0 2px 8px rgba(18, 61, 50, 0.08);
+  }
+  .employee-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .employee-card-info { flex: 1; min-width: 0; }
+  .employee-card-name {
+    font-weight: 700;
+    font-size: 15px;
+    color: #123D32;
+    margin-bottom: 4px;
+  }
+  .employee-card-position { font-size: 12px; color: #5e6e66; }
+  .employee-card-body {
+    padding: 10px 0;
+    border-top: 1px dashed #eef2f0;
+    border-bottom: 1px solid #f1f4f2;
+  }
+  .employee-card-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 0;
+    font-size: 13px;
+  }
+  .employee-card-row .label { color: #8a9a93; font-weight: 600; }
+  .employee-card-row .value { color: #123D32; font-weight: 700; }
+  .employee-card-row .value.salary { color: #26966F; }
+  .employee-card-actions {
+    display: flex;
+    gap: 6px;
+    padding-top: 12px;
+    flex-wrap: wrap;
+  }
+  .employee-card-actions .btn { flex: 1 1 calc(50% - 3px); }
+
+  .empty-state { text-align: center; padding: 40px 20px; }
+  .empty-icon { font-size: 48px; margin-bottom: 12px; color: #c8d2cd; }
+  .empty-state h5 { font-size: 18px; color: #123D32; margin-bottom: 4px; font-weight: 700; }
+
+  @media (max-width: 768px) {
+    .desktop-employees-view { display: none !important; }
+    .mobile-employees-view { display: flex !important; }
+    .page-header { flex-direction: column; align-items: stretch; }
+    .page-header-actions { justify-content: stretch; }
+    .page-header-actions .btn { flex: 1; }
+    .card-header { flex-direction: column; align-items: stretch; gap: 12px; padding: 16px 18px; }
+  }
+
+  @media (min-width: 769px) {
+    .desktop-employees-view { display: block !important; }
+    .mobile-employees-view { display: none !important; }
+  }
+</style>
+
+<script>
+(function () {
+  document.addEventListener('click', function (e) {
+    const el = e.target.closest('[data-confirm]');
+    if (el && !confirm(el.getAttribute('data-confirm'))) {
+      e.preventDefault();
+    }
+  });
+})();
+</script>
+{% endblock %}

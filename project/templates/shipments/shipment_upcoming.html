@@ -1,0 +1,380 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}الشحنات القريبة{% endblock %}
+{% block page_title %}الشحنات القريبة{% endblock %}
+{% block page_title_breadcrumb %}الشحنات القريبة{% endblock %}
+{% block nav_shipments %}active{% endblock %}
+
+{% block content %}
+<div class="shipments-page">
+
+  <div class="control-bar">
+    <div class="control-bar-left">
+      <span class="upcoming-info">
+        الشحنات المتوقع وصولها من <strong>{{ date_from|date:"Y-m-d" }}</strong>
+        إلى <strong>{{ date_to|date:"Y-m-d" }}</strong>
+      </span>
+    </div>
+    <div class="control-bar-right">
+      <a href="{% url 'shipment_list' %}" class="btn btn-outline">
+        <i class="bi bi-arrow-right"></i> رجوع للقائمة
+      </a>
+      <a href="{% url 'shipment_create' %}" class="btn btn-primary">
+        <i class="bi bi-plus-lg"></i>
+        <span class="btn-text">فتح شحنة جديدة</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title">الشحنات القريبة</span>
+        <span class="badge badge-primary">{{ shipments|length }}</span>
+      </div>
+    </div>
+
+    <div class="card-body" style="padding:0;overflow:hidden;">
+
+      <!-- عرض الجوال -->
+      <div class="mobile-shipments-view">
+        {% for s in shipments %}
+        <div class="shipment-card-mobile">
+          <div class="shipment-card-header">
+            
+            <div class="shipment-card-info">
+              <div class="shipment-card-number">{{ s.file_number }}</div>
+              <div class="shipment-card-customer">{{ s.customer.full_name }}</div>
+              <div class="shipment-card-meta">
+                {{ s.get_shipment_type_display }} · {{ s.get_transport_type_display }}
+              </div>
+            </div>
+            <div class="shipment-card-status">
+              <span class="badge {% if s.status == 'open' %}badge-success{% else %}badge-danger{% endif %}">
+                {{ s.get_status_display }}
+              </span>
+            </div>
+          </div>
+          <div class="shipment-card-stage">
+            <i class="bi bi-signpost-split"></i>
+            {{ s.get_current_stage_display }}
+          </div>
+          <div class="shipment-card-date">
+            <i class="bi bi-calendar-event"></i>
+            الوصول المتوقع: <strong>{{ s.expected_delivery_date|date:"Y-m-d" }}</strong>
+          </div>
+          <div class="shipment-card-actions">
+            <a href="{% url 'shipment_detail' s.pk %}" class="btn btn-primary btn-sm">
+              <i class="bi bi-eye"></i> التفاصيل
+            </a>
+          </div>
+        </div>
+        {% empty %}
+        <div class="empty-state">
+          <div class="empty-icon"><i class="bi bi-calendar-check"></i></div>
+          <h5>لا توجد شحنات قريبة</h5>
+          <p class="text-muted" style="font-size:14px;">لا توجد شحنات متوقع وصولها خلال الأسبوع القادم</p>
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- عرض سطح المكتب -->
+      <div class="table-responsive desktop-shipments-view">
+        <table class="erp-table">
+          <thead>
+            <tr>
+              <th>رقم الملف</th>
+              <th>العميل</th>
+              <th>نوع العملية</th>
+              <th>نوع النقل</th>
+              <th>المرحلة</th>
+              <th>الوصول المتوقع</th>
+              <th>الحالة</th>
+              <th>الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in shipments %}
+            <tr>
+              <td>
+                <div class="file-cell">
+                  <div class="fw-bold">{{ s.file_number }}</div>
+                </div>
+              </td>
+              <td>{{ s.customer.full_name }}</td>
+              <td>
+                <span class="badge {% if s.shipment_type == 'import' %}badge-primary{% else %}badge-info{% endif %}">
+                  {{ s.get_shipment_type_display }}
+                </span>
+              </td>
+              <td>
+                <span class="badge badge-info">{{ s.get_transport_type_display }}</span>
+              </td>
+              <td>{{ s.get_current_stage_display }}</td>
+              <td>
+                <span class="date-value" dir="ltr">{{ s.expected_delivery_date|date:"Y-m-d" }}</span>
+              </td>
+              <td>
+                {% if s.status == 'open' %}
+                <span class="badge badge-success">مفتوح</span>
+                {% elif s.status == 'closed' %}
+                <span class="badge badge-danger">مغلق</span>
+                {% else %}
+                <span class="badge badge-danger">ملغي</span>
+                {% endif %}
+              </td>
+              <td>
+                <div class="action-buttons">
+                  <a href="{% url 'shipment_detail' s.pk %}" class="btn btn-outline btn-sm" title="تفاصيل">
+                    <i class="bi bi-eye"></i> تفاصيل
+                  </a>
+                </div>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="8">
+                <div class="empty-state">
+                  <div class="empty-icon"><i class="bi bi-calendar-check"></i></div>
+                  <h5>لا توجد شحنات قريبة</h5>
+                  <p class="text-muted" style="font-size:14px;">لا توجد شحنات متوقع وصولها خلال الأسبوع القادم</p>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<style>
+  .shipments-page { width: 100%; }
+
+  /* ═══ Control Bar ═══ */
+  .control-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .control-bar-left, .control-bar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .control-bar .btn { height: 42px; }
+  .upcoming-info {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: #5e6e66;
+    background: #f7faf9;
+    border: 1px solid #e8eeeb;
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-weight: 600;
+  }
+  .upcoming-info i { color: #26966F; font-size: 15px; }
+  .upcoming-info strong { color: #123D32; }
+
+  /* ═══ Card ═══ */
+  .card {
+    background: #fff;
+    border-radius: 16px;
+    border: 1px solid #e8eeeb;
+    box-shadow: 0 2px 12px rgba(18, 61, 50, 0.06);
+    overflow: hidden;
+  }
+  .card-header {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 16px;
+    padding: 20px 24px;
+    background: #fff;
+    border-bottom: 1px solid #eef2f0;
+  }
+  .card-header-left { display: flex; align-items: center; gap: 10px; }
+  .card-title { font-size: 17px; font-weight: 700; color: #123D32; margin: 0; }
+
+  .badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 26px; height: 24px; padding: 0 10px;
+    font-size: 12px; font-weight: 700;
+    border-radius: 999px;
+    border: 1px solid transparent;
+  }
+  .badge.badge-primary { color: #1e6b4f; background: #e6f7ef; border-color: #c6ecda; }
+  .badge.badge-info { background: #e8f1fb; color: #1e5b8b; border-color: #c2dcf2; }
+  .badge.badge-success { background: #e6f7ef; color: #1e6b4f; }
+  .badge.badge-danger { background: #fdecec; color: #c0392b; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 8px;
+    height: 42px; padding: 0 20px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 14px; font-weight: 700;
+    border-radius: 12px;
+    border: none; cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #26966F 0%, #1e6b4f 100%);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(38, 150, 111, 0.28);
+  }
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(38, 150, 111, 0.4);
+    color: #fff;
+  }
+  .btn-outline {
+    background: transparent;
+    color: #5e6e66;
+    border: 1.5px solid #e8eeeb;
+  }
+  .btn-outline:hover {
+    background: #f1f4f2;
+    color: #123D32;
+    border-color: #c8d2cd;
+  }
+  .btn-sm { height: 36px; padding: 0 14px; font-size: 13px; }
+
+  .table-responsive { width: 100%; overflow-x: auto; }
+
+  .erp-table { width: 100%; border-collapse: collapse; }
+  .erp-table thead th {
+    text-align: right; padding: 14px 18px;
+    background: #f1f4f2;
+    font-size: 13px; font-weight: 700;
+    color: #5e6e66;
+    border-bottom: 1px solid #e0e6e3;
+    white-space: nowrap;
+  }
+  .erp-table tbody td {
+    padding: 14px 18px;
+    font-size: 14px; color: #2d3a34;
+    border-bottom: 1px solid #f1f4f2;
+    vertical-align: middle;
+  }
+  .erp-table tbody tr:last-child td { border-bottom: none; }
+  .erp-table tbody tr:hover { background: #f0faf5; }
+
+  .file-cell { display: flex; align-items: center; gap: 12px; }
+  .file-icon {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    background: #e6f7ef;
+    color: #26966F;
+    flex-shrink: 0;
+  }
+  .fw-bold { font-weight: 700; color: #123D32; }
+  .text-muted { color: #5e6e66; }
+  .date-value {
+    font-size: 13px;
+    color: #123D32;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .action-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* ═══ Mobile ═══ */
+  .mobile-shipments-view { display: none; padding: 12px; gap: 12px; flex-direction: column; }
+
+  .shipment-card-mobile {
+    background: #fff;
+    border: 1px solid #e8eeeb;
+    border-radius: 12px;
+    padding: 14px 16px;
+    transition: all 0.2s;
+  }
+  .shipment-card-mobile:hover {
+    border-color: #26966F;
+    box-shadow: 0 2px 8px rgba(18, 61, 50, 0.08);
+  }
+  .shipment-card-header {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 10px;
+  }
+  .shipment-icon {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .shipment-icon.open { background: #e6f7ef; color: #26966F; }
+  .shipment-icon.closed { background: #eef2f0; color: #5e6e66; }
+  .shipment-card-info { flex: 1; min-width: 0; }
+  .shipment-card-number { font-weight: 700; font-size: 15px; color: #123D32; }
+  .shipment-card-customer { font-size: 13px; color: #5e6e66; margin-top: 2px; }
+  .shipment-card-meta { font-size: 11px; color: #8a9a93; margin-top: 2px; }
+  .shipment-card-status { flex-shrink: 0; }
+  .shipment-card-stage {
+    font-size: 13px;
+    color: #1e5b8b;
+    background: #f0f7fc;
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin-bottom: 10px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .shipment-card-date {
+    font-size: 13px;
+    color: #123D32;
+    background: #e6f7ef;
+    border: 1px solid #c6ecda;
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin-bottom: 10px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .shipment-card-date i { color: #26966F; }
+  .shipment-card-date strong { color: #1e6b4f; }
+  .shipment-card-actions {
+    display: flex; gap: 8px;
+    border-top: 1px solid #f1f4f2;
+    padding-top: 12px;
+    justify-content: flex-end;
+  }
+  .shipment-card-actions .btn { flex: 1; }
+
+  .empty-state { text-align: center; padding: 40px 20px; }
+  .empty-icon { font-size: 48px; margin-bottom: 12px; color: #c8d2cd; }
+  .empty-state h5 { font-size: 18px; color: #123D32; margin-bottom: 4px; font-weight: 700; }
+
+  /* ═══ Responsive ═══ */
+  @media (max-width: 768px) {
+    .desktop-shipments-view { display: none !important; }
+    .mobile-shipments-view { display: flex !important; }
+    .card-header {
+      flex-direction: column; align-items: stretch; gap: 12px;
+      padding: 16px 18px;
+    }
+    .control-bar { flex-direction: column; align-items: stretch; }
+    .control-bar-left, .control-bar-right { justify-content: stretch; }
+    .control-bar .btn { flex: 1; }
+    .upcoming-info { justify-content: center; width: 100%; }
+  }
+  @media (max-width: 480px) {
+    .card-header { padding: 14px 16px; }
+    .card-title { font-size: 15px; }
+  }
+  @media (min-width: 769px) {
+    .desktop-shipments-view { display: block !important; }
+    .mobile-shipments-view { display: none !important; }
+  }
+</style>
+{% endblock %}

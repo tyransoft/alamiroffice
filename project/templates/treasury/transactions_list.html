@@ -1,0 +1,541 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}الحركات المالية{% endblock %}
+{% block page_title %}الحركات المالية{% endblock %}
+{% block page_title_breadcrumb %}الحركات المالية{% endblock %}
+{% block nav_treasury %}active{% endblock %}
+
+{% block content %}
+<div class="transactions-page">
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-icon primary"><i class="bi bi-list-check"></i></div>
+    <div>
+      <div class="stat-label">عدد الحركات</div>
+      <div class="stat-value">{{ total_count }}</div>
+    </div>
+  </div>
+
+  {% for row in summary_by_currency %}
+  <div class="stat-card currency-stat">
+    <div class="stat-icon success"><i class="bi bi-cash-coin"></i></div>
+    <div style="flex:1;min-width:0;">
+      <div class="stat-label">{{ row.label }} ({{ row.code }})</div>
+      <div class="stat-value text-income">+{{ row.income|floatformat:2 }}</div>
+      <div class="stat-sub text-expense">-{{ row.expense|floatformat:2 }}</div>
+      <div class="stat-sub net">الصافي: {{ row.net|floatformat:2 }}</div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+  <div class="card filter-card">
+    <div class="card-header">
+
+      {% if has_filters %}
+      <div class="card-header-right">
+        <a href="{% url 'transactions_list' %}" class="btn btn-outline btn-sm">
+          <i class="bi bi-x-lg"></i> اعادة تعيين 
+        </a>
+      </div>
+      {% endif %}
+    </div>
+    <div class="card-body">
+      <form method="get" class="filter-form">
+          {% if form.non_field_errors %}
+  <div class="alert alert-danger">
+    <i class="bi bi-exclamation-triangle-fill"></i>
+    <div>
+      {% for error in form.non_field_errors %}
+        <div>{{ error }}</div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+        <div class="filter-grid">
+          <div class="filter-item">
+            <label class="form-label">المحفظة</label>
+            {{ form.wallet }}
+          </div>
+          <div class="filter-item">
+            <label class="form-label">نوع العملية</label>
+            {{ form.transaction_type }}
+          </div>
+          <div class="filter-item">
+            <label class="form-label">المستخدم</label>
+            {{ form.user }}
+          </div>
+          <div class="filter-item">
+  <label class="form-label">العملة</label>
+  {{ form.currency }}
+</div>
+          <div class="filter-item">
+            <label class="form-label">من تاريخ</label>
+            {{ form.date_from }}
+          </div>
+          <div class="filter-item">
+            <label class="form-label">إلى تاريخ</label>
+            {{ form.date_to }}
+          </div>
+          <div class="filter-item filter-actions">
+            <button type="submit" class="btn btn-primary">
+               تصفية
+            </button>
+
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- جدول الحركات -->
+  <div class="card" style="margin-top:24px;">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title">سجل الحركات المالية</span>
+        <span class="badge badge-primary">{{ total_count }}</span>
+      </div>
+    </div>
+    <div class="card-body" style="padding:0;overflow:hidden;">
+
+      <!-- موبايل -->
+      <div class="mobile-transactions-view">
+        {% for t in transactions %}
+        <div class="transaction-card">
+          <div class="transaction-card-header">
+            <div class="transaction-icon {% if t.transaction_type == 'income' %}income{% else %}expense{% endif %}">
+              <i class="bi {% if t.transaction_type == 'income' %}bi-arrow-down-circle{% else %}bi-arrow-up-circle{% endif %}"></i>
+            </div>
+            <div class="transaction-card-info">
+              <div class="transaction-card-wallet">{{ t.wallet.name }}</div>
+              <div class="transaction-card-meta">
+                <span>{{ t.created_at|date:"Y-m-d H:i" }}</span>
+                <span>•</span>
+
+                <span>{{ t.wallet.get_currency_display }}</span>
+
+                <span>•</span>
+                <span>{{ t.created_by.username|default:"—" }}</span>
+              </div>
+            </div>
+            <div class="transaction-card-amount {% if t.transaction_type == 'income' %}text-income{% else %}text-expense{% endif %}">
+              {% if t.transaction_type == 'income' %}+{% else %}-{% endif %}{{ t.amount|floatformat:2 }} {{ t.wallet.currency }}
+            </div>
+          </div>
+          {% if t.description %}
+          <div class="transaction-card-desc">{{ t.description }}</div>
+          {% endif %}
+        </div>
+        {% empty %}
+        <div class="empty-state">
+          <div class="empty-icon"><i class="bi bi-inbox"></i></div>
+          <h5>لا توجد حركات</h5>
+          <p class="text-muted" style="font-size:14px;">جرّب تغيير الفلاتر أو أضف حركة جديدة</p>
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- ديسكتوب -->
+      <div class="table-responsive desktop-transactions-view">
+        <table class="erp-table">
+          <thead>
+            <tr>
+              <th>التاريخ</th>
+              <th>المحفظة</th>
+              <th>العملة</th>
+              <th>النوع</th>
+              <th>المبلغ</th>
+              <th>الوصف</th>
+              <th>بواسطة</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for t in transactions %}
+            <tr>
+              <td class="text-nowrap">{{ t.created_at|date:"Y-m-d H:i" }}</td>
+              <td>
+                <span class="wallet-tag">
+                  <i class="bi {% if t.wallet.kind == 'cash' %}bi-cash-stack{% else %}bi-bank{% endif %}"></i>
+                  {{ t.wallet.name }}
+                </span>
+              </td>
+              <td>
+  <span class="badge badge-info">{{ t.wallet.get_currency_display }}</span>
+</td>
+              <td>
+                {% if t.transaction_type == 'income' %}
+                <span class="badge badge-success">إيراد</span>
+                {% else %}
+                <span class="badge badge-danger">مصروف</span>
+                {% endif %}
+              </td>
+              <td>
+  <span class="{% if t.transaction_type == 'income' %}text-income{% else %}text-expense{% endif %}">
+    {% if t.transaction_type == 'income' %}+{% else %}-{% endif %}{{ t.amount|floatformat:2 }} {{ t.wallet.currency }}
+  </span>
+</td>
+              <td class="desc-cell">{{ t.description|default:"—" }}</td>
+              <td>{{ t.created_by.username|default:"—" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="7">
+                <div class="empty-state">
+                  <div class="empty-icon"><i class="bi bi-inbox"></i></div>
+                  <h5>لا توجد حركات</h5>
+                  <p class="text-muted" style="font-size:14px;">جرّب تغيير الفلاتر أو أضف حركة جديدة</p>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Pagination -->
+    {% if page_obj.has_other_pages %}
+    <div class="pagination-wrapper">
+      <div class="pagination-info">
+        صفحة {{ page_obj.number }} من {{ page_obj.paginator.num_pages }}
+        ({{ page_obj.paginator.count }} نتيجة)
+      </div>
+      <div class="pagination">
+        {% if page_obj.has_previous %}
+          <a href="?{% for k,v in request.GET.items %}{% if k != 'page' %}{{ k }}={{ v }}&{% endif %}{% endfor %}page=1" class="page-btn">
+            <i class="bi bi-chevron-double-right"></i>
+          </a>
+          <a href="?{% for k,v in request.GET.items %}{% if k != 'page' %}{{ k }}={{ v }}&{% endif %}{% endfor %}page={{ page_obj.previous_page_number }}" class="page-btn">
+            <i class="bi bi-chevron-right"></i>
+          </a>
+        {% endif %}
+
+        {% for num in page_obj.paginator.page_range %}
+          {% if num == page_obj.number %}
+            <span class="page-btn active">{{ num }}</span>
+          {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+            <a href="?{% for k,v in request.GET.items %}{% if k != 'page' %}{{ k }}={{ v }}&{% endif %}{% endfor %}page={{ num }}" class="page-btn">{{ num }}</a>
+          {% endif %}
+        {% endfor %}
+
+        {% if page_obj.has_next %}
+          <a href="?{% for k,v in request.GET.items %}{% if k != 'page' %}{{ k }}={{ v }}&{% endif %}{% endfor %}page={{ page_obj.next_page_number }}" class="page-btn">
+            <i class="bi bi-chevron-left"></i>
+          </a>
+          <a href="?{% for k,v in request.GET.items %}{% if k != 'page' %}{{ k }}={{ v }}&{% endif %}{% endfor %}page={{ page_obj.paginator.num_pages }}" class="page-btn">
+            <i class="bi bi-chevron-double-left"></i>
+          </a>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+</div>
+
+<style>
+  .transactions-page { width: 100%; }
+
+  /* ===== Stats ===== */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .stat-card {
+    background: #fff;
+    border-radius: 14px;
+    border: 1px solid #e8eeeb;
+    padding: 18px 20px;
+    display: flex; align-items: center; gap: 14px;
+    box-shadow: 0 2px 10px rgba(18, 61, 50, 0.05);
+    transition: all 0.2s;
+  }
+  .stat-card:hover {
+    box-shadow: 0 4px 16px rgba(18, 61, 50, 0.1);
+    transform: translateY(-2px);
+  }
+  .stat-icon {
+    width: 50px; height: 50px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; flex-shrink: 0;
+  }
+  .stat-icon.primary { background: #e6f7ef; color: #26966F; }
+  .stat-icon.success { background: #e6f7ef; color: #1e6b4f; }
+  .stat-icon.warning { background: #fef7e6; color: #b98709; }
+
+  .stat-value { font-size: 22px; font-weight: 800; color: #123D32; line-height: 1.2; }
+  .stat-label { font-size: 12px; color: #5e6e66; font-weight: 500; }
+
+  .text-income { color: #1e6b4f; font-weight: 700; }
+  .text-expense { color: #c0392b; font-weight: 700; }
+
+  /* ===== Card ===== */
+  .card {
+    background: #fff;
+    border-radius: 16px;
+    border: 1px solid #e8eeeb;
+    box-shadow: 0 2px 12px rgba(18, 61, 50, 0.06);
+    overflow: hidden;
+  }
+  .card-header {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 16px;
+    padding: 18px 24px;
+    border-bottom: 1px solid #eef2f0;
+  }
+  .card-header-left { display: flex; align-items: center; gap: 10px; }
+  .card-title { font-size: 16px; font-weight: 700; color: #123D32; margin: 0; }
+
+  .badge.badge-primary {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 26px; height: 24px; padding: 0 10px;
+    font-size: 12px; font-weight: 700;
+    color: #1e6b4f; background: #e6f7ef;
+    border: 1px solid #c6ecda; border-radius: 999px;
+  }
+  .badge.badge-success { background: #e6f7ef; color: #1e6b4f; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .badge.badge-danger { background: #fdecec; color: #c0392b; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+
+  /* ===== Filter ===== */
+  .filter-card .card-body { padding: 20px 24px; }
+  .filter-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+    align-items: end;
+  }
+  .filter-item { display: flex; flex-direction: column; }
+  .filter-actions { justify-content: flex-end; }
+
+  .form-label {
+    display: block;
+    font-size: 12px; font-weight: 600;
+    color: #2d3a34;
+    margin-bottom: 6px;
+  }
+  .form-control {
+    width: 100%;
+    padding: 10px 12px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 14px;
+    color: #2d3a34;
+    background: #f7faf9;
+    border: 1.5px solid #e8eeeb;
+    border-radius: 10px;
+    transition: all 0.2s;
+  }
+  .form-control:focus {
+    outline: none;
+    border-color: #26966F;
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(38, 150, 111, 0.12);
+  }
+
+  /* ===== Buttons ===== */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 8px;
+    height: 42px; padding: 0 20px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 14px; font-weight: 700;
+    border-radius: 12px;
+    border: none; cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #26966F 0%, #1e6b4f 100%);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(38, 150, 111, 0.28);
+  }
+  .btn-primary:hover { transform: translateY(-1px); color: #fff; }
+  .btn-outline {
+    background: transparent; color: #5e6e66;
+    border: 1.5px solid #e8eeeb;
+  }
+  .btn-outline:hover { background: #f1f4f2; color: #123D32; }
+  .btn-sm { height: 36px; padding: 0 14px; font-size: 13px; }
+
+  /* ===== Table ===== */
+  .table-responsive { width: 100%; overflow-x: auto; }
+  .erp-table { width: 100%; border-collapse: collapse; }
+  .erp-table thead th {
+    text-align: right; padding: 14px 18px;
+    background: #f1f4f2;
+    font-size: 13px; font-weight: 700;
+    color: #5e6e66;
+    border-bottom: 1px solid #e0e6e3;
+    white-space: nowrap;
+  }
+  .erp-table tbody td {
+    padding: 14px 18px;
+    font-size: 14px; color: #2d3a34;
+    border-bottom: 1px solid #f1f4f2;
+    vertical-align: middle;
+  }
+  .erp-table tbody tr:last-child td { border-bottom: none; }
+  .erp-table tbody tr:hover { background: #f0faf5; }
+
+  .wallet-tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px;
+    background: #f1f4f2;
+    border-radius: 8px;
+    font-size: 13px;
+    color: #2d3a34;
+    font-weight: 600;
+  }
+  .wallet-tag i { color: #26966F; }
+
+  .desc-cell {
+    max-width: 260px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .text-nowrap { white-space: nowrap; }
+
+  /* ===== Mobile Transactions ===== */
+  .mobile-transactions-view { display: none; padding: 12px; gap: 12px; flex-direction: column; }
+
+  .transaction-card {
+    background: #fff;
+    border: 1px solid #e8eeeb;
+    border-radius: 12px;
+    padding: 14px 16px;
+    transition: all 0.2s;
+  }
+  .transaction-card:hover { border-color: #26966F; box-shadow: 0 2px 8px rgba(18, 61, 50, 0.08); }
+
+  .transaction-card-header {
+    display: flex; align-items: center; gap: 12px;
+  }
+  .transaction-icon {
+    width: 42px; height: 42px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .transaction-icon.income { background: #e6f7ef; color: #1e6b4f; }
+  .transaction-icon.expense { background: #fdecec; color: #c0392b; }
+
+  .transaction-card-info { flex: 1; min-width: 0; }
+  .transaction-card-wallet { font-weight: 700; font-size: 14px; color: #123D32; }
+  .transaction-card-meta {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 11px; color: #8a9a93;
+    margin-top: 2px;
+    flex-wrap: wrap;
+  }
+
+  .transaction-card-amount {
+    font-weight: 800; font-size: 15px; flex-shrink: 0;
+  }
+
+  .transaction-card-desc {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed #eef2f0;
+    font-size: 12px;
+    color: #5e6e66;
+    line-height: 1.5;
+  }
+
+  /* ===== Empty ===== */
+  .empty-state { text-align: center; padding: 40px 20px; }
+  .empty-icon { font-size: 48px; margin-bottom: 12px; color: #c8d2cd; }
+  .empty-state h5 { font-size: 18px; color: #123D32; margin-bottom: 4px; font-weight: 700; }
+
+  /* ===== Pagination ===== */
+  .pagination-wrapper {
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 12px;
+    padding: 16px 24px;
+    border-top: 1px solid #eef2f0;
+    background: #fafcfb;
+  }
+  .pagination-info { font-size: 13px; color: #5e6e66; }
+  .pagination { display: flex; gap: 4px; flex-wrap: wrap; }
+  .page-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 34px; height: 34px;
+    padding: 0 10px;
+    font-size: 13px; font-weight: 600;
+    color: #2d3a34;
+    background: #fff;
+    border: 1px solid #e8eeeb;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: all 0.2s;
+    font-family: 'Tajawal', sans-serif;
+  }
+  .page-btn:hover { background: #e6f7ef; border-color: #26966F; color: #1e6b4f; }
+  .page-btn.active {
+    background: #26966F;
+    color: #fff;
+    border-color: #26966F;
+  }
+
+  /* ===== Responsive ===== */
+  @media (max-width: 768px) {
+    .desktop-transactions-view { display: none !important; }
+    .mobile-transactions-view { display: flex !important; }
+
+    .filter-grid { grid-template-columns: 1fr 1fr; }
+    .filter-actions { grid-column: 1 / -1; }
+    .filter-actions .btn { width: 100%; }
+
+    .stats-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stat-value { font-size: 18px; }
+    .stat-icon { width: 42px; height: 42px; font-size: 18px; }
+
+    .pagination-wrapper { flex-direction: column; text-align: center; }
+  }
+
+  @media (max-width: 480px) {
+    .stats-grid { grid-template-columns: 1fr; }
+    .filter-grid { grid-template-columns: 1fr; }
+    .card-header { padding: 14px 16px; }
+    .card-body { padding: 14px 16px; }
+    .filter-card .card-body { padding: 14px 16px; }
+  }
+
+  @media (min-width: 769px) {
+    .desktop-transactions-view { display: block !important; }
+    .mobile-transactions-view { display: none !important; }
+  }
+  .currency-stat .stat-value { font-size: 18px; }
+.stat-sub { font-size: 12px; font-weight: 600; margin-top: 2px; }
+.stat-sub.net { color: #123D32; font-weight: 800; margin-top: 4px; }
+.badge.badge-info { background: #e8f1fb; color: #1e5b8b; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  margin-bottom: 16px;
+  line-height: 1.5;
+}
+.alert i { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+
+.alert-danger {
+  background: #fdecec;
+  color: #c0392b;
+  border: 1px solid #f5c6c6;
+}
+.alert-danger i { color: #c0392b; }
+
+.form-error {
+  color: #c0392b;
+  font-size: 12px;
+  margin-top: 4px;
+}
+</style>
+{% endblock %}

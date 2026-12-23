@@ -1,0 +1,233 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block nav_users %}active{% endblock %}
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+
+{% block content %}
+<div class="card" style="max-width:600px;">
+  <div class="card-header">
+    <span class="card-title" style="color:#123D32;">{{ title }}</span>
+  </div>
+  <div class="card-body">
+    <form method="post">
+      {% csrf_token %}
+      {% if not user_obj %}
+      <div class="form-group">
+        <label class="form-label">اسم المستخدم *</label>
+        {{ form.username }}
+      </div>
+      {% endif %}
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">الدور *</label>
+          {{ form.role }}
+        </div>
+      </div>
+
+      {% if not user_obj %}
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">كلمة المرور *</label>
+          {{ form.password1 }}
+          {% for error in form.password1.errors %}
+            <p class="text-danger">{{ error }}</p>
+          {% endfor %}
+        </div>
+        <div class="form-group">
+          <label class="form-label">تأكيد كلمة المرور *</label>
+          {{ form.password2 }}
+          {% for error in form.password2.errors %}
+            <p class="text-danger">{{ error }}</p>
+          {% endfor %}
+        </div>
+      </div>
+      {% else %}
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">كلمة المرور الجديدة</label>
+          {{ form.new_password }}
+          {% for error in form.new_password.errors %}
+            <p class="text-danger">{{ error }}</p>
+          {% endfor %}
+        </div>
+        <div class="form-group">
+          <label class="form-label">تأكيد كلمة المرور الجديدة</label>
+          {{ form.confirm_password }}
+          {% for error in form.confirm_password.errors %}
+            <p class="text-danger">{{ error }}</p>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if user_obj %}
+      <div class="form-check" style="margin-bottom:16px;">
+        {{ form.is_active }}
+        <label class="form-label" style="display:inline;">نشط</label>
+      </div>
+      {% endif %}
+
+      {% if form.errors %}
+      <div class="alert alert-danger">
+        {% for field in form %}{% for error in field.errors %}<p>{{ field.label }}: {{ error }}</p>{% endfor %}{% endfor %}
+        {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+      </div>
+      {% endif %}
+
+      <div style="display:flex;gap:10px;">
+        <button type="submit" class="btn btn-primary">حفظ</button>
+        <a href="{% url 'users_list' %}" class="btn btn-outline">إلغاء</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<style>
+  .card {
+    background: #fff;
+    border-radius: 14px;
+    border: 1px solid #e0e6e3;
+    box-shadow: 0 2px 10px rgba(18, 61, 50, 0.05);
+    overflow: hidden;
+  }
+
+  .card-header {
+    padding: 16px 22px;
+    border-bottom: 1px solid #e0e6e3;
+    background: #fff;
+  }
+
+  .card-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #123D32;
+  }
+
+  .card-body {
+    padding: 22px;
+  }
+
+  .form-group {
+    margin-bottom: 16px;
+  }
+
+  .form-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #2d3a34;
+    margin-bottom: 6px;
+  }
+
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    width: 100%;
+    padding: 11px 14px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 14px;
+    color: #2d3a34;
+    background: #f9fbfa;
+    border: 1.5px solid #e0e6e3;
+    border-radius: 10px;
+    transition: all 0.2s;
+  }
+
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus {
+    outline: none;
+    border-color: #26966F;
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(38, 150, 111, 0.12);
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .form-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .form-check input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: #26966F;
+    cursor: pointer;
+  }
+
+  .text-danger {
+    color: #c0392b;
+    font-size: 12px;
+    margin-top: 4px;
+  }
+
+  .alert.alert-danger {
+    background: #fdecec;
+    color: #c0392b;
+    border: 1px solid #f5c6c6;
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 13px;
+    margin-bottom: 16px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 20px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+  }
+
+  .btn-primary {
+    background: #26966F;
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(38, 150, 111, 0.28);
+  }
+
+  .btn-primary:hover {
+    background: #1e6b4f;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(30, 107, 79, 0.32);
+  }
+
+  .btn-outline {
+    background: transparent;
+    color: #5e6e66;
+    border: 1.5px solid #e0e6e3;
+  }
+
+  .btn-outline:hover {
+    background: #f1f4f2;
+    color: #123D32;
+    border-color: #c8d2cd;
+  }
+
+  @media (max-width: 600px) {
+    .grid-2 {
+      grid-template-columns: 1fr;
+    }
+    .card-body { padding: 16px; }
+    .card-header { padding: 14px 16px; }
+  }
+</style>
+<script src="{% static 'js/base.js' %}"></script>
+
+{% endblock %}

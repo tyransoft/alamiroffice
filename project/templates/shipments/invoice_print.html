@@ -1,0 +1,344 @@
+{% load static humanize %}
+<!DOCTYPE html>
+<html lang="{{ lang }}" dir="{% if is_rtl %}rtl{% else %}ltr{% endif %}">
+<head>
+<meta charset="utf-8">
+<title>{% if lang == 'ar' %}فاتورة{% elif lang == 'en' %}Invoice{% else %}Fatura{% endif %} - {{ shipment.file_number }}</title>
+<style>
+  @page {
+    size: A4;
+    margin: 1.2cm 1.5cm;
+    @bottom-center {
+      content: "{% if lang == 'ar' %}مكتب الأمير للتخليص الجمركي{% elif lang == 'en' %}Office of the Ameer for Customs Clearance{% else %}Office of the Ameer Gümrük Müşavirliği{% endif %}";
+      font-size: 8pt;
+      color: #666;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: {% if lang == 'ar' %}'Tajawal', 'Segoe UI', Tahoma, sans-serif{% elif lang == 'tr' %}'DejaVu Sans', 'Segoe UI', Tahoma, sans-serif{% else %}'DejaVu Sans', 'Segoe UI', Tahoma, sans-serif{% endif %};
+    font-size: 10pt;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+
+  .invoice-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 3px solid #123D32;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+  }
+  .header-left { display: flex; align-items: center; gap: 12px; }
+  .logo-placeholder {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    background: #123D32;
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18pt; font-weight: 800;
+  }
+  .office-name { font-size: 16pt; font-weight: 800; color: #123D32; }
+  .office-sub { font-size: 8pt; color: #555; margin-top: 2px; }
+  .header-right { text-align: {% if is_rtl %}left{% else %}right{% endif %}; font-size: 8pt; color: #444; }
+  .header-right div { margin-bottom: 2px; }
+
+  .invoice-title {
+    text-align: center;
+    font-size: 15pt;
+    font-weight: 800;
+    color: #123D32;
+    margin: 10px 0 14px;
+    letter-spacing: 1px;
+  }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 24px;
+    margin-bottom: 14px;
+    font-size: 9.5pt;
+  }
+  .info-row { display: flex; gap: 6px; }
+  .info-label { font-weight: 700; color: #123D32; min-width: 90px; }
+  .info-value { color: #1a1a1a; }
+
+  .expenses-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 12px;
+    font-size: 9pt;
+  }
+  .expenses-table th {
+    background: #123D32;
+    color: #fff;
+    padding: 7px 6px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 9pt;
+    border: 1px solid #123D32;
+  }
+  .expenses-table td {
+    padding: 5px 6px;
+    border: 1px solid #c8d2cd;
+    text-align: center;
+    vertical-align: middle;
+  }
+  .expenses-table tbody tr:nth-child(even) { background: #f7faf9; }
+  .expenses-table .cat-row td {
+    background: #eef2f0;
+    font-weight: 700;
+    color: #123D32;
+    text-align: {% if is_rtl %}right{% else %}left{% endif %};
+  }
+  .expenses-table .cat-row td:first-child { padding-{% if is_rtl %}right{% else %}left{% endif %}: 10px; }
+  .expenses-table .amount { font-weight: 700; white-space: nowrap; }
+  .expenses-table .zero { color: #999; }
+
+  /* ═══ 总计 ═══ */
+  .totals-box {
+    display: flex;
+    justify-content: {% if is_rtl %}flex-start{% else %}flex-end{% endif %};
+    margin-bottom: 20px;
+  }
+  .totals-table {
+    border-collapse: collapse;
+    min-width: 260px;
+    font-size: 10pt;
+  }
+  .totals-table td {
+    padding: 6px 12px;
+    border: 1px solid #123D32;
+  }
+  .totals-table .label { background: #eef2f0; font-weight: 700; color: #123D32; }
+  .totals-table .value { font-weight: 800; text-align: {% if is_rtl %}left{% else %}right{% endif %}; }
+  .totals-table .grand td { background: #123D32; color: #fff; font-size: 11pt; }
+
+  .signature-area {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 30px;
+    padding-top: 14px;
+    border-top: 1px dashed #999;
+    font-size: 9pt;
+  }
+  .signature-box { text-align: center; min-width: 160px; }
+  .signature-line { border-bottom: 1px solid #333; height: 30px; margin-bottom: 4px; }
+
+  .invoice-footer {
+    margin-top: 16px;
+    padding-top: 8px;
+    border-top: 1px solid #ddd;
+    font-size: 7.5pt;
+    color: #666;
+    text-align: center;
+  }
+
+  @media print {
+    .no-print { display: none !important; }
+    body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .expenses-table { page-break-inside: avoid; }
+    .totals-box { page-break-inside: avoid; }
+  }
+  /* ═══ أزرار الطباعة (تختفي عند الطباعة) ═══ */
+.print-actions {
+  position: fixed;
+  bottom: 24px;
+  left: 24px;
+  display: flex;
+  gap: 10px;
+  z-index: 999;
+  font-family: 'Tajawal', 'Segoe UI', Tahoma, sans-serif;
+}
+.btn-print,
+.btn-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 20px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.2s;
+  box-shadow: 0 4px 14px rgba(18, 61, 50, 0.2);
+}
+.btn-print {
+  background: linear-gradient(135deg, #26966F 0%, #1e6b4f 100%);
+  color: #fff;
+}
+.btn-print:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(38, 150, 111, 0.4);
+}
+.btn-back {
+  background: #fff;
+  color: #5e6e66;
+  border: 1.5px solid #e8eeeb;
+}
+.btn-back:hover {
+  background: #f1f4f2;
+  color: #123D32;
+}
+.btn-print i,
+.btn-back i {
+  font-size: 16px;
+}
+
+/* ═══ إخفاء الأزرار عند الطباعة ═══ */
+@media print {
+  .no-print,
+  .print-actions {
+    display: none !important;
+  }
+  body {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+</style>
+</head>
+<body>
+<div class="no-print print-actions">
+  <button type="button" class="btn-print" onclick="window.print()">
+    <i class="bi bi-printer"></i> طباعة
+  </button>
+  <a href="{% url 'shipment_detail' shipment.pk %}" class="btn-back">
+    <i class="bi bi-arrow-right"></i> رجوع
+  </a>
+</div>
+<div class="invoice-header">
+  <div class="header-left">
+    <div class="logo-placeholder">A</div>
+    <div>
+      <div class="office-name">
+        {% if lang == 'ar' %}مكتب الأمير{% elif lang == 'en' %}Office of the Ameer{% else %}Ameer Bürosu{% endif %}
+      </div>
+      <div class="office-sub">
+        {% if lang == 'ar' %}للتخليص الجمركي والأعمال الكمركية{% elif lang == 'en' %}For Customs Clearance & Logistics{% else %}Gümrük Müşavirliği ve Lojistik{% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div>+218 92 2170 2170</div>
+    <div>+218 91 328 6300</div>
+    <div>{% if lang == 'ar' %}بنغازي - ليبيا{% elif lang == 'en' %}Benghazi - Libya{% else %}Bingazi - Libya{% endif %}</div>
+  </div>
+</div>
+
+<div class="invoice-title">
+  {% if lang == 'ar' %}فاتورة مصاريف{% elif lang == 'en' %}Expense Invoice{% else %}Masraf Faturası{% endif %}
+</div>
+
+<div class="info-grid">
+  <div class="info-row">
+    <span class="info-label">{% if lang == 'ar' %}رقم الفاتورة{% elif lang == 'en' %}Invoice No{% else %}Fatura No{% endif %}:</span>
+    <span class="info-value">{{ shipment.file_number }}</span>
+  </div>
+  <div class="info-row">
+    <span class="info-label">{% if lang == 'ar' %}التاريخ{% elif lang == 'en' %}Date{% else %}Tarih{% endif %}:</span>
+    <span class="info-value">{{ shipment.created_at|date:"Y-m-d" }}</span>
+  </div>
+  <div class="info-row">
+    <span class="info-label">{% if lang == 'ar' %}اسم الشركة{% elif lang == 'en' %}Company{% else %}Şirket{% endif %}:</span>
+    <span class="info-value">{{ shipment.customer.full_name }}</span>
+  </div>
+  <div class="info-row">
+    <span class="info-label">{% if lang == 'ar' %}رقم الملف{% elif lang == 'en' %}File No{% else %}Dosya No{% endif %}:</span>
+    <span class="info-value">{{ shipment.file_number }}</span>
+  </div>
+  <div class="info-row">
+    <span class="info-label">{% if lang == 'ar' %}نوع العملية{% elif lang == 'en' %}Type{% else %}İşlem Türü{% endif %}:</span>
+    <span class="info-value">{{ shipment.get_shipment_type_display }}</span>
+  </div>
+  <div class="info-row">
+    <span class="info-label">{% if lang == 'ar' %}العملة{% elif lang == 'en' %}Currency{% else %}Para Birimi{% endif %}:</span>
+    <span class="info-value">{{ shipment.currency }}</span>
+  </div>
+</div>
+
+<table class="expenses-table">
+  <thead>
+    <tr>
+      <th style="width:35px;">{% if lang == 'ar' %}م{% elif lang == 'en' %}#{% else %}No{% endif %}</th>
+      <th style="width:28%;">{% if lang == 'ar' %}البيان{% elif lang == 'en' %}Description{% else %}Açıklama{% endif %}</th>
+      <th style="width:14%;">{% if lang == 'ar' %}دينار{% elif lang == 'en' %}LYD{% else %}LYD{% endif %}</th>
+      <th style="width:14%;">{% if lang == 'ar' %}درهم{% elif lang == 'en' %}AED{% else %}AED{% endif %}</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for row in rows %}
+    <tr class="cat-row">
+      <td colspan="4">{{ row.category_name }}</td>
+    </tr>
+    {% for exp in row.expenses %}
+    <tr>
+      <td>{{ forloop.counter }}</td>
+      <td style="text-align:{% if is_rtl %}right{% else %}left{% endif %};">
+        {{ exp.description|default:exp.category.name }}
+      </td>
+      <td class="amount {% if not exp.total_amount %}zero{% endif %}">
+        {{ exp.total_amount|floatformat:2|intcomma }}
+      </td>
+      <td class="amount zero">—</td>
+    </tr>
+    {% endfor %}
+    {% empty %}
+    <tr>
+      <td colspan="4" style="text-align:center;padding:20px;color:#999;">
+        {% if lang == 'ar' %}لا توجد مصاريف مسجلة{% elif lang == 'en' %}No expenses recorded{% else %}Kayıtlı masraf yok{% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<div class="totals-box">
+  <table class="totals-table">
+    <tr>
+      <td class="label">{% if lang == 'ar' %}المستحق{% elif lang == 'en' %}Due{% else %}Borç{% endif %}</td>
+      <td class="value">{{ grand_due|floatformat:2|intcomma }} LYD</td>
+    </tr>
+    <tr>
+      <td class="label">{% if lang == 'ar' %}المدفوع{% elif lang == 'en' %}Paid{% else %}Ödenen{% endif %}</td>
+      <td class="value">{{ grand_paid|floatformat:2|intcomma }} LYD</td>
+    </tr>
+    <tr>
+      <td class="label">{% if lang == 'ar' %}العمولة{% elif lang == 'en' %}Commission{% else %}Komisyon{% endif %}</td>
+      <td class="value">{{ grand_commission|floatformat:2|intcomma }} LYD</td>
+    </tr>
+    <tr class="grand">
+      <td class="label">{% if lang == 'ar' %}الإجمالي{% elif lang == 'en' %}Grand Total{% else %}Genel Toplam{% endif %}</td>
+      <td class="value">{{ grand_total|floatformat:2|intcomma }} LYD</td>
+    </tr>
+  </table>
+</div>
+
+<div class="signature-area">
+  <div class="signature-box">
+    <div class="signature-line"></div>
+    <div>{% if lang == 'ar' %}المحاسب{% elif lang == 'en' %}Accountant{% else %}Muhasebe{% endif %}</div>
+  </div>
+  <div class="signature-box">
+    <div class="signature-line"></div>
+    <div>{% if lang == 'ar' %}المدير{% elif lang == 'en' %}Manager{% else %}Müdür{% endif %}</div>
+  </div>
+</div>
+
+<div class="invoice-footer">
+  {% if lang == 'ar' %}
+    مكتب الأمير للتخليص الجمركي — بنغازي، ليبيا — هاتف: +218 92 2170 2170
+  {% elif lang == 'en' %}
+    Office of the Ameer for Customs Clearance — Benghazi, Libya — Tel: +218 92 2170 2170
+  {% else %}
+    Ameer Gümrük Müşavirliği — Bingazi, Libya — Tel: +218 92 2170 2170
+  {% endif %}
+</div>
+
+</body>
+</html>

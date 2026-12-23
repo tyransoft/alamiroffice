@@ -1,0 +1,257 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block nav_shipment_expenses %}active{% endblock %}
+
+{% block content %}
+<div class="expense-form-page">
+
+  <div class="card">
+    <div class="card-header">
+     
+      <div class="card-header-right">
+        <a href="{% url 'shipment_expense_list' %}" class="btn btn-outline">
+          <i class="bi bi-arrow-right"></i>
+          <span class="btn-text">العودة للقائمة</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="card-body" style="padding:24px;">
+      <form method="post" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger">
+            {{ form.non_field_errors }}
+          </div>
+        {% endif %}
+
+        <div class="form-section">
+
+          {% if shipment %}
+          <div class="shipment-banner">
+            
+            <div class="shipment-banner-info">
+              <div class="shipment-banner-label">الشحنة</div>
+              <div class="shipment-banner-value">{{ shipment.file_number }}</div>
+              {% if shipment.customer %}
+              <div class="shipment-banner-sub">{{ shipment.customer.full_name }}</div>
+              {% endif %}
+            </div>
+          </div>
+          {% elif expense.shipment %}
+          <div class="shipment-banner">
+            
+            <div class="shipment-banner-info">
+              <div class="shipment-banner-label">الشحنة</div>
+              <div class="shipment-banner-value">{{ expense.shipment.file_number }}</div>
+              {% if expense.shipment.customer %}
+              <div class="shipment-banner-sub">{{ expense.shipment.customer.full_name }}</div>
+              {% endif %}
+            </div>
+          </div>
+          {% endif %}
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label">التصنيف <span class="req">*</span></label>
+              {{ form.category }}
+              {{ form.category.errors }}
+            </div>
+            <div class="form-group">
+              <label class="form-label">المورد <span class="req">*</span></label>
+              {{ form.supplier }}
+              {{ form.supplier.errors }}
+            </div>
+            <div class="form-group">
+              <label class="form-label">المحفظة <span class="req">*</span></label>
+              {{ form.wallet }}
+              {{ form.wallet.errors }}
+            </div>
+            <div class="form-group">
+              <label class="form-label">تاريخ المصروف <span class="req">*</span></label>
+              {{ form.expense_date }}
+              {{ form.expense_date.errors }}
+            </div>
+            <div class="form-group" style="grid-column: 1 / -1;">
+              <label class="form-label">تفاصيل المصروف</label>
+              {{ form.description }}
+              {{ form.description.errors }}
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══ القيم المالية ═══ -->
+        <div class="form-section">
+          <h3 class="section-title">القيم المالية</h3>
+          <div class="grid-3">
+            <div class="form-group highlight-box">
+              <label class="form-label">المبلغ المستحق <span class="req">*</span></label>
+              {{ form.due_amount }}
+              {{ form.due_amount.errors }}
+            </div>
+            <div class="form-group highlight-box">
+              <label class="form-label">المبلغ المدفوع <span class="req">*</span></label>
+              {{ form.paid_from_due_amount }}
+              {{ form.paid_from_due_amount.errors }}
+            </div>
+            <div class="form-group highlight-box">
+              <label class="form-label">العمولة</label>
+              {{ form.commission }}
+              {{ form.commission.errors }}
+            </div>
+          </div>
+
+          <div class="grid-3" style="margin-top:16px;">
+            <div class="form-group computed-box">
+              <label class="form-label"><i class="bi bi-calculator"></i> المتبقي للمورد</label>
+              <input type="text" id="computed_remaining" class="form-control" readonly>
+            </div>
+            <div class="form-group computed-box">
+              <label class="form-label"><i class="bi bi-calculator"></i> الإجمالي </label>
+              <input type="text" id="computed_total" class="form-control" readonly>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══ ملاحظات ═══ -->
+        <div class="form-section">
+          <h3 class="section-title"> ملاحظات</h3>
+          {{ form.notes }}
+        </div>
+
+        <div class="form-actions">
+          <a href="{% url 'shipment_expense_list' %}" class="btn btn-outline">إلغاء</a>
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-check2-circle"></i>
+            <span class="btn-text">حفظ</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<style>
+  .expense-form-page { width: 100%; font-family: 'Tajawal', sans-serif; }
+  .card { background:#fff; border-radius:16px; border:1px solid #e8eeeb; box-shadow:0 2px 12px rgba(18,61,50,.06); overflow:hidden; }
+  .card-header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px; padding:20px 24px; background:#fff; border-bottom:1px solid #eef2f0; }
+  .card-header-left, .card-header-right { display:flex; align-items:center; gap:10px; }
+  .card-title { font-size:17px; font-weight:700; color:#123D32; margin:0; }
+
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:42px; padding:0 20px; font-family:'Tajawal',sans-serif; font-size:14px; font-weight:700; border-radius:12px; border:none; cursor:pointer; transition:all .2s; text-decoration:none; white-space:nowrap; }
+  .btn-primary { background:linear-gradient(135deg,#26966F 0%,#1e6b4f 100%); color:#fff; box-shadow:0 4px 14px rgba(38,150,111,.28); }
+  .btn-primary:hover { transform:translateY(-1px); box-shadow:0 6px 18px rgba(38,150,111,.4); color:#fff; }
+  .btn-outline { background:transparent; color:#123D32; border:1px solid #cfe0d9; }
+  .btn-outline:hover { background:#f3f8f6; }
+
+  .form-section { margin-bottom:28px; padding-bottom:24px; border-bottom:1px solid #eef2f0; }
+  .form-section:last-of-type { border-bottom:none; padding-bottom:0; }
+  .section-title { font-size:15px; font-weight:700; color:#123D32; margin:0 0 16px; display:flex; align-items:center; gap:8px; }
+  .section-title i { color:#26966F; font-size:17px; }
+
+  .grid-2 { display:grid; grid-template-columns:repeat(2,1fr); gap:16px; }
+  .grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+  @media(max-width:768px){ .grid-2, .grid-3 { grid-template-columns:1fr; } }
+
+  .form-group { display:flex; flex-direction:column; }
+  .form-label { font-size:13px; font-weight:700; color:#123D32; margin-bottom:8px; }
+  .req { color:#c62828; }
+  .form-control { width:100%; min-height:44px; padding:10px 14px; font-family:'Tajawal',sans-serif; font-size:14px; color:#2d3a34; background:#f7faf9; border:1.5px solid #e8eeeb; border-radius:12px; transition:all .2s; outline:none; }
+  .form-control:focus { background:#fff; border-color:#26966F; box-shadow:0 0 0 3px rgba(38,150,111,.12); }
+  textarea.form-control { min-height:90px; resize:vertical; }
+
+  .highlight-box { background:#f2fbf7; border:1px solid #9fd8c2; border-radius:12px; padding:12px; }
+  .computed-box { background:#fff8e1; border:1px solid #f5d76e; border-radius:12px; padding:12px; }
+  .computed-box input { background:#fff; cursor:not-allowed; font-weight:800; color:#8a6d1a; }
+
+  .errorlist { color:#c0392b; font-size:12px; margin:4px 0 0; padding:0; list-style:none; }
+  .alert-danger { background:#fdecec; color:#c0392b; border:1px solid #f5c6cb; padding:12px; border-radius:10px; margin-bottom:16px; }
+
+  .form-actions { display:flex; justify-content:flex-end; gap:12px; margin-top:24px; flex-wrap:wrap; }
+
+  /* Shipment Banner */
+  .shipment-banner {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: linear-gradient(135deg, #e6f7ef 0%, #f2fbf7 100%);
+    border: 1px solid #9fd8c2;
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 20px;
+  }
+  .shipment-banner-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: #26966F;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+  .shipment-banner-info { flex: 1; }
+  .shipment-banner-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #5e6e66;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .shipment-banner-value {
+    font-size: 16px;
+    font-weight: 800;
+    color: #123D32;
+    margin-top: 2px;
+  }
+  .shipment-banner-sub {
+    font-size: 12px;
+    color: #5e6e66;
+    margin-top: 2px;
+  }
+
+  /* Switch */
+  .switch { position:relative; display:inline-block; width:52px; height:28px; margin-top:6px; }
+  .switch input { opacity:0; width:0; height:0; }
+  .slider { position:absolute; cursor:pointer; top:0; left:0; right:0; bottom:0; background:#ccc; border-radius:28px; transition:.3s; }
+  .slider:before { position:absolute; content:""; height:22px; width:22px; left:3px; bottom:3px; background:#fff; border-radius:50%; transition:.3s; }
+  .switch input:checked + .slider { background:#26966F; }
+  .switch input:checked + .slider:before { transform:translateX(24px); }
+</style>
+
+<script>
+(function(){
+  const due = document.getElementById('id_due_amount');
+  const paid = document.getElementById('id_paid_from_due_amount');
+  const commission = document.getElementById('id_commission');
+  const remaining = document.getElementById('computed_remaining');
+  const total = document.getElementById('computed_total');
+
+  function num(el){ const v = parseFloat(el?.value); return isNaN(v) ? 0 : v; }
+
+  function recalc(){
+    const d = num(due);
+    const p = num(paid);
+    const c = num(commission);
+    const rem = d - p;
+    const tot = d + c;
+    if (remaining) remaining.value = rem.toFixed(3);
+    if (total) total.value = tot.toFixed(3);
+  }
+
+  [due, paid, commission].forEach(el => {
+    if (!el) return;
+    el.addEventListener('input', recalc);
+    el.addEventListener('change', recalc);
+  });
+
+  recalc();
+})();
+</script>
+{% endblock %}

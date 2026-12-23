@@ -1,0 +1,247 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}السجل{% endblock %}
+{% block page_title %}السجل{% endblock %}
+{% block page_title_breadcrumb %}سجل العمليات{% endblock %}
+{% block nav_activity_log %}active{% endblock %}
+
+{% block content %}
+<div class="log-page">
+
+  <!-- ═══ شريط الفلترة ═══ -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title">
+          سجل الاستخدام
+        </span>
+      </div>
+
+    </div>
+
+    <div class="filters-wrap">
+      <form method="get" class="filters-grid">
+        <div class="filter-field">
+          <label>المستخدم</label>
+          <select name="user" class="form-control">
+            <option value="">— كل المستخدمين —</option>
+            {% for u in users %}
+              <option value="{{ u.id }}" {% if filters.user == u.id|stringformat:"s" %}selected{% endif %}>
+                {{ u.username }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label>من تاريخ</label>
+          <input type="date" name="date_from" value="{{ filters.date_from }}" class="form-control">
+        </div>
+
+        <div class="filter-field">
+          <label>إلى تاريخ</label>
+          <input type="date" name="date_to" value="{{ filters.date_to }}" class="form-control">
+        </div>
+
+        <div class="filter-field" style="grid-column:span 2;">
+          <label> بحث في النص</label>
+          <input type="text" name="q" value="{{ filters.q }}" placeholder="ابحث في الملاحظات..." class="form-control">
+        </div>
+
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-funnel"></i> تصفية
+          </button>
+          <a href="{% url 'activity_log_list' %}" class="btn btn-outline">
+            <i class="bi bi-arrow-counterclockwise"></i> إعادة تعيين
+          </a>
+        
+      </form>
+    </div>
+  </div>
+
+  <!-- ═══ ملخص النتائج ═══ -->
+  <div class="summary-row">
+    <div class="summary-item">
+      <span>إجمالي النتائج</span>
+      <strong>{{ total_count }}</strong>
+    </div>
+  </div>
+
+  <!-- ═══ جدول السجل ═══ -->
+  <div class="card" style="margin-top:20px;">
+    <div class="table-responsive">
+      <table class="erp-table">
+        <thead>
+          <tr>
+            <th style="width:60px;">#</th>
+            <th>الملاحظة</th>
+            <th style="width:150px;">المستخدم</th>
+            <th style="width:180px;">التاريخ والوقت</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for log in page_obj %}
+          <tr>
+            <td>{{ forloop.counter0|add:page_obj.start_index }}</td>
+            <td>
+              {% if log.notes %}
+                <div class="log-notes">{{ log.notes }}</div>
+              {% else %}
+                <span class="text-muted">—</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if log.created_by %}
+                <span class="user-tag">
+                  {{ log.created_by.username }}
+                </span>
+              {% else %}
+                <span class="text-muted">—</span>
+              {% endif %}
+            </td>
+            <td>
+              <div class="date-cell">
+                <strong>{{ log.created_at|date:"Y-m-d" }}</strong>
+                <small>{{ log.created_at|date:"H:i:s" }}</small>
+              </div>
+            </td>
+
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="5">
+              <div class="empty-state">
+                <div class="empty-icon"><i class="bi bi-clock-history"></i></div>
+                <h5>لا توجد سجلات</h5>
+                <p class="text-muted">لم يتم العثور على سجلات مطابقة للفلترة الحالية.</p>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if page_obj.has_other_pages %}
+    <div class="pagination">
+      {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}{% if querystring %}&{{ querystring }}{% endif %}">
+          <i class="bi bi-chevron-right"></i> السابق
+        </a>
+      {% endif %}
+
+      <span class="page-info">
+        صفحة {{ page_obj.number }} من {{ page_obj.paginator.num_pages }}
+      </span>
+
+      {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}{% if querystring %}&{{ querystring }}{% endif %}">
+          التالي <i class="bi bi-chevron-left"></i>
+        </a>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+
+</div>
+
+<style>
+  .log-page { width:100%; }
+
+  /* Filters */
+  .filters-wrap { padding:16px 24px; background:#f7faf9; border-bottom:1px solid #eef2f0; }
+  .filters-grid {
+    display:grid;
+    grid-template-columns: repeat(4, 1fr) auto;
+    gap:10px;
+    align-items:end;
+  }
+  .filter-field { display:flex; flex-direction:column; gap:4px; }
+  .filter-field label {
+    font-size:12px; font-weight:700; color:#123D32;
+    display:flex; align-items:center; gap:6px;
+  }
+  .filter-field label i { color:#26966F; font-size:12px; }
+  .form-control {
+    min-height:40px; padding:8px 12px;
+    font-family:'Tajawal',sans-serif; font-size:13px;
+    border:1.5px solid #e8eeeb; border-radius:10px; background:#fff;
+  }
+  .form-control:focus { border-color:#26966F; box-shadow:0 0 0 3px rgba(38,150,111,.12); outline:none; }
+  .filter-actions { display:flex; gap:8px; }
+  @media(max-width:1100px){ .filters-grid { grid-template-columns:repeat(3,1fr); } .filter-actions { grid-column:1/-1; } }
+  @media(max-width:600px){ .filters-grid { grid-template-columns:1fr; } }
+  .filters-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px; align-items:center; }
+  .form-control { min-height:40px; padding:8px 12px; font-family:'Tajawal',sans-serif; font-size:13px; border:1.5px solid #e8eeeb; border-radius:10px; background:#fff; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; height:40px; padding:0 18px; font-size:13px; font-weight:700; border-radius:10px; border:none; cursor:pointer; text-decoration:none; white-space:nowrap; }
+  .btn-primary { background:#26966F; color:#fff; }
+  /* Summary */
+  .summary-row { display:grid; grid-template-columns:1fr; gap:14px; margin-top:16px; }
+  .summary-item {
+    background:#fff; border:1px solid #e8eeeb; border-radius:12px;
+    padding:14px 18px; text-align:center;
+  }
+  .summary-item span { font-size:12px; color:#5e6e66; display:block; margin-bottom:4px; }
+  .summary-item strong { font-size:20px; font-weight:800; color:#123D32; }
+
+  /* Table */
+  .erp-table { width:100%; border-collapse:collapse; }
+  .erp-table thead th {
+    text-align:right; padding:14px 18px; background:#f1f4f2;
+    font-size:13px; font-weight:700; color:#5e6e66;
+    border-bottom:1px solid #e0e6e3; white-space:nowrap;
+  }
+  .erp-table tbody td {
+    padding:14px 18px; font-size:14px; color:#2d3a34;
+    border-bottom:1px solid #f1f4f2; vertical-align:top;
+  }
+  .erp-table tbody tr:hover { background:#f0faf5; }
+  .text-muted { color:#5e6e66; }
+
+  .log-notes {
+    font-size:13px; line-height:1.7; color:#2d3a34;
+    white-space:pre-wrap; word-break:break-word;
+  }
+
+  .user-tag {
+    display:inline-flex; align-items:center; gap:6px;
+    padding:4px 10px; background:#e6f7ef; color:#1e6b4f;
+    border-radius:999px; font-size:12px; font-weight:700;
+  }
+  .user-tag i { font-size:13px; }
+
+  .date-cell { display:flex; flex-direction:column; gap:2px; }
+  .date-cell strong { font-size:13px; color:#123D32; }
+  .date-cell small { font-size:11px; color:#5e6e66; }
+
+  .btn-icon {
+    display:inline-flex; align-items:center; justify-content:center;
+    width:32px; height:32px; border-radius:8px;
+    background:#f1f4f2; color:#5e6e66; text-decoration:none; transition:all .2s;
+  }
+  .btn-icon:hover { background:#26966F; color:#fff; }
+  .btn-icon.danger:hover { background:#c0392b; color:#fff; }
+
+  .empty-state { text-align:center; padding:40px 20px; }
+  .empty-icon { font-size:48px; margin-bottom:12px; color:#c8d2cd; }
+  .empty-state h5 { font-size:18px; color:#123D32; margin-bottom:4px; font-weight:700; }
+
+  .pagination {
+    display:flex; justify-content:center; align-items:center;
+    gap:12px; padding:16px; background:#fff; border-top:1px solid #eef2f0;
+  }
+  .pagination a {
+    padding:6px 14px; background:#f1f4f2; border-radius:8px;
+    text-decoration:none; color:#123D32; font-weight:700; font-size:13px;
+    display:inline-flex; align-items:center; gap:6px;
+  }
+  .pagination a:hover { background:#26966F; color:#fff; }
+  .pagination .page-info { font-size:13px; color:#5e6e66; font-weight:600; }
+
+  @media(max-width:768px){
+    .erp-table thead { display:none; }
+    .erp-table tbody tr { display:block; border:1px solid #e8eeeb; border-radius:12px; margin:10px; padding:12px; }
+    .erp-table tbody td { display:block; border:none; padding:6px 0; }
+  }
+</style>
+{% endblock %}

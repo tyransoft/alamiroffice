@@ -1,0 +1,983 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}مراجعة بوليصة الشحن{% endblock %}
+{% block page_title %}مراجعة بوليصة الشحن{% endblock %}
+{% block page_title_breadcrumb %}مراجعة بوليصة الشحن{% endblock %}
+{% block nav_shipments %}active{% endblock %}
+
+{% block content %}
+{% include "shipments/_loader.html" %}
+
+<div class="shipment-review-page">
+
+  <div class="card">
+    <div class="card-header">
+      
+      <div class="card-header-right">
+        <a href="{% url 'shipment_list' %}" class="btn btn-outline">
+          <i class="bi bi-arrow-right"></i>
+          <span class="btn-text">العودة للقائمة</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="card-body" style="padding:24px;">
+
+      <div
+        id="ocr-status"
+        class="status-box"
+        data-status-url="{% url 'shipment_bl_status' bill.pk %}"
+        data-status="{{ bill.ocr_status|default:'pending' }}"
+        data-has-file="{{ bill.original_file|yesno:'true,false' }}"
+        {% if bill.original_file %}
+          data-process-url="{% url 'process_bill_now' bill.pk %}"
+        {% endif %}
+        role="status"
+        aria-live="polite"
+      >
+        {% if bill.approved or bill.ocr_status == "reviewed" %}
+          <i class="bi bi-patch-check"></i>
+          <strong>تم اعتماد بيانات البوليصة.</strong>
+        {% elif bill.ocr_status == "pending" and bill.original_file %}
+          <i class="bi bi-hourglass-split"></i>
+          <strong>سيبدأ استخراج البيانات من الملف، انتظر قليلاً...</strong>
+        {% elif bill.ocr_status == "processing" %}
+          <i class="bi bi-hourglass-split"></i>
+          <strong>قيد المعالجة، انتظر قليلاً...</strong>
+        {% elif bill.ocr_status == "failed" %}
+          <i class="bi bi-exclamation-triangle"></i>
+          <strong>تعذرت المعالجة. أعد المحاولة أو أدخل البيانات يدوياً.</strong>
+        {% elif bill.ocr_status == "processed" %}
+          <i class="bi bi-check-circle"></i>
+          <strong>اكتمل الاستخلاص.</strong>
+        {% else %}
+          <i class="bi bi-pencil-square"></i>
+          <strong>لا يوجد ملف مرفق.</strong>
+        {% endif %}
+      </div>
+
+      {% if bill.ocr_status == "failed" and bill.original_file %}
+        <form method="post" class="retry-form" data-loader="retry">
+          {% csrf_token %}
+          <button type="submit" name="action" value="retry" class="btn btn-outline">
+            <i class="bi bi-arrow-clockwise"></i>
+            <span class="btn-text">إعادة المعالجة</span>
+          </button>
+        </form>
+      {% endif %}
+
+      {% if form.errors %}
+      <div class="alert alert-danger form-errors-box">
+        <i class="bi bi-exclamation-triangle"></i>
+        <div>
+          <strong>يرجى تصحيح الأخطاء التالية:</strong>
+          <ul>
+            {% for field in form %}
+              {% if field.errors %}
+                {% for error in field.errors %}
+                  <li><strong>{{ field.label }}:</strong> {{ error }}</li>
+                {% endfor %}
+              {% endif %}
+            {% endfor %}
+            {% for error in form.non_field_errors %}
+              <li>{{ error }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+      {% endif %}
+
+      <form method="post" enctype="multipart/form-data" id="review-form" novalidate>
+        {% csrf_token %}
+
+        <div class="form-section">
+          
+
+          <div class="form-row highlights-grid">
+            <div class="form-group">
+              <label for="id_bill_number" class="form-label">رقم البوليصة</label>
+              <input id="id_bill_number" name="bill_number" type="text" value="{{ bill.bill_number }}" class="form-control">
+            </div>
+
+            <div class="form-group">
+              <label for="id_shipment_date" class="form-label">تاريخ الشحن</label>
+              <input id="id_shipment_date" name="shipment_date" type="date" value="{{ bill.shipment_date|date:'Y-m-d' }}" class="form-control">
+            </div>
+
+            <div class="form-group highlight-box">
+              <label for="id_total_packages" class="form-label">إجمالي عدد الطرود <span class="req">*</span></label>
+              <input id="id_total_packages" name="total_packages" type="number" min="0" step="1" value="{{ bill.total_packages }}" class="form-control">
+            </div>
+
+            <div class="form-group highlight-box">
+              <label for="id_total_weigth" class="form-label">إجمالي الوزن (KG) <span class="req">*</span></label>
+              <input id="id_total_weigth" name="total_weigth" type="number" min="0" step="0.001" value="{{ bill.total_weigth }}" class="form-control">
+            </div>
+
+            <div class="form-group">
+              <label for="id_shipper" class="form-label">الشاحن</label>
+              <input id="id_shipper" name="shipper" type="text" value="{{ bill.shipper }}" class="form-control">
+            </div>
+
+            <div class="form-group">
+              <label for="id_consignee" class="form-label">المستلم</label>
+              <input id="id_consignee" name="consignee" type="text" value="{{ bill.consignee }}" class="form-control">
+            </div>
+
+            <div class="form-group">
+              <label for="id_vessel_name" class="form-label">اسم السفينة</label>
+              <input id="id_vessel_name" name="vessel_name" type="text" value="{{ bill.vessel_name }}" class="form-control">
+            </div>
+
+            <div class="form-group">
+              <label for="id_voyage_number" class="form-label">رقم الرحلة</label>
+              <input id="id_voyage_number" name="voyage_number" type="text" value="{{ bill.voyage_number }}" class="form-control">
+            </div>
+
+            <div class="form-group">
+              <label for="id_port_of_loading" class="form-label">ميناء الشحن</label>
+              <input id="id_port_of_loading" name="port_of_loading" type="text" value="{{ bill.port_of_loading }}" class="form-control">
+            </div>
+
+            <div class="form-group">
+              <label for="id_port_of_discharge" class="form-label">ميناء التفريغ</label>
+              <input id="id_port_of_discharge" name="port_of_discharge" type="text" value="{{ bill.port_of_discharge }}" class="form-control">
+            </div>
+
+            <div class="form-group">
+              <label for="id_created_country" class="form-label">بلد المنشأ</label>
+              <input id="id_created_country" name="created_country" type="text" value="{{ bill.created_country }}" class="form-control">
+            </div>
+
+            <div class="form-group">
+              <label for="id_goods_kind" class="form-label">نوع البضاعة</label>
+              <input id="id_goods_kind" name="goods_kind" type="text" value="{{ bill.goods_kind }}" class="form-control">
+            </div>
+
+            <div class="form-group full">
+              <label for="id_goods_description" class="form-label">
+                وصف البضاعة <span class="req">*</span>
+              </label>
+              <textarea id="id_goods_description" name="goods_description" class="form-control" rows="3">{{ bill.goods_description }}</textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="id_storage_location" class="form-label">مكان التخزين</label>
+              <input id="id_storage_location" name="storage_location" type="text"
+                     value="{{ invoice_storage }}"
+                     class="form-control"
+                     placeholder="{{ bill.port_of_discharge }}">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h3 class="section-title">
+          القيم المالية
+          </h3>
+
+          <div class="form-row highlights-grid">
+            <div class="form-group highlight-box">
+              <label for="id_usd_total_value" class="form-label">
+                إجمالي قيمة الفاتورة بالدولار <span class="req">*</span>
+              </label>
+              <input id="id_usd_total_value" name="usd_total_value" type="number"
+                     step="0.001" min="0"
+                     value="{{ invoice_usd_total|default_if_none:'' }}"
+                     class="form-control" data-calc-financial>
+            </div>
+
+            <div class="form-group highlight-box">
+              <label for="id_exchange_rate" class="form-label">
+                سعر صرف الدولار الجمركي <span class="req">*</span>
+              </label>
+              <input id="id_exchange_rate" name="exchange_rate" type="number"
+                     step="0.001" min="0"
+                     value="{{ invoice_exchange_rate|default_if_none:'' }}"
+                     class="form-control" data-calc-financial>
+            </div>
+
+            <div class="form-group highlight-box">
+              <label for="id_lyd_total_value" class="form-label">الإجمالي بالدينار</label>
+              <input id="id_lyd_total_value" type="number" step="0.001"
+                     value="{{ invoice_lyd_total|default_if_none:'' }}"
+                     class="form-control" readonly
+                     style="background:#eef7f2;cursor:not-allowed;">
+            </div>
+
+            <div class="form-group highlight-box">
+              <label for="id_percentage" class="form-label">النسبة</label>
+              <select id="id_percentage" name="percentage" class="form-control" data-calc-financial>
+                <option value="0.01"     {% if invoice_percentage|stringformat:"s" == "0.01" %}selected{% endif %}>0.01%</option>
+                <option value="0.0125"   {% if invoice_percentage|stringformat:"s" == "0.0125" %}selected{% endif %}>0.0125%</option>
+                <option value="0.0225"   {% if invoice_percentage|stringformat:"s" == "0.0225" %}selected{% endif %}>0.0225%</option>
+                <option value="0.09"     {% if invoice_percentage|stringformat:"s" == "0.09" %}selected{% endif %}>0.09%</option>
+                <option value="0.10"     {% if invoice_percentage|stringformat:"s" == "0.10" %}selected{% endif %}>0.10%</option>
+                <option value="0.1125"   {% if invoice_percentage|stringformat:"s" == "0.1125" or not invoice_percentage %}selected{% endif %}>0.1125%</option>
+              </select>
+            </div>
+
+            <div class="form-group highlight-box">
+              <label for="id_coasts" class="form-label">التكاليف</label>
+              <input id="id_coasts" name="coasts" type="number" step="0.001"
+                     value="{{ invoice_coasts|default_if_none:'' }}"
+                     class="form-control" readonly
+                     style="background:#eef7f2;cursor:not-allowed;">
+            </div>
+
+            <div class="form-group highlight-box">
+              <label for="id_total_value_with_costs" class="form-label">الإجمالي + التكاليف</label>
+              <input id="id_total_value_with_costs" name="total_value_with_costs" type="number" step="0.001"
+                     value="{{ invoice_total_with_costs|default_if_none:'' }}"
+                     class="form-control" readonly
+                     style="background:#eef7f2;cursor:not-allowed;">
+            </div>
+
+            <div class="form-group highlight-box">
+              <label for="id_tariff_clause" class="form-label">بند التعريفة</label>
+              <input id="id_tariff_clause" name="tariff_clause" type="text"
+                     list="tariff-list"
+                     value="{{ invoice_tariff_clause }}"
+                     class="form-control"
+                     autocomplete="off"
+                     placeholder="ابحث برقم البند...">
+              <datalist id="tariff-list">
+                {% for t in tariffs %}
+                  <option value="{{ t.code }}" data-tax="{{ t.tax }}">{{ t.code }} — {{ t.tax }}%</option>
+                {% endfor %}
+              </datalist>
+            </div>
+
+            <div class="form-group highlight-box">
+              <label for="id_tax_category" class="form-label">الفئة الضريبية</label>
+              <input id="id_tax_category" name="tax_category" type="number" step="0.01" min="0"
+                     value="{{ invoice_tax_category|default_if_none:'0' }}"
+                     class="form-control" readonly
+                     style="background:#eef7f2;cursor:not-allowed;">
+            </div>
+
+            <div class="form-group highlight-box">
+              <label for="id_tax_amount" class="form-label">قيمة الضريبة</label>
+              <input id="id_tax_amount" name="tax_amount" type="number" step="0.001"
+                     value="{{ invoice_tax_amount|default_if_none:'' }}"
+                     class="form-control" readonly
+                     style="background:#eef7f2;cursor:not-allowed;">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section" id="containers-section">
+          <h3 class="section-title">
+             الحاويات
+          </h3>
+
+          <div class="bulk-bar" id="containers-bulk-bar">
+            <div class="bulk-bar-left">
+              <label class="bulk-checkbox">
+                <input type="checkbox" id="select-all-containers">
+                <span>تحديد الكل</span>
+              </label>
+              <span class="bulk-count" id="selected-containers-count">0 محدد</span>
+            </div>
+            <div class="bulk-bar-right">
+              <input type="text" id="bulk-container-type" class="bulk-input" placeholder="النوع/المقاس الجديد">
+              <button type="button" id="apply-bulk-type" class="btn btn-primary btn-sm">
+                <i class="bi bi-check2-all"></i> تطبيق على المحدد
+              </button>
+            </div>
+          </div>
+
+          <div id="containers" class="dynamic-rows"></div>
+
+          <button type="button" id="add-container" class="btn btn-outline add-btn">
+            <i class="bi bi-plus-lg"></i>
+            <span class="btn-text">إضافة حاوية</span>
+          </button>
+
+          <input type="hidden" name="containers_json" id="containers-json">
+        </div>
+
+        <div class="form-section">
+          <h3 class="section-title">
+             البضائع
+          </h3>
+
+          <div id="items" class="dynamic-rows"></div>
+
+          <button type="button" id="add-item" class="btn btn-outline add-btn">
+            <i class="bi bi-plus-lg"></i>
+            <span class="btn-text">إضافة صف</span>
+          </button>
+
+          <input type="hidden" name="items_json" id="items-json">
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" name="action" value="save" class="btn btn-outline">
+            <i class="bi bi-save"></i>
+            <span class="btn-text">حفظ كمسودة</span>
+          </button>
+
+          <button type="submit" name="action" value="approve" class="btn btn-primary">
+            <i class="bi bi-check2-circle"></i>
+            <span class="btn-text">اعتماد البيانات</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  {{ containers|json_script:"initial-containers" }}
+  {{ items|json_script:"initial-items" }}
+
+  <template id="container-template">
+    <div class="data-row container-row">
+      <label class="row-select">
+        <input type="checkbox" class="container-select-checkbox">
+      </label>
+      <div class="row-grid" style="grid-template-columns: 1fr 1fr;">
+        <input data-field="container_number" placeholder="رقم الحاوية">
+        <input data-field="container_type" placeholder="النوع/المقاس">
+      </div>
+
+      <button type="button" class="remove-row" title="حذف الحاوية" aria-label="حذف الحاوية">
+        <i class="bi bi-trash"></i>
+      </button>
+    </div>
+  </template>
+
+  <template id="item-template">
+    <div class="data-row item-row">
+      <div class="row-grid" style="grid-template-columns: 1fr 1fr;">
+        <input data-field="key" type="hidden">
+        <textarea data-field="description"
+                  placeholder="اسم الصنف / السيارة / رقم الهيكل"
+                  rows="2"></textarea>
+        <input data-field="container_number"
+               placeholder="رقم الحاوية"
+               list="containers-datalist">
+               <datalist id="containers-datalist"></datalist>
+      </div>
+
+      <button type="button" class="remove-row" title="حذف الصف" aria-label="حذف الصف">
+        <i class="bi bi-trash"></i>
+      </button>
+    </div>
+  </template>
+</div>
+
+<button type="button" class="floating-btn" id="floatingScrollBtn" title="الانتقال إلى أزرار الحفظ">
+  <i class="bi bi-arrow-down-circle"></i>
+</button>
+<script>
+  (() => {
+    const containersRoot = document.getElementById("containers");
+    const itemsRoot = document.getElementById("items");
+    const containerTemplate = document.getElementById("container-template");
+    const itemTemplate = document.getElementById("item-template");
+    const reviewForm = document.getElementById("review-form");
+    const statusBox = document.getElementById("ocr-status");
+
+    let dirty = false;
+    let processingStarted = false;
+
+    function createStableKey() {
+      if (window.crypto && typeof window.crypto.randomUUID === "function") {
+        return window.crypto.randomUUID();
+      }
+      return `item-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    }
+
+    function addRow(root, template, data = {}) {
+      const row = template.content.firstElementChild.cloneNode(true);
+
+      row.querySelectorAll("[data-field]").forEach((input) => {
+        const key = input.dataset.field;
+        const value = data[key];
+        input.value = value == null ? "" : value;
+
+        input.addEventListener("input", () => { dirty = true; });
+        input.addEventListener("change", () => { dirty = true; });
+      });
+
+      if (root === itemsRoot) {
+        const keyField = row.querySelector('[data-field="key"]');
+        if (keyField && !keyField.value) {
+          keyField.value = createStableKey();
+        }
+      }
+
+      // ✅ ربط checkbox التحديد للحاويات
+      if (root === containersRoot) {
+        const cb = row.querySelector(".container-select-checkbox");
+        if (cb) {
+          cb.addEventListener("change", updateBulkBar);
+        }
+      }
+
+      row.querySelector(".remove-row").addEventListener("click", () => {
+        row.remove();
+        dirty = true;
+        if (root === containersRoot) {
+          refreshContainersDatalist();
+          updateBulkBar();
+        }
+      });
+
+      root.appendChild(row);
+    }
+
+    function refreshContainersDatalist() {
+      const dl = document.getElementById("containers-datalist");
+      if (!dl) return;
+      dl.innerHTML = "";
+      containersRoot.querySelectorAll('[data-field="container_number"]').forEach((inp) => {
+        const v = (inp.value || "").trim();
+        if (v) {
+          const opt = document.createElement("option");
+          opt.value = v;
+          dl.appendChild(opt);
+        }
+      });
+    }
+
+    function parseJsonScript(elementId) {
+      const element = document.getElementById(elementId);
+      if (!element) return [];
+      try {
+        const value = JSON.parse(element.textContent || "[]");
+        return Array.isArray(value) ? value : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    const initialContainers = parseJsonScript("initial-containers");
+    const initialItems = parseJsonScript("initial-items");
+
+    initialContainers.forEach((row) => addRow(containersRoot, containerTemplate, row));
+    initialItems.forEach((row) => addRow(itemsRoot, itemTemplate, row));
+
+    containersRoot.addEventListener("input", refreshContainersDatalist);
+    containersRoot.addEventListener("change", refreshContainersDatalist);
+    refreshContainersDatalist();
+
+    document.getElementById("add-container").addEventListener("click", () => {
+      addRow(containersRoot, containerTemplate);
+      dirty = true;
+      refreshContainersDatalist();
+      updateBulkBar();
+    });
+
+    document.getElementById("add-item").addEventListener("click", () => {
+      addRow(itemsRoot, itemTemplate);
+      dirty = true;
+    });
+
+    reviewForm.addEventListener("input", () => { dirty = true; });
+    reviewForm.addEventListener("change", () => { dirty = true; });
+
+    // ═══════════ التحديد الجماعي للحاويات ═══════════
+    const selectAllCheckbox = document.getElementById("select-all-containers");
+    const selectedCountEl = document.getElementById("selected-containers-count");
+    const bulkTypeInput = document.getElementById("bulk-container-type");
+    const applyBulkBtn = document.getElementById("apply-bulk-type");
+
+    function getContainerCheckboxes() {
+      return [...containersRoot.querySelectorAll(".container-select-checkbox")];
+    }
+
+    function updateBulkBar() {
+      const checkboxes = getContainerCheckboxes();
+      const checkedCount = checkboxes.filter((cb) => cb.checked).length;
+      const total = checkboxes.length;
+
+      if (selectedCountEl) {
+        selectedCountEl.textContent = `${checkedCount} محدد من ${total}`;
+      }
+
+      if (selectAllCheckbox) {
+        selectAllCheckbox.checked = total > 0 && checkedCount === total;
+        selectAllCheckbox.indeterminate = checkedCount > 0 && checkedCount < total;
+      }
+    }
+
+    if (selectAllCheckbox) {
+      selectAllCheckbox.addEventListener("change", () => {
+        const checkboxes = getContainerCheckboxes();
+        checkboxes.forEach((cb) => { cb.checked = selectAllCheckbox.checked; });
+        updateBulkBar();
+      });
+    }
+
+    if (applyBulkBtn) {
+      applyBulkBtn.addEventListener("click", () => {
+        const newType = (bulkTypeInput.value || "").trim();
+        if (!newType) {
+          alert("أدخل النوع/المقاس المطلوب تطبيقه على الصفوف المحددة.");
+          bulkTypeInput.focus();
+          return;
+        }
+
+        const checkboxes = getContainerCheckboxes();
+        const selected = checkboxes.filter((cb) => cb.checked);
+        if (selected.length === 0) {
+          alert("حدد صفاً واحداً على الأقل من الحاويات.");
+          return;
+        }
+
+        selected.forEach((cb) => {
+          const row = cb.closest(".container-row");
+          if (!row) return;
+          const typeInput = row.querySelector('[data-field="container_type"]');
+          if (typeInput) {
+            typeInput.value = newType;
+            typeInput.dispatchEvent(new Event("input", { bubbles: true }));
+            typeInput.dispatchEvent(new Event("change", { bubbles: true }));
+          }
+        });
+
+        dirty = true;
+        bulkTypeInput.value = "";
+        updateBulkBar();
+      });
+    }
+
+    updateBulkBar();
+
+    function collectRows(root) {
+      return [...root.querySelectorAll(".data-row")]
+        .map((row) => {
+          const values = {};
+          row.querySelectorAll("[data-field]").forEach((input) => {
+            values[input.dataset.field] = input.value.trim();
+          });
+
+          const hasActualData = Object.entries(values).some(([key, value]) => {
+            return key !== "key" && value !== "";
+          });
+          if (!hasActualData) return null;
+
+          if (row.classList.contains("item-row") && !values.key) {
+            values.key = createStableKey();
+            const keyField = row.querySelector('[data-field="key"]');
+            if (keyField) keyField.value = values.key;
+          }
+          return values;
+        })
+        .filter(Boolean);
+    }
+
+    reviewForm.addEventListener("submit", () => {
+      document.getElementById("containers-json").value =
+        JSON.stringify(collectRows(containersRoot));
+      document.getElementById("items-json").value =
+        JSON.stringify(collectRows(itemsRoot));
+    });
+
+    const usdInput        = document.getElementById("id_usd_total_value");
+    const rateInput       = document.getElementById("id_exchange_rate");
+    const lydInput        = document.getElementById("id_lyd_total_value");
+    const pctSelect       = document.getElementById("id_percentage");
+    const coastsInput     = document.getElementById("id_coasts");
+    const totalCostsInput = document.getElementById("id_total_value_with_costs");
+    const tariffInput     = document.getElementById("id_tariff_clause");
+    const taxCatInput     = document.getElementById("id_tax_category");
+    const taxAmtInput     = document.getElementById("id_tax_amount");
+
+    function recalcFinancials() {
+      const usd  = parseFloat(usdInput?.value);
+      const rate = parseFloat(rateInput?.value);
+      let lyd = null;
+
+      if (!Number.isNaN(usd) && !Number.isNaN(rate)) {
+        lyd = usd * rate;
+        if (lydInput) lydInput.value = lyd.toFixed(3);
+      } else {
+        if (lydInput) lydInput.value = "";
+      }
+
+      const pct = parseFloat(pctSelect?.value);
+      let coasts = null;
+
+      if (lyd !== null && !Number.isNaN(pct)) {
+        coasts = lyd * pct;
+        if (coastsInput) coastsInput.value = coasts.toFixed(3);
+      } else {
+        if (coastsInput) coastsInput.value = "";
+      }
+
+      let totalWithCosts = null;
+
+      if (lyd !== null && coasts !== null) {
+        totalWithCosts = lyd + coasts;
+        if (totalCostsInput) totalCostsInput.value = totalWithCosts.toFixed(3);
+      } else {
+        if (totalCostsInput) totalCostsInput.value = "";
+      }
+
+      const taxCat = parseFloat(taxCatInput?.value);
+
+      if (totalWithCosts !== null && !Number.isNaN(taxCat)) {
+        if (taxAmtInput) taxAmtInput.value = (totalWithCosts * (taxCat / 100)).toFixed(3);
+      } else {
+        if (taxAmtInput) taxAmtInput.value = "";
+      }
+    }
+
+    [usdInput, rateInput, pctSelect].forEach((el) => {
+      if (!el) return;
+      el.addEventListener("input", () => { dirty = true; recalcFinancials(); });
+      el.addEventListener("change", () => { dirty = true; recalcFinancials(); });
+    });
+
+    const tariffListEl = document.getElementById("tariff-list");
+    const tariffMap = new Map();
+
+    if (tariffListEl) {
+      tariffListEl.querySelectorAll("option").forEach((opt) => {
+        const code = (opt.value || "").trim();
+        const tax = parseFloat(opt.dataset.tax || "0");
+        if (code) tariffMap.set(code, Number.isNaN(tax) ? 0 : tax);
+      });
+    }
+
+    function applyTariffFromInput() {
+      if (!tariffInput) return;
+      const code = (tariffInput.value || "").trim();
+      if (!code) return;
+
+      if (tariffMap.has(code)) {
+        const tax = tariffMap.get(code);
+        if (taxCatInput) taxCatInput.value = tax.toFixed(2);
+        recalcFinancials();
+      }
+    }
+
+    if (tariffInput) {
+      tariffInput.addEventListener("input", () => { dirty = true; applyTariffFromInput(); });
+      tariffInput.addEventListener("change", () => { dirty = true; applyTariffFromInput(); });
+      tariffInput.addEventListener("blur", () => { applyTariffFromInput(); });
+    }
+
+    recalcFinancials();
+    const floatingBtn = document.getElementById("floatingScrollBtn");
+    if (floatingBtn) {
+      floatingBtn.addEventListener("click", function () {
+        window.scrollTo({
+          top: document.documentElement.scrollHeight,
+          behavior: "smooth"
+        });
+      });
+    }
+    function updateStatus(status, message) {
+      statusBox.dataset.status = status;
+      const icon = statusBox.querySelector("i");
+      const text = statusBox.querySelector("strong");
+
+      const iconClasses = {
+        pending: "bi bi-hourglass-split",
+        processing: "bi bi-hourglass-split",
+        processed: "bi bi-check-circle",
+        reviewed: "bi bi-patch-check",
+        failed: "bi bi-exclamation-triangle",
+      };
+
+      if (icon) icon.className = iconClasses[status] || "bi bi-pencil-square";
+      if (text && message) text.textContent = message;
+    }
+
+    function showFinishedStatus(status) {
+      if (status === "processed") {
+        updateStatus("processed", dirty
+          ? "اكتمل الاستخلاص. احفظ تعديلاتك؛ أو حدّث الصفحة لعرض البيانات المستخرجة."
+          : "اكتمل الاستخلاص. جارٍ تحديث البيانات...");
+        if (!dirty) window.setTimeout(() => window.location.reload(), 700);
+        return;
+      }
+      if (status === "reviewed") {
+        updateStatus("reviewed", "تم اعتماد بيانات البوليصة.");
+        return;
+      }
+      if (status === "failed") {
+        updateStatus("failed", "تعذرت المعالجة. أعد المحاولة أو أدخل البيانات يدوياً.");
+      }
+    }
+
+    async function pollStatus() {
+      try {
+        const response = await fetch(statusBox.dataset.statusUrl, {
+          headers: { "X-Requested-With": "XMLHttpRequest" },
+        });
+        if (!response.ok) { window.setTimeout(pollStatus, 4000); return; }
+        const data = await response.json();
+
+        if (data.status === "pending" || data.status === "processing") {
+          updateStatus(data.status, "قيد المعالجة، انتظر قليلاً...");
+          window.setTimeout(pollStatus, 2500);
+          return;
+        }
+        showFinishedStatus(data.status);
+      } catch (_) {
+        window.setTimeout(pollStatus, 4000);
+      }
+    }
+
+    async function startProcessing() {
+      const hasFile = statusBox.dataset.hasFile === "true";
+      const processUrl = statusBox.dataset.processUrl;
+      if (!hasFile || !processUrl || processingStarted) return;
+
+      processingStarted = true;
+      updateStatus("processing", "جارٍ استخراج البيانات من الملف. قد تستغرق العملية بعض الوقت...");
+
+      const csrfInput = reviewForm.querySelector('input[name="csrfmiddlewaretoken"]');
+      const csrfToken = csrfInput ? csrfInput.value : "";
+
+      try {
+        const response = await fetch(processUrl, {
+          method: "POST",
+          headers: {
+            "X-CSRFToken": csrfToken,
+            "X-Requested-With": "XMLHttpRequest",
+          },
+        });
+
+        let data = {};
+        try { data = await response.json(); } catch (_) { data = {}; }
+
+        if (data.status === "processed" || data.status === "reviewed" || data.status === "failed") {
+          showFinishedStatus(data.status);
+          return;
+        }
+
+        if (!response.ok) {
+          updateStatus("failed", data.message || "تعذرت المعالجة. أعد المحاولة أو أدخل البيانات يدوياً.");
+          return;
+        }
+
+        pollStatus();
+      } catch (_) {
+        updateStatus("processing", "ما زالت المعالجة جارية أو انقطع الاتصال مؤقتاً. جارٍ التحقق من الحالة...");
+        window.setTimeout(pollStatus, 3000);
+      }
+    }
+
+    const currentStatus = statusBox.dataset.status;
+    const hasFile = statusBox.dataset.hasFile === "true";
+    if (hasFile && (currentStatus === "pending" || currentStatus === "processing")) {
+      startProcessing();
+    }
+  })();
+</script>
+
+<style>
+  .shipment-review-page { width: 100%; font-family: 'Tajawal', sans-serif; }
+  .card { background: #fff; border-radius: 16px; border: 1px solid #e8eeeb; box-shadow: 0 2px 12px rgba(18, 61, 50, 0.06); overflow: hidden; }
+  .card-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; padding: 20px 24px; background: #fff; border-bottom: 1px solid #eef2f0; }
+  .card-header-left, .card-header-right { display: flex; align-items: center; gap: 10px; }
+  .card-title { font-size: 17px; font-weight: 700; color: #123D32; margin: 0; }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 42px; padding: 0 20px; font-family: 'Tajawal', sans-serif; font-size: 14px; font-weight: 700; border-radius: 12px; border: none; cursor: pointer; transition: all 0.2s ease; text-decoration: none; white-space: nowrap; }
+  .btn-primary { background: linear-gradient(135deg, #26966F 0%, #1e6b4f 100%); color: #fff; box-shadow: 0 4px 14px rgba(38, 150, 111, 0.28); }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(38, 150, 111, 0.4); color: #fff; }
+  .btn-outline { background: transparent; color: #123D32; border: 1.5px solid #cfe0d9; }
+  .btn-outline:hover { background: #f3f8f6; color: #123D32; }
+  .btn-sm { height: 36px; padding: 0 14px; font-size: 13px; }
+  .add-btn { margin-top: 12px; height: 38px; font-size: 13px; }
+
+  /* ═══ Alerts ═══ */
+  .alert { display: flex; align-items: flex-start; gap: 10px; padding: 14px 16px; border-radius: 12px; font-size: 13px; margin-bottom: 20px; line-height: 1.7; }
+  .alert i { font-size: 20px; flex-shrink: 0; margin-top: 2px; }
+  .alert-danger { background: #fdecec; color: #c0392b; border: 1px solid #f5c6c6; }
+  .form-errors-box ul { margin: 8px 0 0 0; padding-right: 20px; list-style: disc; }
+  .form-errors-box ul li { padding: 3px 0; font-size: 13px; }
+  .form-errors-box strong { color: #c0392b; }
+
+  /* ═══ Status Box ═══ */
+  .status-box { display: flex; align-items: center; gap: 10px; padding: 14px 18px; background: #f7faf9; border: 1.5px solid #e8eeeb; border-radius: 12px; margin-bottom: 20px; font-size: 14px; color: #123D32; }
+  .status-box i { font-size: 18px; color: #26966F; }
+  .status-box[data-status="failed"] { background: #fdf3f2; border-color: #f5d6d2; }
+  .status-box[data-status="failed"] i { color: #c0392b; }
+  .status-box[data-status="processed"], .status-box[data-status="reviewed"] { background: #e6f7ef; border-color: #c8e9d9; }
+  .retry-form { margin-bottom: 20px; }
+
+  .form-section { margin-bottom: 28px; padding-bottom: 24px; border-bottom: 1px solid #eef2f0; }
+  .form-section:last-of-type { border-bottom: none; padding-bottom: 0; }
+  .section-title { font-size: 15px; font-weight: 700; color: #123D32; margin: 0 0 16px; display: flex; align-items: center; gap: 8px; }
+  .section-title i { color: #26966F; font-size: 17px; }
+  .review-hint { margin: -6px 0 16px; color: #718078; font-size: 12px; line-height: 1.8; }
+
+  .form-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 18px; }
+  .highlights-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  @media (max-width: 768px) { .highlights-grid { grid-template-columns: 1fr; } }
+  .form-group { display: flex; flex-direction: column; }
+  .form-group.full { grid-column: 1 / -1; }
+  .form-label { font-size: 13px; font-weight: 700; color: #123D32; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+  .form-label i { color: #26966F; font-size: 15px; }
+  .highlight-box { background: #f2fbf7; border: 1px solid #9fd8c2; border-radius: 12px; padding: 12px; }
+  .req { color: #c62828; }
+  .form-group input[type="text"], .form-group input[type="file"], .form-group input[type="number"], .form-group input[type="date"], .form-group select, .form-group textarea { width: 100%; min-height: 44px; padding: 10px 14px; font-family: 'Tajawal', sans-serif; font-size: 14px; color: #2d3a34; background: #f7faf9; border: 1.5px solid #e8eeeb; border-radius: 12px; transition: all 0.2s; outline: none; }
+  .form-group textarea { min-height: 90px; resize: vertical; }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { background: #fff; border-color: #26966F; box-shadow: 0 0 0 3px rgba(38, 150, 111, 0.12); }
+
+  /* ═══ Bulk Bar for Containers ═══ */
+  .bulk-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    background: linear-gradient(135deg, #e6f7ef 0%, #f2fbf7 100%);
+    border: 1px solid #9fd8c2;
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin-bottom: 16px;
+  }
+  .bulk-bar-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .bulk-checkbox {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #123D32;
+    cursor: pointer;
+    user-select: none;
+  }
+  .bulk-checkbox input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: #26966F;
+    cursor: pointer;
+    margin: 0;
+  }
+  .bulk-count {
+    font-size: 12px;
+    font-weight: 700;
+    color: #1e6b4f;
+    background: #fff;
+    border: 1px solid #c8e9d9;
+    border-radius: 999px;
+    padding: 4px 12px;
+  }
+  .bulk-bar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .bulk-input {
+    min-width: 180px;
+    height: 38px;
+    padding: 8px 12px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 13px;
+    color: #2d3a34;
+    background: #fff;
+    border: 1.5px solid #c8e9d9;
+    border-radius: 10px;
+    outline: none;
+    transition: all 0.2s;
+  }
+  .bulk-input:focus {
+    border-color: #26966F;
+    box-shadow: 0 0 0 3px rgba(38, 150, 111, 0.12);
+  }
+
+  /* ═══ Dynamic Rows ═══ */
+  .dynamic-rows { display: flex; flex-direction: column; gap: 12px; }
+  .data-row { display: flex; align-items: flex-start; gap: 10px; padding: 14px; background: #f7faf9; border: 1.5px solid #e8eeeb; border-radius: 12px; transition: all 0.2s; }
+  .data-row:hover { border-color: #c8d2cd; }
+  .data-row:has(.container-select-checkbox:checked) {
+    border-color: #26966F;
+    background: #f2fbf7;
+    box-shadow: 0 0 0 3px rgba(38, 150, 111, 0.1);
+  }
+  .row-select {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 40px;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  .row-select input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: #26966F;
+    cursor: pointer;
+    margin: 0;
+  }
+  .row-grid { flex: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+  .data-row input, .data-row textarea { width: 100%; min-height: 40px; padding: 8px 12px; font-family: 'Tajawal', sans-serif; font-size: 13px; color: #2d3a34; background: #fff; border: 1.5px solid #e8eeeb; border-radius: 10px; transition: all 0.2s; outline: none; }
+  .data-row textarea { resize: vertical; min-height: 60px; }
+  .data-row input:focus, .data-row textarea:focus { border-color: #26966F; box-shadow: 0 0 0 3px rgba(38, 150, 111, 0.12); }
+  .remove-row { flex-shrink: 0; width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; background: #fdf3f2; color: #c0392b; border: 1.5px solid #f5d6d2; border-radius: 10px; cursor: pointer; transition: all 0.2s; }
+  .remove-row:hover { background: #c0392b; color: #fff; border-color: #c0392b; }
+  .remove-row i { font-size: 15px; }
+
+  .form-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
+
+  /* ═══ Floating Button ═══ */
+  .floating-btn {
+    position: fixed;
+    bottom: 24px;
+    left: 24px;
+    z-index: 1000;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 48px;
+    padding: 0 20px;
+    background: linear-gradient(135deg, #26966F 0%, #1e6b4f 100%);
+    color: #fff;
+    border-radius: 999px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 6px 24px rgba(38, 150, 111, 0.4);
+    transition: all 0.25s;
+  }
+  .floating-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(38, 150, 111, 0.5);
+    color: #fff;
+  }
+  .floating-btn i {
+    font-size: 20px;
+  }
+
+  @media (max-width: 768px) {
+    .form-row { grid-template-columns: 1fr; gap: 14px; }
+    .card-header { flex-direction: column; align-items: stretch; gap: 12px; padding: 16px 18px; }
+    .card-header-right .btn { width: 100%; }
+    .form-actions { flex-direction: column; }
+    .form-actions .btn { width: 100%; }
+    .row-grid { grid-template-columns: 1fr; }
+    .data-row { flex-direction: column; }
+    .remove-row { width: 100%; }
+    .row-select { width: 100%; justify-content: flex-start; height: auto; padding: 4px 0; }
+    .bulk-bar { flex-direction: column; align-items: stretch; }
+    .bulk-bar-right { flex-direction: column; align-items: stretch; }
+    .bulk-input { width: 100%; min-width: unset; }
+    .bulk-bar-right .btn { width: 100%; }
+    .floating-btn {
+      bottom: 16px;
+      left: 16px;
+      height: 44px;
+      padding: 0 16px;
+      font-size: 13px;
+    }
+    .floating-btn span { display: none; }
+  }
+</style>
+{% endblock %}

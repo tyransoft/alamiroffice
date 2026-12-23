@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block page_title_breadcrumb %}العملاء{% endblock %}
+{% block nav_clients %}active{% endblock %}
+
+{% block content %}
+<div class="form-page">
+  <div class="card" style="max-width:640px;">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title">{{ title }}</span>
+      </div>
+    </div>
+    <div class="card-body">
+      <form method="post" novalidate>
+        {% csrf_token %}
+
+        <div class="form-group">
+          <label class="form-label">الاسم الكامل *</label>
+          {{ form.full_name }}
+          {% for e in form.full_name.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">رقم الاحصاءة</label>
+          {{ form.census_number }}
+          {% for e in form.census_number.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">رقم الهاتف</label>
+          {{ form.phone }}
+          {% for e in form.phone.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">العنوان</label>
+          {{ form.address }}
+          {% for e in form.address.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+        </div>
+
+        <div class="form-check">
+          {{ form.is_active }}
+          <label class="form-label" for="{{ form.is_active.id_for_label }}" style="margin:0;">نشط</label>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-check-lg"></i> حفظ
+          </button>
+          <a href="{% url 'customers_list' %}" class="btn btn-outline">إلغاء</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<style>
+  .form-page { width: 100%; }
+  .card {
+    background: #fff; border-radius: 16px;
+    border: 1px solid #e8eeeb;
+    box-shadow: 0 2px 12px rgba(18, 61, 50, 0.06);
+    overflow: hidden;
+  }
+  .card-header { padding: 18px 24px; border-bottom: 1px solid #eef2f0; }
+  .card-title { font-size: 17px; font-weight: 700; color: #123D32; }
+  .card-body { padding: 24px; }
+
+  .form-group { margin-bottom: 18px; }
+  .form-label {
+    display: block; font-size: 13px; font-weight: 600;
+    color: #2d3a34; margin-bottom: 6px;
+  }
+  .form-control {
+    width: 100%; padding: 11px 14px;
+    font-family: 'Tajawal', sans-serif; font-size: 14px;
+    color: #2d3a34; background: #f7faf9;
+    border: 1.5px solid #e8eeeb; border-radius: 10px;
+    transition: all 0.2s;
+  }
+  .form-control:focus {
+    outline: none; border-color: #26966F;
+    background: #fff; box-shadow: 0 0 0 4px rgba(38, 150, 111, 0.12);
+  }
+  .form-error { color: #c0392b; font-size: 12px; margin-top: 4px; }
+  .form-check { display: flex; align-items: center; gap: 8px; margin-bottom: 18px; }
+  .form-check-input { width: 18px; height: 18px; accent-color: #26966F; cursor: pointer; }
+
+  .form-actions {
+    display: flex; gap: 10px; margin-top: 22px;
+    padding-top: 18px; border-top: 1px solid #f1f4f2;
+  }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 8px; height: 42px; padding: 0 20px;
+    font-family: 'Tajawal', sans-serif; font-size: 14px; font-weight: 700;
+    border-radius: 12px; border: none; cursor: pointer;
+    transition: all 0.2s ease; text-decoration: none;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #26966F 0%, #1e6b4f 100%);
+    color: #fff; box-shadow: 0 4px 14px rgba(38, 150, 111, 0.28);
+  }
+  .btn-primary:hover { transform: translateY(-1px); color: #fff; }
+  .btn-outline { background: transparent; color: #5e6e66; border: 1.5px solid #e8eeeb; }
+  .btn-outline:hover { background: #f1f4f2; color: #123D32; }
+
+  @media (max-width: 600px) {
+    .card-body { padding: 18px; }
+    .card-header { padding: 14px 18px; }
+    .form-actions { flex-direction: column-reverse; }
+    .form-actions .btn { width: 100%; }
+  }
+</style>
+{% endblock %}

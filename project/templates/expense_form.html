@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if object %}تعديل المصروف{% else %}إضافة المصروف{% endif %}{% endblock %}
+{% block page_title %}{% if object %}تعديل المصروف{% else %}إضافة المصروف{% endif %}{% endblock %}
+{% block page_title_breadcrumb %}{% if object %}تعديل مصروف{% else %}إضافة مصروف{% endif %}{% endblock %}
+{% block  nav_expenses%}active{% endblock %}
+
+{% block content %}
+<div class="form-page">
+  <div class="card" style="max-width:640px;">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title">{% if object %}تعديل المصروف{% else %}إضافة مصروف جديد{% endif %}</span>
+      </div>
+    </div>
+    <div class="card-body">
+
+      {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-{% if message.tags == 'error' %}danger{% elif message.tags == 'success' %}success{% else %}info{% endif %}">
+          {{ message }}
+        </div>
+        {% endfor %}
+      {% endif %}
+
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+
+        {% for field in form %}
+        <div class="form-group">
+          <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}
+            {% for e in field.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+          {% endif %}
+          {% if field.help_text %}
+            <p class="form-hint">{{ field.help_text }}</p>
+          {% endif %}
+        </div>
+        {% endfor %}
+
+        {% if form.non_field_errors %}
+        <div class="alert alert-danger">
+          {% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-check-lg"></i> حفظ
+          </button>
+          <a href="{% url 'expense_list' %}" class="btn btn-outline">إلغاء</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<style>
+  .form-page { width: 100%; }
+  .card {
+    background: #fff;
+    border-radius: 16px;
+    border: 1px solid #e8eeeb;
+    box-shadow: 0 2px 12px rgba(18, 61, 50, 0.06);
+    overflow: hidden;
+  }
+  .card-header { padding: 18px 24px; border-bottom: 1px solid #eef2f0; }
+  .card-title { font-size: 17px; font-weight: 700; color: #123D32; }
+  .card-body { padding: 24px; }
+
+  .form-group { margin-bottom: 18px; }
+  .form-label {
+    display: block;
+    font-size: 13px; font-weight: 600;
+    color: #2d3a34;
+    margin-bottom: 6px;
+  }
+  .form-control {
+    width: 100%;
+    padding: 11px 14px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 14px;
+    color: #2d3a34;
+    background: #f7faf9;
+    border: 1.5px solid #e8eeeb;
+    border-radius: 10px;
+    transition: all 0.2s;
+  }
+  .form-control:focus {
+    outline: none;
+    border-color: #26966F;
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(38, 150, 111, 0.12);
+  }
+  .form-control:disabled {
+    background: #eef2f0;
+    color: #5e6e66;
+    cursor: not-allowed;
+  }
+  .form-error { color: #c0392b; font-size: 12px; margin-top: 4px; }
+  .form-hint { color: #8a9a93; font-size: 12px; margin-top: 4px; }
+
+  .form-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid #f1f4f2;
+  }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 8px;
+    height: 42px; padding: 0 20px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 14px; font-weight: 700;
+    border-radius: 12px;
+    border: none; cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #26966F 0%, #1e6b4f 100%);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(38, 150, 111, 0.28);
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(38, 150, 111, 0.4); color: #fff; }
+  .btn-outline { background: transparent; color: #5e6e66; border: 1.5px solid #e8eeeb; }
+  .btn-outline:hover { background: #f1f4f2; color: #123D32; }
+
+  .alert { padding: 12px 16px; border-radius: 10px; font-size: 13px; margin-bottom: 14px; }
+  .alert-danger { background: #fdecec; color: #c0392b; border: 1px solid #f5c6c6; }
+  .alert-success { background: #e6f7ef; color: #1e6b4f; border: 1px solid #c6ecda; }
+  .alert-info { background: #e8f1fb; color: #1e5b8b; border: 1px solid #c2dcf2; }
+
+  @media (max-width: 600px) {
+    .card-body { padding: 18px; }
+    .card-header { padding: 14px 18px; }
+    .form-actions { flex-direction: column-reverse; }
+    .form-actions .btn { width: 100%; }
+  }
+</style>
+{% endblock %}

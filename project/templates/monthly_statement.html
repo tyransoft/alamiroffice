@@ -1,0 +1,605 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}كشف راتب {{ employee.full_name }}{% endblock %}
+{% block page_title %}كشف راتب {{ employee.full_name }}{% endblock %}
+{% block page_title_breadcrumb %}كشف راتب{% endblock %}
+{% block nav_hr %}active{% endblock %}
+
+{% block content %}
+<div class="statement-page">
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title">
+          بيانات الموظف
+        </span>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="employee-grid">
+        <div class="item">
+          <div class="label">الاسم</div>
+          <div class="value">{{ employee.full_name }}</div>
+        </div>
+        <div class="item">
+          <div class="label">الوظيفة</div>
+          <div class="value">{{ employee.position }}</div>
+        </div>
+        <div class="item">
+          <div class="label">الراتب الشهري</div>
+          <div class="value primary">{{ employee.monthly_salary|floatformat:0 }} د.ل</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dual-grid">
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-header-left">
+          <span class="card-title"> سجل الغيابات</span>
+          <span class="badge badge-danger">{{ absences|length }}</span>
+        </div>
+      </div>
+      <div class="card-body" style="padding:0;">
+        <div class="table-responsive desktop-view">
+          <table class="erp-table">
+            <thead>
+              <tr>
+                <th>التاريخ</th>
+                <th>قيمة الخصم</th>
+                <th>السبب</th>
+                <th>الإجراءات</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for absence in absences %}
+              <tr>
+                <td><span class="date-value" dir="ltr">{{ absence.absence_date|date:"Y-m-d" }}</span></td>
+                <td><span class="amount-red">{{ absence.deduction_amount|floatformat:0 }} د.ل</span></td>
+                <td><span class="text-muted">{{ absence.reason|default:"—" }}</span></td>
+                <td>
+                  <div class="action-buttons">
+                    <a href="{% url 'absence_delete' absence.pk %}" class="btn btn-outline btn-sm btn-danger-outline"
+                       data-confirm="هل أنت متأكد من حذف هذا الخصم؟">
+                      <i class="bi bi-trash"></i> حذف
+                    </a>
+                  </div>
+                </td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="4">
+                  <div class="empty-state">
+                    <div class="empty-icon"><i class="bi bi-calendar-x"></i></div>
+                    <h5>لا توجد غيابات</h5>
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <div class="mobile-view">
+          {% for absence in absences %}
+          <div class="mobile-card">
+            <div class="mobile-row">
+              <span class="mobile-label">التاريخ</span>
+              <span class="mobile-value" dir="ltr">{{ absence.absence_date|date:"Y-m-d" }}</span>
+            </div>
+            <div class="mobile-row">
+              <span class="mobile-label">قيمة الخصم</span>
+              <span class="mobile-value amount-red">{{ absence.deduction_amount|floatformat:0 }} د.ل</span>
+            </div>
+            <div class="mobile-row">
+              <span class="mobile-label">السبب</span>
+              <span class="mobile-value">{{ absence.reason|default:"—" }}</span>
+            </div>
+            <div class="mobile-actions">
+              <a href="{% url 'absence_delete' absence.pk %}" class="btn btn-outline btn-sm btn-danger-outline"
+                 data-confirm="هل أنت متأكد من حذف هذا الخصم">
+                <i class="bi bi-trash"></i> حذف
+              </a>
+            </div>
+          </div>
+          {% empty %}
+          <div class="empty-state">
+            <div class="empty-icon"><i class="bi bi-calendar-x"></i></div>
+            <h5>لا توجد خصومات</h5>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-header-left">
+          <span class="card-title"> سجل المكافآت</span>
+          <span class="badge badge-primary">{{ bonuses|length }}</span>
+        </div>
+      </div>
+      <div class="card-body" style="padding:0;">
+        <div class="table-responsive desktop-view">
+          <table class="erp-table">
+            <thead>
+              <tr>
+                <th>التاريخ</th>
+                <th>المبلغ</th>
+                <th>السبب</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for bonus in bonuses %}
+              <tr>
+                <td><span class="date-value" dir="ltr">{{ bonus.bonus_date|date:"Y-m-d" }}</span></td>
+                <td><span class="amount-green">{{ bonus.amount|floatformat:0 }} د.ل</span></td>
+                <td><span class="text-muted">{{ bonus.reason|default:"—" }}</span></td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="3">
+                  <div class="empty-state">
+                    <div class="empty-icon"><i class="bi bi-gift"></i></div>
+                    <h5>لا توجد مكافآت</h5>
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <div class="mobile-view">
+          {% for bonus in bonuses %}
+          <div class="mobile-card">
+            <div class="mobile-row">
+              <span class="mobile-label">التاريخ</span>
+              <span class="mobile-value" dir="ltr">{{ bonus.bonus_date|date:"Y-m-d" }}</span>
+            </div>
+            <div class="mobile-row">
+              <span class="mobile-label">المبلغ</span>
+              <span class="mobile-value amount-green">{{ bonus.amount|floatformat:0 }} د.ل</span>
+            </div>
+            <div class="mobile-row">
+              <span class="mobile-label">السبب</span>
+              <span class="mobile-value">{{ bonus.reason|default:"—" }}</span>
+            </div>
+          </div>
+          {% empty %}
+          <div class="empty-state">
+            <div class="empty-icon"><i class="bi bi-gift"></i></div>
+            <h5>لا توجد مكافآت</h5>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-header-left">
+          <span class="card-title">سجل المدفوعات</span>
+          <span class="badge badge-success">{{ payments|length }}</span>
+        </div>
+      </div>
+      <div class="card-body" style="padding:0;">
+        <div class="table-responsive desktop-view">
+          <table class="erp-table">
+            <thead>
+              <tr>
+                <th>التاريخ</th>
+                <th>المبلغ</th>
+                <th>المحفظة</th>
+                <th>الإيصال</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for payment in payments %}
+              <tr>
+                <td><span class="date-value" dir="ltr">{{ payment.payment_date|date:"Y-m-d" }}</span></td>
+                <td><span class="amount-green">{{ payment.amount|floatformat:0 }} د.ل</span></td>
+                <td><span class="badge badge-info">{{ payment.wallet.name }}</span></td>
+                <td><span class="receipt-value">{{ payment.receipt_number }}</span></td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="4">
+                  <div class="empty-state">
+                    <div class="empty-icon"><i class="bi bi-cash-stack"></i></div>
+                    <h5>لا توجد مدفوعات</h5>
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <div class="mobile-view">
+          {% for payment in payments %}
+          <div class="mobile-card">
+            <div class="mobile-row">
+              <span class="mobile-label">التاريخ</span>
+              <span class="mobile-value" dir="ltr">{{ payment.payment_date|date:"Y-m-d" }}</span>
+            </div>
+            <div class="mobile-row">
+              <span class="mobile-label">المبلغ</span>
+              <span class="mobile-value amount-green">{{ payment.amount|floatformat:0 }} د.ل</span>
+            </div>
+            <div class="mobile-row">
+              <span class="mobile-label">المحفظة</span>
+              <span class="mobile-value">{{ payment.wallet.name }}</span>
+            </div>
+            <div class="mobile-row">
+              <span class="mobile-label">الإيصال</span>
+              <span class="mobile-value">{{ payment.receipt_number }}</span>
+            </div>
+          </div>
+          {% empty %}
+          <div class="empty-state">
+            <div class="empty-icon"><i class="bi bi-cash-stack"></i></div>
+            <h5>لا توجد مدفوعات</h5>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:20px;">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title">
+          تفصيل الاستحقاقات 
+        </span>
+      </div>
+    </div>
+    <div class="card-body" style="padding:0;">
+      <div class="table-responsive">
+        <table class="erp-table">
+          <thead>
+            <tr>
+              <th>الشهر</th>
+              <th>الراتب الأساسي</th>
+              <th>خصم الغياب</th>
+              <th>المكافآت</th>
+              <th>سلفة مخصومة</th>
+              <th>صافي المستحق</th>
+              <th>المدفوع الموزع</th>
+              <th>المتبقي للشهر</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in monthly_rows %}
+            <tr>
+              <td><strong>{{ row.month_label }}</strong></td>
+              <td>{{ row.base_salary|floatformat:0 }} د.ل</td>
+              <td><span class="amount-red">{{ row.deductions|floatformat:0 }} د.ل</span></td>
+              <td><span class="amount-green">{{ row.bonuses|floatformat:0 }} د.ل</span></td>
+              <td><span class="amount-red">{{ row.advance_deducted|floatformat:0 }} د.ل</span></td>
+              <td><strong>{{ row.net_due|floatformat:0 }} د.ل</strong></td>
+              <td><span class="amount-green">{{ row.paid_allocated|floatformat:0 }} د.ل</span></td>
+              <td><strong class="amount-warning">{{ row.remaining|floatformat:0 }} د.ل</strong></td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="8">
+                <div class="empty-state">
+                  <div class="empty-icon"><i class="bi bi-table"></i></div>
+                  <h5>لا توجد أشهر مستحقة بعد</h5>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:20px;">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title">
+          خلاصة المرتب
+        </span>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="summary-grid">
+        <div class="summary-item">
+          <div class="label">الراتب الأساسي</div>
+          <div class="value primary">{{ employee.monthly_salary|floatformat:0 }} د.ل</div>
+        </div>
+        <div class="summary-item">
+          <div class="label">إجمالي الخصومات</div>
+          <div class="value danger">{{ total_deductions|floatformat:0 }} د.ل</div>
+        </div>
+        <div class="summary-item">
+          <div class="label">إجمالي المكافآت</div>
+          <div class="value success">{{ total_bonuses|floatformat:0 }} د.ل</div>
+        </div>
+        <div class="summary-item">
+          <div class="label">إجمالي المدفوع</div>
+          <div class="value success">{{ total_paid|floatformat:0 }} د.ل</div>
+        </div>
+        <div class="summary-item bg-success-light">
+          <div class="label">صافي المرتب</div>
+          <div class="value success">{{ net_salary|floatformat:0 }} د.ل</div>
+        </div>
+        <div class="summary-item bg-warning-light">
+          <div class="label">المتبقي</div>
+          <div class="value warning">{{ remaining|floatformat:0 }} د.ل</div>
+        </div>
+        <div class="summary-item">
+          <div class="label">رصيد السلفة</div>
+          <div class="value danger">{{ advance_balance|floatformat:0 }} د.ل</div>
+        </div>
+      </div>
+
+      <div class="progress-container">
+        {% widthratio total_paid net_salary 100 as percent %}
+        <div class="progress-bar">
+          <div class="progress-fill" style="width: {{ percent }}%"></div>
+        </div>
+        <div class="progress-label">{{ percent }}% مدفوع</div>
+      </div>
+
+      <div class="summary-actions">
+        <a href="{% url 'monthly_salary_payment' employee.pk %}" class="btn btn-primary">
+           تسديد دفعة 
+        </a>
+        <a href="{% url 'employee_list' %}" class="btn btn-outline">
+          <i class="bi bi-arrow-right"></i> رجوع
+        </a>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<style>
+  .statement-page { width: 100%; }
+
+  .card {
+    background: #fff;
+    border-radius: 16px;
+    border: 1px solid #e8eeeb;
+    box-shadow: 0 2px 12px rgba(18, 61, 50, 0.06);
+    overflow: hidden;
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 18px 24px;
+    background: #fff;
+    border-bottom: 1px solid #eef2f0;
+  }
+  .card-header-left { display: flex; align-items: center; gap: 10px; }
+  .card-title { font-size: 15px; font-weight: 700; color: #123D32; margin: 0; }
+  .card-body { padding: 20px 24px; }
+
+  /* Employee info */
+  .employee-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+  }
+  .employee-grid .item .label {
+    font-size: 11px;
+    color: #8a9a93;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    margin-bottom: 4px;
+  }
+  .employee-grid .item .value {
+    font-size: 15px;
+    font-weight: 700;
+    color: #123D32;
+  }
+  .employee-grid .item .value.primary { color: #26966F; }
+
+  /* Dual grid */
+  .dual-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-top: 20px;
+  }
+
+  /* Badges */
+  .badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 26px; height: 24px; padding: 0 10px;
+    font-size: 12px; font-weight: 700; border-radius: 999px;
+    white-space: nowrap;
+  }
+  .badge-primary { background: #e6f7ef; color: #1e6b4f; border: 1px solid #c6ecda; }
+  .badge-success { background: #e6f7ef; color: #1e6b4f; }
+  .badge-danger { background: #fdecec; color: #c0392b; }
+  .badge-info { background: #e8f1fb; color: #1e5b8b; border: 1px solid #c2dcf2; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 8px;
+    height: 42px; padding: 0 20px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 14px; font-weight: 700;
+    border-radius: 12px;
+    border: none; cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #26966F 0%, #1e6b4f 100%);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(38, 150, 111, 0.28);
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(38, 150, 111, 0.4); color: #fff; }
+  .btn-outline { background: transparent; color: #5e6e66; border: 1.5px solid #e8eeeb; }
+  .btn-outline:hover { background: #f1f4f2; color: #123D32; border-color: #c8d2cd; }
+  .btn-sm { height: 36px; padding: 0 14px; font-size: 13px; }
+  .btn-danger-outline { color: #c0392b; border-color: #f5c6c6; }
+  .btn-danger-outline:hover { background: #fdecec; color: #c0392b; border-color: #f5c6c6; }
+
+  /* Table */
+  .table-responsive { width: 100%; overflow-x: auto; }
+  .erp-table { width: 100%; border-collapse: collapse; }
+  .erp-table thead th {
+    text-align: right; padding: 12px 14px;
+    background: #f1f4f2;
+    font-size: 12px; font-weight: 700;
+    color: #5e6e66;
+    border-bottom: 1px solid #e0e6e3;
+    white-space: nowrap;
+  }
+  .erp-table tbody td {
+    padding: 12px 14px;
+    font-size: 13px; color: #2d3a34;
+    border-bottom: 1px solid #f1f4f2;
+    vertical-align: middle;
+  }
+  .erp-table tbody tr:last-child td { border-bottom: none; }
+  .erp-table tbody tr:hover { background: #f0faf5; }
+
+  .date-value { font-size: 13px; color: #5e6e66; white-space: nowrap; }
+  .receipt-value { font-size: 13px; color: #123D32; font-weight: 600; }
+  .amount-green { color: #16a34a; font-weight: 700; white-space: nowrap; }
+  .amount-red { color: #c0392b; font-weight: 700; white-space: nowrap; }
+  .amount-warning { color: #d97706; }
+  .text-muted { color: #8a9a93; }
+
+  .action-buttons { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+  .action-buttons .btn-sm { padding: 0 10px; height: 34px; font-size: 12px; }
+
+  .empty-state { text-align: center; padding: 30px 20px; }
+  .empty-icon { font-size: 36px; margin-bottom: 8px; color: #c8d2cd; }
+  .empty-state h5 { font-size: 15px; color: #123D32; margin: 0; font-weight: 700; }
+
+  /* Summary */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .summary-item {
+    border: 1px solid #e8eeeb;
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+    background: #fff;
+  }
+  .summary-item .label {
+    font-size: 11px;
+    color: #8a9a93;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    margin-bottom: 6px;
+  }
+  .summary-item .value {
+    font-size: 18px;
+    font-weight: 800;
+  }
+  .summary-item .value.primary { color: #26966F; }
+  .summary-item .value.danger { color: #c0392b; }
+  .summary-item .value.success { color: #16a34a; }
+  .summary-item .value.warning { color: #d97706; }
+  .summary-item.bg-success-light { background: #effaf3; border-color: #c8e9d9; }
+  .summary-item.bg-warning-light { background: #fffbeb; border-color: #f5d76e; }
+
+  .progress-container { margin-bottom: 20px; }
+  .progress-bar {
+    height: 10px;
+    background: #eef2f0;
+    border-radius: 5px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(135deg, #26966F 0%, #1e6b4f 100%);
+    border-radius: 5px;
+    transition: width 0.5s;
+  }
+  .progress-label {
+    text-align: center;
+    font-size: 12px;
+    color: #5e6e66;
+    font-weight: 600;
+    margin-top: 8px;
+  }
+
+  .summary-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+    padding-top: 18px;
+    border-top: 1px solid #f1f4f2;
+  }
+
+  /* Mobile view */
+  .mobile-view { display: none; padding: 12px; gap: 10px; flex-direction: column; }
+  .mobile-card {
+    background: #fff;
+    border: 1px solid #e8eeeb;
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .mobile-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    border-bottom: 1px dashed #eef2f0;
+    font-size: 13px;
+  }
+  .mobile-row:last-of-type { border-bottom: none; }
+  .mobile-label { color: #8a9a93; font-weight: 600; }
+  .mobile-value { color: #123D32; font-weight: 700; }
+  .mobile-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    padding-top: 10px;
+    border-top: 1px solid #f1f4f2;
+    margin-top: 8px;
+  }
+  .mobile-actions .btn { flex: 1; }
+
+  @media (max-width: 900px) {
+    .dual-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 768px) {
+    .desktop-view { display: none !important; }
+    .mobile-view { display: flex !important; }
+    .summary-grid { grid-template-columns: 1fr 1fr; }
+    .summary-actions { flex-direction: column; }
+    .summary-actions .btn { width: 100%; }
+    .card-body { padding: 16px; }
+    .card-header { padding: 14px 16px; }
+  }
+  @media (max-width: 480px) {
+    .summary-grid { grid-template-columns: 1fr; }
+    .employee-grid { grid-template-columns: 1fr; }
+  }
+</style>
+
+<script>
+(function () {
+  document.addEventListener('click', function (e) {
+    const el = e.target.closest('[data-confirm]');
+    if (el && !confirm(el.getAttribute('data-confirm'))) {
+      e.preventDefault();
+    }
+  });
+})();
+</script>
+{% endblock %}

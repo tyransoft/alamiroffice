@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}مصاريف الشحنات{% endblock %}
+{% block page_title %}مصاريف الشحنات{% endblock %}
+{% block nav_shipment_expenses %}active{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <div class="card-header-left">
+      <span class="card-title"><i class="bi bi-wallet2" style="color:#26966F;"></i> كل المصاريف</span>
+    </div>
+    <div class="card-header-right">
+      <button type="button" class="btn btn-outline" id="toggleFiltersBtn" aria-expanded="false">
+        <i class="bi bi-chevron-down" id="toggleFiltersIcon"></i>
+        <span id="toggleFiltersText">إظهار الفلترة والإحصائيات</span>
+      </button>
+      <a href="{% url 'shipment_expense_category_list' %}" class="btn btn-outline">
+        <i class="bi bi-tags"></i> الفئات
+      </a>
+      <a href="{% url 'shipment_expense_category_create' %}" class="btn btn-outline">
+        <i class="bi bi-plus-square"></i> إضافة فئة
+      </a>
+    </div>
+  </div>
+
+  <div id="filtersPanel" class="collapsed">
+    <!-- الفلاتر -->
+    <div class="filters-section">
+      <form method="get" class="filters-grid">
+        <input type="text" name="q" value="{{ filters.q }}" placeholder="بحث..." class="form-control">
+        <select name="shipment" class="form-control">
+          <option value="">كل الشحنات</option>
+          {% for s in shipments %}
+          <option value="{{ s.id }}" {% if filters.shipment == s.id|stringformat:"s" %}selected{% endif %}>{{ s.file_number }}</option>
+          {% endfor %}
+        </select>
+        <select name="supplier" class="form-control">
+          <option value="">كل الموردين</option>
+          {% for s in suppliers %}
+          <option value="{{ s.id }}" {% if filters.supplier == s.id|stringformat:"s" %}selected{% endif %}>{{ s.name }}</option>
+          {% endfor %}
+        </select>
+        <select name="category" class="form-control">
+          <option value="">كل التصنيفات</option>
+          {% for c in categories %}
+          <option value="{{ c.id }}" {% if filters.category == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>
+          {% endfor %}
+        </select>
+        <input type="date" name="date_from" value="{{ filters.date_from }}" class="form-control">
+        <input type="date" name="date_to" value="{{ filters.date_to }}" class="form-control">
+        <button class="btn btn-primary" type="submit"><i class="bi bi-funnel"></i> تصفية</button>
+        <a href="{% url 'shipment_expense_list' %}" class="btn btn-outline">إعادة تعيين</a>
+      </form>
+    </div>
+
+    <!-- ملخص -->
+    <div class="summary-row">
+      <div class="summary-item"><span>المستحق</span><strong>{{ totals.total_due|default:0|floatformat:2|intcomma }}</strong></div>
+      <div class="summary-item"><span>المدفوع</span><strong class="green">{{ totals.total_paid|default:0|floatformat:2|intcomma }}</strong></div>
+      <div class="summary-item"><span>المتبقي</span><strong class="red">{{ totals.total_remaining|default:0|floatformat:2|intcomma }}</strong></div>
+      <div class="summary-item"><span>العمولات</span><strong class="gold">{{ totals.total_commission|default:0|floatformat:2|intcomma }}</strong></div>
+      <div class="summary-item"><span>الإجمالي</span><strong>{{ totals.total_amount|default:0|floatformat:2|intcomma }}</strong></div>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="erp-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>التاريخ</th>
+          <th>الشحنة</th>
+          <th>التصنيف</th>
+          <th>المورد</th>
+          <th>المستحق</th>
+          <th>المدفوع</th>
+          <th>المتبقي</th>
+          <th>العمولة</th>
+          <th>الإجمالي</th>
+          <th>إجراءات</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for e in page_obj %}
+        <tr>
+          <td>{{ forloop.counter0|add:page_obj.start_index }}</td>
+          <td>{{ e.expense_date|date:"Y-m-d" }}</td>
+          <td>
+            <a href="{% url 'shipment_expenses_by_shipment' e.shipment.pk %}" class="link">
+              {{ e.shipment.file_number }}
+            </a>
+          </td>
+          <td>{{ e.category.name }}</td>
+          <td>
+            <a href="{% url 'shipment_expenses_by_supplier' e.supplier.pk %}" class="link">
+              {{ e.supplier.name }}
+            </a>
+          </td>
+          <td>{{ e.due_amount|floatformat:2|intcomma }}</td>
+          <td class="green">{{ e.paid_from_due_amount|floatformat:2|intcomma }}</td>
+          <td class="red">{{ e.remaining_amount|floatformat:2|intcomma }}</td>
+          <td class="gold">{{ e.commission|floatformat:2|intcomma }}</td>
+          <td><strong>{{ e.total_amount|floatformat:2|intcomma }}</strong></td>
+          <td>
+            <div style="display:flex;gap:6px;">
+              <a href="{% url 'shipment_expense_update' e.pk %}" class="btn-icon" title="تعديل"><i class="bi bi-pencil"></i></a>
+              <a href="{% url 'shipment_expense_delete' e.pk %}" class="btn-icon danger" title="حذف"><i class="bi bi-trash"></i></a>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="11" style="text-align:center;padding:40px;color:#5e6e66;">لا توجد مصاريف مسجلة.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if page_obj.has_other_pages %}
+  <div class="pagination">
+    {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">السابق</a>{% endif %}
+    <span>{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">التالي</a>{% endif %}
+  </div>
+  {% endif %}
+</div>
+
+<style>
+  .filters-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px; align-items:center; }
+  .form-control { min-height:40px; padding:8px 12px; font-family:'Tajawal',sans-serif; font-size:13px; border:1.5px solid #e8eeeb; border-radius:10px; background:#fff; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; height:40px; padding:0 18px; font-size:13px; font-weight:700; border-radius:10px; border:none; cursor:pointer; text-decoration:none; white-space:nowrap; }
+  .btn-primary { background:#26966F; color:#fff; }
+  .btn-outline { background:transparent; color:#123D32; border:1.5px solid #cfe0d9; }
+
+  .filters-section {
+    padding:16px 24px;
+    background:#f7faf9;
+    border-bottom:1px solid #eef2f0;
+  }
+
+  #filtersPanel {
+    transition: max-height 0.3s ease, opacity 0.25s ease;
+    overflow: hidden;
+    max-height: 800px;
+    opacity: 1;
+  }
+  #filtersPanel.collapsed {
+    max-height: 0;
+    opacity: 0;
+  }
+
+  .summary-row { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; padding:16px 24px; background:#fff; border-bottom:1px solid #eef2f0; }
+  .summary-item { background:#f7faf9; border:1px solid #eef2f0; border-radius:10px; padding:12px; text-align:center; }
+  .summary-item span { font-size:12px; color:#5e6e66; display:block; }
+  .summary-item strong { font-size:16px; color:#123D32; }
+  .summary-item .green { color:#16a34a; }
+  .summary-item .red { color:#c0392b; }
+  .summary-item .gold { color:#D4AF37; }
+
+  .erp-table { width:100%; border-collapse:collapse; }
+  .erp-table th { padding:12px 14px; text-align:right; background:#f1f4f2; font-size:12px; color:#5e6e66; border-bottom:1px solid #e0e6e3; white-space:nowrap; }
+  .erp-table td { padding:12px 14px; font-size:13px; border-bottom:1px solid #f1f4f2; }
+  .erp-table tr:hover { background:#f0faf5; }
+  .green { color:#16a34a; } .red { color:#c0392b; } .gold { color:#D4AF37; }
+  .link { color:#1e5b8b; font-weight:700; text-decoration:none; }
+  .link:hover { text-decoration:underline; }
+  .btn-icon { display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; border-radius:8px; background:#f1f4f2; color:#5e6e66; text-decoration:none; transition:all .2s; }
+  .btn-icon:hover { background:#26966F; color:#fff; }
+  .btn-icon.danger:hover { background:#c0392b; }
+  .pagination { display:flex; justify-content:center; gap:12px; padding:16px; align-items:center; }
+  .pagination a { padding:6px 14px; background:#f1f4f2; border-radius:8px; text-decoration:none; color:#123D32; font-weight:700; }
+
+  .card-header-right { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+  @media(max-width:768px){
+    .summary-row { grid-template-columns:repeat(2,1fr); }
+    .filters-section { padding: 12px 16px; }
+    .card-header-right .btn { flex: 1; }
+  }
+</style>
+
+<script>
+(function () {
+  const btn = document.getElementById('toggleFiltersBtn');
+  const panel = document.getElementById('filtersPanel');
+  const icon = document.getElementById('toggleFiltersIcon');
+  const text = document.getElementById('toggleFiltersText');
+
+  if (!btn || !panel) return;
+
+  btn.addEventListener('click', function () {
+    const collapsed = panel.classList.toggle('collapsed');
+    icon.className = collapsed ? 'bi bi-chevron-down' : 'bi bi-chevron-up';
+    text.textContent = collapsed ? 'إظهار الفلترة والإحصائيات' : 'إخفاء الفلترة والإحصائيات';
+    btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+  });
+})();
+</script>
+{% endblock %}

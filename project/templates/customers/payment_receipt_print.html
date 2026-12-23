@@ -1,0 +1,481 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>إيصال #{{ payment.receipt_number }}</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --black: #000000;
+      --gray-dark: #1a1a1a;
+      --gray-mid: #333333;
+      --gray-line: #000000;
+      --gray-soft: #f5f5f5;
+      --gray-bg: #eaeaea;
+      --font: 'Tajawal', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--gray-bg);
+      color: var(--black);
+      padding: 24px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+    }
+
+    /* ===== Receipt (A4) ===== */
+    .receipt {
+      background: #fff;
+      width: 100%;
+      max-width: 210mm;      /* A4 width */
+      min-height: 297mm;     /* A4 height */
+      margin: 0 auto;
+      padding: 0;
+      border: 1.5px solid var(--black);
+      color: var(--black);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* ===== Header ===== */
+    .receipt-header {
+      padding: 20px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      border-bottom: 1.5px solid var(--black);
+      color: var(--black);
+      background: #fff;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      width: 52px; height: 52px;
+      border: 1.5px solid var(--black);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px;
+      color: var(--black);
+      background: #fff;
+    }
+    .brand-text { display: flex; flex-direction: column; line-height: 1.35; }
+    .brand-title { font-weight: 800; font-size: 20px; color: var(--black); letter-spacing: 0.2px; }
+    .brand-sub { font-size: 13px; color: var(--black); }
+
+    .receipt-title {
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      color: var(--black);
+    }
+    .receipt-title-label {
+      font-size: 11px;
+      color: var(--black);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+    .receipt-title-value {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--black);
+      font-family: 'Courier New', monospace;
+      letter-spacing: 1px;
+    }
+
+    /* ===== Info Grid ===== */
+    .info-section {
+      padding: 20px 28px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      border-bottom: 1.5px solid var(--black);
+      background: #fff;
+    }
+
+    .info-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 10px 12px;
+      border: 1px solid var(--black);
+      border-radius: 6px;
+      color: var(--black);
+    }
+    .info-label {
+      font-size: 11px;
+      color: var(--black);
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+    .info-value {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--black);
+    }
+
+    /* ===== Amount Box ===== */
+    .amount-box {
+      margin: 22px 28px;
+      padding: 22px;
+      border: 2px solid var(--black);
+      border-radius: 8px;
+      text-align: center;
+      background: #fff;
+      color: var(--black);
+    }
+    .amount-label {
+      font-size: 13px;
+      color: var(--black);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .amount-value {
+      font-size: 40px;
+      font-weight: 800;
+      color: var(--black);
+      letter-spacing: -0.5px;
+      font-family: 'Tajawal', sans-serif;
+    }
+    .amount-currency {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--black);
+      margin-right: 6px;
+    }
+
+    /* ===== Details Table ===== */
+    .details-section {
+      padding: 0 28px 22px;
+    }
+    .details-table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 1.5px solid var(--black);
+      border-radius: 6px;
+      overflow: hidden;
+      color: var(--black);
+    }
+    .details-table tr {
+      border-bottom: 1px solid var(--black);
+    }
+    .details-table tr:last-child { border-bottom: none; }
+    .details-table td {
+      padding: 12px 16px;
+      font-size: 13px;
+      color: var(--black);
+    }
+    .details-table td:first-child {
+      color: var(--black);
+      font-weight: 600;
+      background: #fff;
+      width: 40%;
+      border-left: 1px solid var(--black);
+    }
+    .details-table td:last-child {
+      color: var(--black);
+      font-weight: 700;
+    }
+
+    /* ===== Notes ===== */
+    .notes-box {
+      margin: 0 28px 22px;
+      padding: 12px 16px;
+      border: 1px solid var(--black);
+      border-radius: 6px;
+      font-size: 13px;
+      color: var(--black);
+      line-height: 1.7;
+      background: #fff;
+    }
+    .notes-label {
+      font-size: 11px;
+      color: var(--black);
+      font-weight: 700;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    /* ===== Signature ===== */
+    .signatures {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      padding: 20px 28px 24px;
+      margin-top: auto;
+    }
+    .sig-block { text-align: center; }
+    .sig-line {
+      border-top: 1.5px dotted var(--black);
+      margin-top: 55px;
+      padding-top: 8px;
+      font-size: 12px;
+      color: var(--black);
+      font-weight: 600;
+    }
+
+    /* ===== Footer ===== */
+    .receipt-footer {
+      padding: 12px 28px;
+      border-top: 1.5px solid var(--black);
+      color: var(--black);
+      font-size: 11px;
+      text-align: center;
+      letter-spacing: 0.3px;
+      background: #fff;
+    }
+
+    /* ===== Watermark ===== */
+    .watermark {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-28deg);
+      font-size: 130px;
+      font-weight: 800;
+      color: rgba(0, 0, 0, 0.06);
+      pointer-events: none;
+      z-index: 0;
+      white-space: nowrap;
+      letter-spacing: 4px;
+    }
+
+    .receipt > *:not(.watermark) { position: relative; z-index: 1; }
+
+    /* ===== Action Bar (لا تُطبع) ===== */
+    .action-bar {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 24px;
+      font-family: var(--font);
+      font-size: 14px;
+      font-weight: 700;
+      border-radius: 10px;
+      border: 1.5px solid var(--black);
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      background: #fff;
+      color: var(--black);
+    }
+    .action-btn:hover {
+      background: var(--black);
+      color: #fff;
+    }
+
+    /* ===== Print Styles (A4) ===== */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 10mm;
+      }
+
+      html, body {
+        background: #fff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        display: block !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .action-bar { display: none !important; }
+
+      .receipt {
+        box-shadow: none !important;
+        border: 1.5px solid #000 !important;
+        max-width: 100% !important;
+        min-height: auto !important;
+        width: 100% !important;
+        border-radius: 0 !important;
+        margin: 0 !important;
+      }
+
+      .watermark {
+        color: rgba(0, 0, 0, 0.06) !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .receipt-header,
+      .info-block,
+      .amount-box,
+      .details-table,
+      .details-table td,
+      .notes-box,
+      .receipt-footer,
+      .brand-icon {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        color: #000 !important;
+        border-color: #000 !important;
+      }
+
+      /* منع انقسام الأقسام بين الصفحات */
+      .receipt-header,
+      .info-section,
+      .amount-box,
+      .details-section,
+      .notes-box,
+      .signatures,
+      .receipt-footer {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+    }
+
+    /* ===== Mobile ===== */
+    @media (max-width: 600px) {
+      body { padding: 12px; }
+      .receipt { min-height: auto; }
+      .receipt-header { padding: 16px 18px; flex-direction: column; align-items: flex-start; }
+      .receipt-title { text-align: right; }
+      .info-section { padding: 16px 18px; grid-template-columns: 1fr; gap: 10px; }
+      .amount-box { margin: 16px 18px; padding: 18px; }
+      .amount-value { font-size: 30px; }
+      .details-section { padding: 0 18px 16px; }
+      .notes-box { margin: 0 18px 16px; }
+      .signatures { padding: 16px 18px 20px; gap: 20px; }
+      .receipt-footer { padding: 12px 18px; }
+      .brand-title { font-size: 16px; }
+      .receipt-title-value { font-size: 18px; }
+      .watermark { font-size: 80px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="receipt">
+
+    <!-- Header -->
+    <div class="receipt-header">
+      <div class="brand">
+        <div class="brand-text">
+          <span class="brand-title">مكتب الأمير</span>
+          <span class="brand-sub">للتخليص الجمركي</span>
+        </div>
+      </div>
+      <div class="receipt-title">
+        <span class="receipt-title-label">رقم الإيصال</span>
+        <span class="receipt-title-value">#{{ payment.receipt_number }}</span>
+      </div>
+    </div>
+
+    <!-- Info -->
+    <div class="info-section">
+      <div class="info-block">
+        <span class="info-label">العميل</span>
+        <span class="info-value">{{ customer.full_name }}</span>
+      </div>
+      <div class="info-block">
+        <span class="info-label">رقم الهاتف</span>
+        <span class="info-value">{{ customer.phone|default:"—" }}</span>
+      </div>
+      <div class="info-block">
+        <span class="info-label">تاريخ التسديد</span>
+        <span class="info-value">{{ payment.payment_date|date:"Y-m-d H:i" }}</span>
+      </div>
+      <div class="info-block">
+        <span class="info-label">طريقة الدفع</span>
+        <span class="info-value">
+          {% if payment.wallet.kind == 'cash' %}نقدي{% else %}بنكي{% endif %} — {{ payment.wallet.name }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Amount -->
+    <div class="amount-box">
+      <div class="amount-label">المبلغ المسدد</div>
+      <div class="amount-value">
+        {{ payment.amount|floatformat:2 }}
+        {% if payment.wallet.currency == 'USD' %}
+          <span class="amount-currency">دولار أمريكي</span>
+        {% else %}
+          <span class="amount-currency">دينار</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Details -->
+    <div class="details-section">
+      <table class="details-table">
+        <tr>
+          <td>الدين المتبقي بالدولار الأمريكي</td>
+          <td>{{ customer.usd_debt_balance|floatformat:2 }} دولار أمريكي</td>
+        </tr>
+        <tr>
+          <td>الدين المتبقي بالدينار</td>
+          <td>{{ customer.lyd_debt_balance|floatformat:2 }} دينار</td>
+        </tr>
+        <tr>
+          <td>تمت العملية بواسطة</td>
+          <td>{{ payment.created_by.username|default:"—" }}</td>
+        </tr>
+        <tr>
+          <td>تاريخ إنشاء الإيصال</td>
+          <td>{{ payment.created_at|date:"Y-m-d H:i" }}</td>
+        </tr>
+      </table>
+    </div>
+
+    {% if payment.notes %}
+    <div class="notes-box">
+      <span class="notes-label">ملاحظات</span>
+      {{ payment.notes }}
+    </div>
+    {% endif %}
+
+    <!-- Signatures -->
+    <div class="signatures">
+     
+      <div class="sig-block">
+        <div class="sig-line"></div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="receipt-footer">
+      شكراً لتعاملكم معنا — مكتب الأمير للتخليص الجمركي
+    </div>
+  </div>
+
+  <!-- Action Bar (لا تُطبع) -->
+  <div class="action-bar">
+    <button onclick="window.print()" class="action-btn">
+      <i class="bi bi-printer"></i> طباعة الإيصال
+    </button>
+    <a href="{% url 'customer_payments' customer.pk %}" class="action-btn">
+      <i class="bi bi-arrow-right"></i> رجوع
+    </a>
+  </div>
+
+</body>
+</html>

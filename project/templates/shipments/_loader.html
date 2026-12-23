@@ -1,0 +1,55 @@
+<div id="ld-overlay" dir="rtl">
+  <div class="ld-box">
+    <div class="ld-title" id="ld-msg">جاري رفع الملف...</div>
+    <div class="ld-track"><div class="ld-fill" id="ld-fill"></div></div>
+    <div class="ld-meta"><span id="ld-pct">0%</span><span>يرجى عدم إغلاق الصفحة</span></div>
+  </div>
+</div>
+
+<style>
+#ld-overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;
+  background:rgba(15,23,42,.55);backdrop-filter:blur(4px);z-index:2147483647;font-family:'Tajawal',sans-serif}
+#ld-overlay .ld-box{width:min(420px,90vw);background:#fff;border-radius:18px;padding:28px 26px;
+  box-shadow:0 20px 60px rgba(0,0,0,.25)}
+#ld-overlay .ld-title{font-size:17px;font-weight:700;color:#123D32;margin-bottom:18px;text-align:center}
+#ld-overlay .ld-track{height:12px;background:#e2e8f0;border-radius:99px;overflow:hidden}
+#ld-overlay .ld-fill{height:100%;width:0;border-radius:99px;transition:width .4s ease;
+  background-color:#26966F;background-size:28px 28px;
+  background-image:linear-gradient(45deg,rgba(255,255,255,.25) 25%,transparent 25%,transparent 50%,
+    rgba(255,255,255,.25) 50%,rgba(255,255,255,.25) 75%,transparent 75%);
+  animation:ld-move 1s linear infinite}
+@keyframes ld-move{to{background-position:28px 0}}
+#ld-overlay .ld-meta{display:flex;justify-content:space-between;margin-top:10px;font-size:13px;color:#5e6e66}
+</style>
+
+<script>
+(function () {
+  var box = document.getElementById('ld-overlay');
+  document.body.appendChild(box);                       // يخرجه من أي حاوية فيها overflow/transform
+  var fill = document.getElementById('ld-fill'),
+      pct  = document.getElementById('ld-pct'),
+      msg  = document.getElementById('ld-msg'),
+      started = false,
+      stages = [[0,'جاري رفع الملف...'],[20,'جاري قراءة البوليصة...'],
+                [50,'جاري تحليل البيانات...'],[80,'نجهّز لك صفحة المراجعة...']];
+
+  document.addEventListener('submit', function (e) {
+    var form = e.target;
+    if (!form.hasAttribute || !form.hasAttribute('data-loader') || started) return;
+    var only = form.getAttribute('data-loader');         // "" أو "retry"
+    if (only && (!e.submitter || e.submitter.value !== only)) return;
+    var f = form.querySelector('input[type=file]');
+    if (!only && !(f && f.files && f.files.length)) return;   // بدون ملف = بدون شريط
+
+    started = true;
+    box.style.display = 'flex';
+    var p = 0;
+    setInterval(function () {
+      p += (92 - p) * 0.03;
+      fill.style.width = p + '%';
+      pct.textContent = Math.floor(p) + '%';
+      for (var i = 0; i < stages.length; i++) if (p >= stages[i][0]) msg.textContent = stages[i][1];
+    }, 400);
+  }, true);
+})();
+</script>

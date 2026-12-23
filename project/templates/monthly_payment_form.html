@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}تسديد راتب {{ employee.full_name }}{% endblock %}
+{% block page_title %}تسديد راتب {{ employee.full_name }}{% endblock %}
+{% block page_title_breadcrumb %}تسديد راتب{% endblock %}
+{% block nav_hr %}active{% endblock %}
+
+{% block content %}
+<div class="form-page">
+  <div class="card" style="max-width:800px;">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title">تسديد راتب الموظف</span>
+      </div>
+      <div class="card-header-right">
+        <a href="{% url 'monthly_salary_statement' employee.pk %}" class="btn btn-outline">
+          <i class="bi bi-arrow-right"></i> رجوع
+        </a>
+      </div>
+    </div>
+
+    <div class="card-body" style="padding:24px;">
+      <div class="info-box">
+        <div class="info-name">{{ employee.full_name }}</div>
+
+        <div class="info-row">
+          <span class="label">إجمالي المستحقات المتراكمة ({{ ledger.months_count }} أشهر)</span>
+          <span class="value success">{{ ledger.total_net_entitlements|floatformat:0 }} د.ل</span>
+        </div>
+        <div class="info-row">
+          <span class="label">إجمالي المدفوع</span>
+          <span class="value">{{ ledger.total_paid_all|floatformat:0 }} د.ل</span>
+        </div>
+        <div class="info-row">
+          <span class="label">رصيد السلفة المرحّل</span>
+          <span class="value danger">{{ ledger.advance_balance|floatformat:0 }} د.ل</span>
+        </div>
+        {% if ledger.current_month_row %}
+        <div class="info-row">
+          <span class="label">الراتب الشهري الحالي</span>
+          <span class="value primary">{{ employee.monthly_salary|floatformat:0 }} د.ل</span>
+        </div>
+        <div class="info-row">
+          <span class="label">خصومات الشهر الحالي ({{ ledger.current_month_row.month_label }})</span>
+          <span class="value danger">{{ ledger.current_month_row.deductions|floatformat:0 }} د.ل</span>
+        </div>
+        <div class="info-row">
+          <span class="label">مكافآت الشهر الحالي ({{ ledger.current_month_row.month_label }})</span>
+          <span class="value success">{{ ledger.current_month_row.bonuses|floatformat:0 }} د.ل</span>
+        </div>
+        <div class="info-row">
+          <span class="label">سلفة مخصومة من الشهر الحالي</span>
+          <span class="value danger">{{ ledger.current_month_row.advance_deducted|floatformat:0 }} د.ل</span>
+        </div>
+        <div class="info-row">
+          <span class="label">المتبقي من الرواتب</span>
+          <span class="value warning">{{ ledger.total_remaining_due|floatformat:0 }} د.ل</span>
+        </div>
+        {% endif %}
+      </div>
+
+      {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-{% if message.tags == 'error' %}danger{% elif message.tags == 'success' %}success{% else %}info{% endif %}">
+          {{ message }}
+        </div>
+        {% endfor %}
+      {% endif %}
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">المبلغ المدفوع <span class="req">*</span></label>
+            <input type="number" name="amount" class="form-control" placeholder="ادخل المبلغ" min="1" step="0.01" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">تاريخ الدفع <span class="req">*</span></label>
+            <input type="date" name="payment_date" class="form-control" value="{% now 'Y-m-d' %}" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">المحفظة (دينار ليبي) <span class="req">*</span></label>
+          <select name="wallet" class="form-control" required>
+            <option value="">— اختر المحفظة —</option>
+            {% for w in wallets %}
+            <option value="{{ w.pk }}">
+              {{ w.name }} — الرصيد: {{ w.balance|floatformat:2 }} د.ل
+            </option>
+            {% endfor %}
+          </select>
+          {% if not wallets %}
+          <p class="form-error">لا توجد محافظ دينار ليبي نشطة. أضف محفظة أولاً.</p>
+          {% endif %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">ملاحظات</label>
+          <textarea name="notes" class="form-control" rows="2" placeholder="أضف ملاحظات إضافية..."></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" {% if not wallets %}disabled{% endif %}>
+            <i class="bi bi-check2-circle"></i> تسديد
+          </button>
+          <a href="{% url 'monthly_salary_statement' employee.pk %}" class="btn btn-outline">إلغاء</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<style>
+  .form-page { width: 100%; }
+  .card {
+    background: #fff;
+    border-radius: 16px;
+    border: 1px solid #e8eeeb;
+    box-shadow: 0 2px 12px rgba(18, 61, 50, 0.06);
+    overflow: hidden;
+    margin: 0 auto;
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 20px 24px;
+    background: #fff;
+    border-bottom: 1px solid #eef2f0;
+  }
+  .card-header-left, .card-header-right { display: flex; align-items: center; gap: 10px; }
+  .card-title { font-size: 17px; font-weight: 700; color: #123D32; margin: 0; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 8px;
+    height: 42px; padding: 0 20px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 14px; font-weight: 700;
+    border-radius: 12px;
+    border: none; cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #26966F 0%, #1e6b4f 100%);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(38, 150, 111, 0.28);
+  }
+  .btn-primary:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(38, 150, 111, 0.4); color: #fff; }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
+  .btn-outline { background: transparent; color: #5e6e66; border: 1.5px solid #e8eeeb; }
+  .btn-outline:hover { background: #f1f4f2; color: #123D32; border-color: #c8d2cd; }
+
+  .info-box {
+    background: linear-gradient(135deg, #e6f7ef 0%, #f2fbf7 100%);
+    border: 1px solid #9fd8c2;
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-bottom: 20px;
+  }
+  .info-name {
+    font-size: 16px;
+    font-weight: 800;
+    color: #123D32;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px dashed #c8e9d9;
+  }
+  .info-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    font-size: 13px;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .info-row .label { color: #5e6e66; font-weight: 600; }
+  .info-row .value { font-weight: 700; color: #123D32; }
+  .info-row .value.primary { color: #26966F; }
+  .info-row .value.danger { color: #c0392b; }
+  .info-row .value.success { color: #16a34a; }
+  .info-row .value.warning { color: #d97706; }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-group { margin-bottom: 16px; display: flex; flex-direction: column; }
+  .form-label { font-size: 13px; font-weight: 700; color: #123D32; margin-bottom: 8px; }
+  .req { color: #c62828; }
+  .form-control {
+    width: 100%; min-height: 44px; padding: 10px 14px;
+    font-family: 'Tajawal', sans-serif; font-size: 14px; color: #2d3a34;
+    background: #f7faf9; border: 1.5px solid #e8eeeb; border-radius: 12px;
+    transition: all 0.2s; outline: none;
+  }
+  .form-control:focus {
+    background: #fff; border-color: #26966F;
+    box-shadow: 0 0 0 4px rgba(38, 150, 111, 0.12);
+  }
+  textarea.form-control { min-height: 80px; resize: vertical; }
+  .form-error { color: #c0392b; font-size: 12px; margin-top: 4px; }
+
+  .alert { padding: 12px 16px; border-radius: 10px; font-size: 13px; margin-bottom: 14px; }
+  .alert-danger { background: #fdecec; color: #c0392b; border: 1px solid #f5c6c6; }
+  .alert-success { background: #e6f7ef; color: #1e6b4f; border: 1px solid #c6ecda; }
+  .alert-info { background: #e8f1fb; color: #1e5b8b; border: 1px solid #c2dcf2; }
+
+  .form-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid #f1f4f2;
+  }
+
+  @media (max-width: 768px) {
+    .card-body { padding: 18px; }
+    .card-header { padding: 14px 18px; }
+    .form-row { grid-template-columns: 1fr; gap: 0; }
+    .form-actions { flex-direction: column-reverse; }
+    .form-actions .btn { width: 100%; }
+    .info-row { flex-direction: column; align-items: flex-start; }
+  }
+</style>
+{% endblock %}

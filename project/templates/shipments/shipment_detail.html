@@ -1,0 +1,939 @@
+{% extends "base.html" %}
+{% load static humanize %}
+
+{% block title %}تفاصيل الشحنة {{ shipment.file_number }}{% endblock %}
+{% block page_title %}تفاصيل الشحنة{% endblock %}
+{% block page_title_breadcrumb %}{{ shipment.file_number }}{% endblock %}
+{% block nav_shipments %}active{% endblock %}
+
+{% block content %}
+<div class="shipment-detail-page">
+
+  <div class="detail-summary">
+    <div class="detail-card">
+      <div class="detail-card-head">
+        <span class="detail-icon"><i class="bi bi-box-seam"></i></span>
+        <span class="detail-name">رقم الملف</span>
+      </div>
+      <div class="detail-value">{{ shipment.file_number }}</div>
+    </div>
+
+    <div class="detail-card">
+      <div class="detail-card-head">
+        <span class="detail-icon green"><i class="bi bi-signpost-split"></i></span>
+        <span class="detail-name">المرحلة الحالية</span>
+      </div>
+      <div class="detail-value small">{{ shipment.get_current_stage_display }}</div>
+    </div>
+
+    <div class="detail-card">
+      <div class="detail-card-head">
+        <span class="detail-icon {% if shipment.status == 'open' %}green{% else %}gray{% endif %}">
+          <i class="bi bi-activity"></i>
+        </span>
+        <span class="detail-name">الحالة</span>
+      </div>
+      <div class="detail-value small">
+        <span class="badge {% if shipment.status == 'open' %}badge-success{% else %}badge-danger{% endif %}">
+          {{ shipment.get_status_display }} - {{shipment.updated_at |date:"Y-m-d"}}
+        </span>
+      </div>
+    </div>
+
+    <div class="detail-card">
+      <div class="detail-card-head">
+        <span class="detail-icon blue"><i class="bi bi-calendar-check"></i></span>
+        <span class="detail-name">تاريخ الفتح</span>
+      </div>
+      <div class="detail-value small">{{ shipment.created_at|date:"Y-m-d" }}</div>
+    </div>
+  </div>
+
+  <div class="actions-bar">
+    <div class="actions-group">
+      <div class="actions-group-buttons">
+       
+        <a href="{% url 'shipment_file_update' shipment.pk %}" class="btn btn-outline btn-sm">
+          <i class="bi bi-pencil-square"></i> تعديل
+        </a>
+      </div>
+    </div>
+
+    <div class="actions-group">
+      <div class="actions-group-buttons">
+        {% if bill %}
+          <a href="{% url 'bill_of_lading_review' bill.pk %}" class="btn btn-outline btn-sm">
+            <i class="bi bi-file-earmark-check"></i> مراجعة البوليصة
+          </a>
+        {% else %}
+          <a href="{% url 'shipment_bl_add' shipment.pk %}" class="btn btn-primary btn-sm">
+            <i class="bi bi-plus-lg"></i> إضافة بوليصة
+          </a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="actions-group">
+      <div class="actions-group-buttons">
+        <a href="{% url 'shipment_expenses_by_shipment' shipment.pk %}" class="btn btn-outline btn-sm">
+          <i class="bi bi-list-check"></i> عرض المصاريف
+        </a>
+        <a href="{% url 'shipment_expense_create_for_shipment' shipment.pk %}" class="btn btn-outline btn-sm">
+          <i class="bi bi-plus-lg"></i> إضافة مصروف
+        </a>
+      </div>
+    </div>
+
+    <div class="actions-group">
+      <div class="actions-group-buttons">
+        {% if shipment.current_stage == 'waiting_release'  %}
+        <a href="{% url 'print_declaration' shipment.pk %}" target="_blank" class="btn btn-outline btn-sm">
+          <i class="bi bi-file-earmark-text"></i> طباعة الإقرار
+        </a>
+        {% endif %}
+        {% if invoice %}
+        <a href="{% url 'commercial_invoice_print' shipment.pk %}" target="_blank" class="btn btn-outline btn-sm">
+          <i class="bi bi-receipt"></i> طباعة الفاتورة
+        </a>
+        {% endif %}
+        <button type="button" class="btn btn-outline btn-sm" id="openFinalInvoiceBtn">
+  <i class="bi bi-file-earmark-text"></i> طباعة الفاتورة النهائية
+</button>
+      </div>
+    </div>
+
+    <div class="actions-group">
+      <div class="actions-group-buttons">
+        {% if shipment.status == 'open'  and shipment.current_stage == 'waiting_release'   %}
+          <a href="{% url 'shipment_finalize' shipment.pk %}" class="btn btn-primary btn-sm">
+            <i class="bi bi-check2-circle"></i> إنهاء الشحنة
+          </a>
+        {% endif %}
+        {% if shipment.status == 'open' and shipment.current_stage == 'waiting_delivery' %}
+          <a href="{% url 'shipment_to_declaration' shipment.pk %}" class="btn btn-primary btn-sm">
+            <i class="bi bi-check2-circle"></i> استلام امر التسليم 
+          </a>
+        {% endif %}
+        {% if shipment.status == 'open' and shipment.current_stage == 'preparing_declaration' %}
+          <a href="{% url 'shipment_file_submit_declaration' shipment.pk %}" class="btn btn-primary btn-sm">
+            <i class="bi bi-check2-circle"></i> تقديم الاقرار 
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+     
+    </div>
+    <div class="card-body" style="padding:24px;">
+
+      <div class="info-grid">
+        <div class="info-item">
+          <span class="info-label">العميل</span>
+          <span class="info-value">{{ shipment.customer.full_name }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label"> الهاتف</span>
+          <span class="info-value">{{ shipment.customer.phone|default:"—" }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label"> العنوان</span>
+          <span class="info-value">{{ shipment.customer.address|default:"—" }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label"> نوع العملية</span>
+          <span class="info-value">{{ shipment.get_shipment_type_display }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label"> نوع النقل</span>
+          <span class="info-value">{{ shipment.get_transport_type_display }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label"> الحاسب الآلي بالجمارك</span>
+          <span class="info-value">{{ shipment.customs_computer_number|default:"—" }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label"> المخول الجمركي</span>
+          <span class="info-value">{{ shipment.assigned_to|default:"—" }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label"> أنشئ بواسطة</span>
+          <span class="info-value">
+            {{ shipment.created_by.get_full_name|default:shipment.created_by.username|default:"—" }}
+          </span>
+        </div>
+        <div class="info-item">
+          <span class="info-label"> تاريخ الفتح</span>
+          <span class="info-value">{{ shipment.created_at|date:"Y-m-d H:i" }}</span>
+        </div>
+      </div>
+
+      <div class="info-grid" style="margin-top:12px;">
+        <div class="info-item">
+          <span class="info-label">اسم المصرف</span>
+          <span class="info-value">{{ shipment.credit_bank|default:"—" }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label"> رقم الاعتماد</span>
+          <span class="info-value">{{ shipment.credit_number|default:"—" }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label"> رخصة الاستيراد</span>
+          <span class="info-value">{{ shipment.import_license|default:"—" }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">تاريخ الاستيراد</span>
+          <span class="info-value">{{ shipment.import_date|date:"Y-m-d"|default:"—" }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">تاريخ الوصول المتوقع</span>
+          <span class="info-value">{{ shipment.expected_delivery_date|date:"Y-m-d"|default:"—" }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label"> رقم أمر التسليم</span>
+          <span class="info-value">{{ shipment.delivery_order|default:"—" }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label"> تاريخ أمر التسليم</span>
+          <span class="info-value">{{ shipment.delivery_order_date|date:"Y-m-d"|default:"—" }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label"> عدد النسخ</span>
+          <span class="info-value">{{ shipment.copeis_count }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label"> العملة / سعر الصرف</span>
+          <span class="info-value">{{ shipment.currency }} — {{ shipment.exchange_rate }}</span>
+        </div>
+        {% if shipment.closed_at %}
+        <div class="info-item">
+          <span class="info-label">تاريخ الإغلاق</span>
+          <span class="info-value">{{ shipment.closed_at|date:"Y-m-d H:i" }}</span>
+        </div>
+        {% endif %}
+      </div>
+
+      <div class="section-subtitle">
+        <span>ملخص الأتعاب والمصروفات</span>
+      </div>
+
+      <div class="info-grid" style="margin-top:12px;">
+        <div class="info-item">
+          <span class="info-label"> طريقة احتساب الأتعاب</span>
+          <span class="info-value">
+            {% if shipment.fee_type == "fixed" %}
+              <span class="badge badge-info">أتعاب ثابتة</span>
+            {% elif shipment.fee_type == "percentage" %}
+              <span class="badge badge-primary">نسبة مئوية</span>
+            {% elif shipment.fee_type == "both" %}
+              <span class="badge badge-success">ثابتة + نسبة</span>
+            {% else %}
+              <span class="badge badge-info">{{ shipment.get_fee_type_display|default:"—" }}</span>
+            {% endif %}
+          </span>
+        </div>
+
+        {% if shipment.fee_type == "fixed" or shipment.fee_type == "both" %}
+        <div class="info-item">
+          <span class="info-label">الأتعاب الثابتة</span>
+          <span class="info-value">{{ shipment.fixed_fee }} د.ل</span>
+        </div>
+        {% endif %}
+
+        {% if shipment.fee_type == "percentage" or shipment.fee_type == "both" %}
+        <div class="info-item">
+          <span class="info-label"> نسبة الأتعاب</span>
+          <span class="info-value">{{ shipment.fee_percentage }}% — {{ percentage_amount|floatformat:2|intcomma }} د.ل</span>
+        </div>
+        {% endif %}
+
+        <div class="info-item highlight-soft">
+          <span class="info-label"> إجمالي الأتعاب</span>
+          <span class="info-value">{{ shipment.fee_amount|floatformat:2|intcomma }} د.ل</span>
+        </div>
+
+        <div class="info-item highlight-soft">
+          <span class="info-label">إجمالي المصروفات (شامل العمولة)</span>
+          <span class="info-value">{{ shipment.total_expenses|floatformat:2|intcomma }} د.ل</span>
+        </div>
+
+        <div class="info-item highlight-soft">
+          <span class="info-label">إجمالي العملية (أتعاب + مصروفات)</span>
+          <span class="info-value">{{ shipment.total_invoice_amount|floatformat:2|intcomma }} د.ل</span>
+        </div>
+
+        {% if shipment.currency == 'USD' %}
+          {% if shipment.usd_total_invoice_amount %}
+          <div class="info-item highlight-soft">
+            <span class="info-label"> إجمالي العملية بالدولار</span>
+            <span class="info-value">{{ shipment.usd_total_invoice_amount|floatformat:2|intcomma }} USD</span>
+          </div>
+          {% endif %}
+        {% elif shipment.currency == 'EUR' %}
+          {% if shipment.eur_total_invoice_amount %}
+          <div class="info-item highlight-soft">
+            <span class="info-label"> إجمالي العملية باليورو</span>
+            <span class="info-value">{{ shipment.eur_total_invoice_amount|floatformat:2|intcomma }} EUR</span>
+          </div>
+          {% endif %}
+        {% endif %}
+      </div>
+
+      {% if shipment.notes %}
+      <div class="notes-box">
+        <div class="notes-label"> ملاحظات</div>
+        <div class="notes-text">{{ shipment.notes }}</div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:24px;">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title">بوليصة الشحن </span>
+      </div>
+    </div>
+    <div class="card-body" style="padding:0;overflow:hidden;">
+      <div class="table-responsive">
+        <table class="erp-table">
+          <thead>
+            <tr>
+              <th>رقم البوليصة</th>
+              <th>إجمالي الطرود</th>
+              <th>إجمالي الوزن</th>
+              <th>الملف</th>
+              <th>الحالة</th>
+              <th>الاعتماد</th>
+              <th>تاريخ الرفع</th>
+              <th>إجراءات</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if bill %}
+            <tr>
+              <td><span class="fw-bold">{{ bill.bill_number }}</span></td>
+              <td><span class="fw-bold">{{ bill.total_packages }}</span></td>
+              <td><span class="fw-bold">{{ bill.total_weigth }}</span></td>
+              <td>
+                {% if bill.original_file %}
+                <a href="{{ bill.original_file.url }}" target="_blank" class="file-link">
+                   عرض الملف
+                </a>
+                {% else %}
+                <span class="text-muted">—</span>
+                {% endif %}
+              </td>
+              <td><span class="badge badge-info">{{ bill.get_ocr_status_display }}</span></td>
+              <td>
+                {% if bill.approved %}
+                  <span class="badge badge-success">معتمدة</span>
+                {% else %}
+                  <span class="badge badge-danger">بانتظار الاعتماد</span>
+                {% endif %}
+              </td>
+              <td>{{ bill.created_at|date:"Y-m-d H:i" }}</td>
+              <td>
+                <a href="{% url 'bill_of_lading_review' bill.pk %}" class="btn btn-outline btn-sm">
+                   مراجعة
+                </a>
+                <a href="{% url 'shipment_bl_delete' bill.pk %}" class="btn btn-outline btn-sm">
+                   حذف
+                </a>
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="8">
+                <div class="empty-state">
+                  <div class="empty-icon"><i class="bi bi-file-earmark-x"></i></div>
+                  <h5>لا توجد بوليصة شحن مرفقة</h5>
+                  <p class="text-muted" style="font-size:14px;">لم يتم رفع بوليصة شحن لهذا الملف بعد</p>
+                </div>
+              </td>
+            </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:24px;">
+    <div class="card-header" style="cursor:pointer;" data-toggle-financial>
+      <div class="card-header-left">
+        <span class="card-title">
+          البيانات المالية للفاتورة التجارية
+        </span>
+      </div>
+      <div class="card-header-right">
+        {% if invoice %}
+        <a href="{% url 'commercial_invoice_print' shipment.pk %}" target="_blank"
+           class="btn btn-outline btn-sm" onclick="event.stopPropagation();">
+           طباعة الفاتورة التجارية
+        </a>
+        {% endif %}
+        <span class="toggle-arrow"><i class="bi bi-chevron-down"></i></span>
+      </div>
+    </div>
+    <div class="card-body collapsible-body" style="padding:24px; display:none;">
+      {% if invoice %}
+      <div class="info-grid">
+        <div class="info-item highlight-soft">
+          <span class="info-label"> إجمالي الدولار</span>
+          <span class="info-value">{{ invoice_usd_total }} USD</span>
+        </div>
+        <div class="info-item highlight-soft">
+          <span class="info-label"> سعر الصرف</span>
+          <span class="info-value">{{ invoice_exchange_rate }}</span>
+        </div>
+        <div class="info-item highlight-soft">
+          <span class="info-label">الإجمالي بالدينار</span>
+          <span class="info-value">{{ invoice_lyd_total|default:"—" }} LYD</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">النسبة</span>
+          <span class="info-value">{{ invoice_percentage|default:"—" }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label"> التكاليف</span>
+          <span class="info-value">{{ invoice_coasts|default:"—" }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label"> الإجمالي + التكاليف</span>
+          <span class="info-value">{{ invoice_total_with_costs|default:"—" }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">بند التعرفة</span>
+          <span class="info-value">{{ invoice_tariff_clause|default:"—" }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label"> فئة الضريبة</span>
+          <span class="info-value">{{ invoice_tax_category|default:"—" }}%</span>
+        </div>
+        <div class="info-item highlight-soft">
+          <span class="info-label"> قيمة الضريبة</span>
+          <span class="info-value">{{ invoice_tax_amount|default:"—" }}</span>
+        </div>
+      </div>
+      {% else %}
+      <div class="empty-state" style="padding:20px;">
+        <div class="empty-icon"></div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- ═══════════ عناصر الفاتورة (قابلة للطي) ═══════════ -->
+  <div class="card" style="margin-top:24px;">
+    <div class="card-header" style="cursor:pointer;" data-toggle-items>
+      <div class="card-header-left">
+        <span class="card-title">
+          عناصر الفاتورة
+          <span class="badge badge-primary" style="margin-right:8px;">{{ invoice_items|length }}</span>
+        </span>
+      </div>
+      <div class="card-header-right">
+        <span class="toggle-arrow"><i class="bi bi-chevron-down"></i></span>
+      </div>
+    </div>
+    <div class="card-body collapsible-body" style="padding:0; display:none;">
+      {% if invoice_items %}
+      <div class="table-responsive">
+        <table class="erp-table">
+          <thead>
+            <tr>
+              <th style="width:60px;">#</th>
+              <th>وصف الصنف / السيارة</th>
+              <th>رقم الحاوية</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in invoice_items %}
+            <tr>
+              <td>{{ forloop.counter }}</td>
+              <td><span class="fw-bold">{{ item.description }}</span></td>
+              <td>{{ item.container_number|default:"—" }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state" style="padding:40px 20px;">
+        <div class="empty-icon"><i class="bi bi-box"></i></div>
+        <h5>لا توجد عناصر مسجلة</h5>
+        <p class="text-muted" style="font-size:14px;">أضف العناصر من صفحة مراجعة البوليصة.</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+</div>
+<div class="modal-overlay" id="finalInvoiceModal" aria-hidden="true">
+  <div class="modal-box" role="dialog" aria-modal="true">
+    <div class="modal-header">
+      <span class="modal-title">
+        اختر لغة الفاتورة
+      </span>
+      <button type="button" class="modal-close" id="closeFinalInvoiceModal">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      
+
+      <div class="lang-options">
+        <a href="{% url 'shipment_invoice_print' shipment.pk %}?lang=ar"
+           target="_blank" class="lang-option">
+          <div class="lang-option-flag">ع</div>
+         
+          <i class="bi bi-arrow-left"></i>
+        </a>
+
+        <a href="{% url 'shipment_invoice_print' shipment.pk %}?lang=en"
+           target="_blank" class="lang-option">
+          <div class="lang-option-flag">EN</div>
+         
+          <i class="bi bi-arrow-left"></i>
+        </a>
+
+        <a href="{% url 'shipment_invoice_print' shipment.pk %}?lang=tr"
+           target="_blank" class="lang-option">
+          <div class="lang-option-flag">TR</div>
+          
+          <i class="bi bi-arrow-left"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+<style>
+  .shipment-detail-page { width: 100%; }
+
+  /* ═══ Summary cards ═══ */
+  .detail-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .detail-card {
+    background: #fff;
+    border: 1px solid #e8eeeb;
+    border-radius: 16px;
+    padding: 18px 20px;
+    box-shadow: 0 2px 10px rgba(18, 61, 50, 0.05);
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .detail-card:hover {
+    box-shadow: 0 6px 20px rgba(18, 61, 50, 0.1);
+    transform: translateY(-2px);
+  }
+  .detail-card-head {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 12px;
+  }
+  .detail-icon {
+    width: 38px; height: 38px;
+    border-radius: 10px;
+    background: #e6f7ef;
+    color: #1e6b4f;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .detail-icon.green { background: #e6f7ef; color: #26966F; }
+  .detail-icon.blue { background: #e8f1fb; color: #1e5b8b; }
+  .detail-icon.gray { background: #eef2f0; color: #5e6e66; }
+  .detail-name { font-size: 13px; font-weight: 600; color: #5e6e66; }
+  .detail-value {
+    font-size: 22px; font-weight: 800; color: #123D32; line-height: 1.2;
+  }
+  .detail-value.small { font-size: 15px; font-weight: 700; }
+
+  /* ═══ Actions bar ═══ */
+  .actions-bar {
+    background: #fff;
+    border: 1px solid #e8eeeb;
+    border-radius: 16px;
+    padding: 16px 20px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 10px rgba(18,61,50,0.04);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+  .actions-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1 1 auto;
+    min-width: 180px;
+  }
+  .actions-group-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #26966F;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    display: flex; align-items: center; gap: 5px;
+    padding-bottom: 4px;
+    border-bottom: 1px dashed #e0e6e3;
+  }
+  .actions-group-label i { font-size: 13px; }
+  .actions-group-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  @media (max-width: 768px) {
+    .actions-bar { flex-direction: column; gap: 14px; }
+    .actions-group { min-width: 100%; }
+  }
+
+  /* ═══ Card ═══ */
+  .card {
+    background: #fff;
+    border-radius: 16px;
+    border: 1px solid #e8eeeb;
+    box-shadow: 0 2px 12px rgba(18, 61, 50, 0.06);
+    overflow: hidden;
+  }
+  .card-header {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 16px;
+    padding: 20px 24px;
+    background: #fff;
+    border-bottom: 1px solid #eef2f0;
+  }
+  .card-header-left, .card-header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .card-title { font-size: 17px; font-weight: 700; color: #123D32; margin: 0; }
+
+  .section-subtitle {
+    margin-top: 22px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #eef2f0;
+    display: flex; align-items: center; gap: 8px;
+    font-size: 14px; font-weight: 700; color: #123D32;
+  }
+  .section-subtitle i { color: #26966F; }
+
+  /* ═══ Badges ═══ */
+  .badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 26px; height: 24px; padding: 0 10px;
+    font-size: 12px; font-weight: 700; border-radius: 999px;
+    border: 1px solid transparent;
+  }
+  .badge.badge-primary { color: #1e6b4f; background: #e6f7ef; border-color: #c6ecda; }
+  .badge.badge-info    { background: #e8f1fb; color: #1e5b8b; border-color: #c2dcf2; }
+  .badge.badge-success { background: #e6f7ef; color: #1e6b4f; }
+  .badge.badge-danger  { background: #fdecec; color: #c0392b; }
+
+  /* ═══ Buttons ═══ */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 8px;
+    height: 42px; padding: 0 20px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 14px; font-weight: 700;
+    border-radius: 12px;
+    border: none; cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .btn-sm { height: 34px; padding: 0 14px; font-size: 13px; border-radius: 10px; }
+  .btn-primary {
+    background: linear-gradient(135deg, #26966F 0%, #1e6b4f 100%);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(38, 150, 111, 0.28);
+  }
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(38, 150, 111, 0.4);
+    color: #fff;
+  }
+  .btn-outline {
+    background: transparent;
+    color: #5e6e66;
+    border: 1.5px solid #e8eeeb;
+  }
+  .btn-outline:hover {
+    background: #f1f4f2;
+    color: #123D32;
+    border-color: #c8d2cd;
+  }
+
+  /* ═══ Info grid ═══ */
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+  }
+  .info-item {
+    display: flex; flex-direction: column; gap: 6px;
+    padding: 12px 14px;
+    background: #f7faf9;
+    border-radius: 12px;
+    border: 1px solid #eef2f0;
+  }
+  .info-item.highlight-soft {
+    background: #f2fbf7;
+    border-color: #cfe9de;
+  }
+  .info-label {
+    font-size: 12px; font-weight: 600; color: #5e6e66;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .info-label i { color: #26966F; font-size: 13px; }
+  .info-value {
+    font-size: 14px; font-weight: 700; color: #123D32;
+    word-break: break-word;
+  }
+
+  .notes-box {
+    margin-top: 18px;
+    padding: 16px 18px;
+    background: #fffdf5;
+    border: 1px solid #f5ecd0;
+    border-radius: 12px;
+  }
+  .notes-label {
+    font-size: 13px; font-weight: 700; color: #8a6d1a;
+    margin-bottom: 8px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .notes-text { font-size: 14px; color: #4a3f1f; line-height: 1.7; white-space: pre-wrap; }
+
+  /* ═══ Table ═══ */
+  .table-responsive { width: 100%; overflow-x: auto; }
+  .erp-table { width: 100%; border-collapse: collapse; }
+  .erp-table thead th {
+    text-align: right; padding: 14px 18px;
+    background: #f1f4f2;
+    font-size: 13px; font-weight: 700;
+    color: #5e6e66;
+    border-bottom: 1px solid #e0e6e3;
+    white-space: nowrap;
+  }
+  .erp-table tbody td {
+    padding: 14px 18px;
+    font-size: 14px; color: #2d3a34;
+    border-bottom: 1px solid #f1f4f2;
+    vertical-align: middle;
+  }
+  .erp-table tbody tr:last-child td { border-bottom: none; }
+  .erp-table tbody tr:hover { background: #f0faf5; }
+
+  .file-link {
+    display: inline-flex; align-items: center; gap: 6px;
+    color: #1e5b8b; font-weight: 700;
+    text-decoration: none; font-size: 13px;
+  }
+  .file-link:hover { color: #123D32; text-decoration: underline; }
+
+  .fw-bold { font-weight: 700; color: #123D32; }
+  .text-muted { color: #5e6e66; }
+
+  .empty-state { text-align: center; padding: 40px 20px; }
+  .empty-icon { font-size: 48px; margin-bottom: 12px; color: #c8d2cd; }
+  .empty-state h5 { font-size: 18px; color: #123D32; margin-bottom: 4px; font-weight: 700; }
+
+  /* ═══ Toggle arrow ═══ */
+  .toggle-arrow {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 32px; height: 32px; border-radius: 8px;
+    background: #f1f4f2; color: #5e6e66;
+    transition: all 0.2s;
+  }
+  .toggle-arrow i { transition: transform 0.25s ease; }
+  .toggle-arrow.open i { transform: rotate(180deg); }
+
+  @media (max-width: 768px) {
+    .detail-summary { grid-template-columns: 1fr 1fr; gap: 12px; }
+    .detail-value { font-size: 18px; }
+    .info-grid { grid-template-columns: 1fr; gap: 12px; }
+    .card-header {
+      flex-direction: column; align-items: stretch; gap: 12px;
+      padding: 16px 18px;
+    }
+    .card-header-right .btn { width: 100%; }
+  }
+  @media (max-width: 480px) {
+    .detail-summary { grid-template-columns: 1fr; }
+    .detail-value { font-size: 20px; }
+    .card-header { padding: 14px 16px; }
+    .card-title { font-size: 15px; }
+  }
+  /* ═══ Modal ═══ */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(18, 61, 50, 0.45);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 16px;
+}
+.modal-overlay.show { display: flex; }
+
+.modal-box {
+  background: #fff;
+  border-radius: 16px;
+  width: 100%;
+  max-width: 460px;
+  box-shadow: 0 12px 40px rgba(18, 61, 50, 0.25);
+  overflow: hidden;
+  animation: modalIn 0.2s ease;
+}
+@keyframes modalIn {
+  from { transform: translateY(12px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid #eef2f0;
+  background: #f7faf9;
+}
+.modal-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #123D32;
+}
+.modal-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: transparent;
+  border: none;
+  color: #5e6e66;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+.modal-close:hover {
+  background: #eef2f0;
+  color: #c0392b;
+}
+.modal-body { padding: 20px; }
+
+.lang-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.lang-option {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  background: #fff;
+  border: 1.5px solid #e8eeeb;
+  border-radius: 12px;
+  text-decoration: none;
+  color: inherit;
+  transition: all 0.2s;
+}
+.lang-option:hover {
+  border-color: #26966F;
+  background: #f2fbf7;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(38, 150, 111, 0.15);
+}
+.lang-option-flag {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: #e6f7ef;
+  color: #1e6b4f;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+.lang-option:hover .lang-option-flag {
+  background: #26966F;
+  color: #fff;
+}
+.lang-option-info { flex: 1; }
+.lang-option-name {
+  font-size: 14px;
+  font-weight: 800;
+  color: #123D32;
+}
+.lang-option-sub {
+  font-size: 11px;
+  color: #5e6e66;
+  margin-top: 2px;
+}
+.lang-option > i {
+  color: #c8d2cd;
+  font-size: 16px;
+  transition: all 0.2s;
+}
+.lang-option:hover > i {
+  color: #26966F;
+  transform: translateX(-3px);
+}
+</style>
+
+<script>
+  document.querySelectorAll("[data-toggle-financial], [data-toggle-items]").forEach((header) => {
+    header.addEventListener("click", () => {
+      const body = header.nextElementSibling;
+      const arrow = header.querySelector(".toggle-arrow");
+      if (!body) return;
+      const isHidden = body.style.display === "none" || !body.style.display;
+      body.style.display = isHidden ? "block" : "none";
+      if (arrow) arrow.classList.toggle("open", isHidden);
+    });
+  });
+
+(function () {
+  const openBtn = document.getElementById('openFinalInvoiceBtn');
+  const modal = document.getElementById('finalInvoiceModal');
+  const closeBtn = document.getElementById('closeFinalInvoiceModal');
+
+  if (!openBtn || !modal) return;
+
+  function openModal() {
+    modal.classList.add('show');
+    modal.setAttribute('aria-hidden', 'false');
+  }
+  function closeModal() {
+    modal.classList.remove('show');
+    modal.setAttribute('aria-hidden', 'true');
+  }
+
+  openBtn.addEventListener('click', openModal);
+  if (closeBtn) closeBtn.addEventListener('click', closeModal);
+
+  modal.addEventListener('click', function (e) {
+    if (e.target === modal) closeModal();
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && modal.classList.contains('show')) closeModal();
+  });
+})();  
+</script>
+{% endblock %}

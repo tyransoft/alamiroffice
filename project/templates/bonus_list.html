@@ -1,0 +1,326 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}سجل المكافآت{% endblock %}
+{% block page_title %}سجل المكافآت{% endblock %}
+{% block page_title_breadcrumb %}المكافآت{% endblock %}
+{% block nav_hr %}active{% endblock %}
+
+{% block content %}
+<div class="bonuses-page">
+
+  <div class="page-header">
+    <div class="page-header-left">
+      <h2 class="page-title">سجل المكافآت</h2>
+    </div>
+    <div class="page-header-actions">
+      <a href="{% url 'hr_dashboard' %}" class="btn btn-outline">
+        <i class="bi bi-arrow-right"></i> رجوع
+      </a>
+      <a href="{% url 'bonus_create' %}" class="btn btn-primary">
+        <i class="bi bi-plus-lg"></i> تسجيل مكافأة
+      </a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title">المكافآت</span>
+        <span class="badge badge-primary">{{ bonuses|length }}</span>
+      </div>
+    </div>
+
+    <div class="card-body" style="padding:0;">
+
+      <div class="mobile-bonuses-view">
+        {% for bonus in bonuses %}
+        <div class="bonus-card-mobile">
+          <div class="bonus-card-header">
+            <div class="bonus-card-info">
+              <div class="bonus-card-name">{{ bonus.employee.full_name }}</div>
+              <div class="bonus-card-meta">
+                <span class="bonus-card-date" dir="ltr">{{ bonus.bonus_date|date:"Y-m-d" }}</span>
+              </div>
+            </div>
+            <div class="bonus-card-amount">{{ bonus.amount|floatformat:0 }} د.ل</div>
+          </div>
+          {% if bonus.reason %}
+          <div class="bonus-card-reason">
+            <span class="bonus-card-label">السبب:</span>
+            <span class="bonus-card-text">{{ bonus.reason }}</span>
+          </div>
+          {% endif %}
+          {% if bonus.notes %}
+          <div class="bonus-card-notes">{{ bonus.notes }}</div>
+          {% endif %}
+          <div class="bonus-card-actions">
+            <a href="{% url 'bonus_delete' bonus.pk %}" class="btn btn-outline btn-sm btn-danger-outline"
+               data-confirm="هل أنت متأكد من حذف هذه المكافأة؟">
+              <i class="bi bi-trash"></i> حذف
+            </a>
+          </div>
+        </div>
+        {% empty %}
+        <div class="empty-state">
+          <div class="empty-icon"><i class="bi bi-gift"></i></div>
+          <h5>لا توجد مكافآت</h5>
+          <p class="text-muted" style="font-size:14px;">ابدأ بتسجيل مكافأة جديدة</p>
+          <a href="{% url 'bonus_create' %}" class="btn btn-primary mt-3">تسجيل مكافأة</a>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="desktop-bonuses-view bonuses-table-wrap">
+        <table class="erp-table">
+          <thead>
+            <tr>
+              <th>الموظف</th>
+              <th>تاريخ المكافأة</th>
+              <th>قيمة المكافأة</th>
+              <th>السبب</th>
+              <th>ملاحظات</th>
+              <th>الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for bonus in bonuses %}
+            <tr>
+              <td>
+                <div class="fw-bold">{{ bonus.employee.full_name }}</div>
+              </td>
+              <td>
+                <span class="date-value" dir="ltr">{{ bonus.bonus_date|date:"Y-m-d" }}</span>
+              </td>
+              <td>
+                <span class="amount-green">{{ bonus.amount|floatformat:0 }} د.ل</span>
+              </td>
+              <td>
+                <span class="text-muted">{{ bonus.reason|default:"—" }}</span>
+              </td>
+              <td>
+                <span class="text-muted">{{ bonus.notes|default:"—"|truncatechars:30 }}</span>
+              </td>
+              <td>
+                <div class="action-buttons">
+                  <a href="{% url 'bonus_delete' bonus.pk %}" class="btn btn-outline btn-sm btn-danger-outline"
+                     data-confirm="هل أنت متأكد من حذف هذه المكافأة؟">
+                    <i class="bi bi-trash"></i> حذف
+                  </a>
+                </div>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="6">
+                <div class="empty-state">
+                  <div class="empty-icon"><i class="bi bi-gift"></i></div>
+                  <h5>لا توجد مكافآت</h5>
+                  <p class="text-muted" style="font-size:14px;">ابدأ بتسجيل مكافأة جديدة</p>
+                  <a href="{% url 'bonus_create' %}" class="btn btn-primary mt-3">تسجيل مكافأة</a>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .bonuses-page { width: 100%; }
+
+  .page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .page-title { font-size: 20px; font-weight: 800; color: #123D32; margin: 0; }
+  .page-header-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .card {
+    background: #fff;
+    border-radius: 16px;
+    border: 1px solid #e8eeeb;
+    box-shadow: 0 2px 12px rgba(18, 61, 50, 0.06);
+    overflow: hidden;
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 20px 24px;
+    background: #fff;
+    border-bottom: 1px solid #eef2f0;
+  }
+  .card-header-left { display: flex; align-items: center; gap: 10px; }
+  .card-title { font-size: 17px; font-weight: 700; color: #123D32; margin: 0; }
+
+  .badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 26px; height: 24px; padding: 0 10px;
+    font-size: 12px; font-weight: 700; border-radius: 999px;
+    white-space: nowrap;
+  }
+  .badge-primary { background: #e6f7ef; color: #1e6b4f; border: 1px solid #c6ecda; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 8px;
+    height: 42px; padding: 0 20px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 14px; font-weight: 700;
+    border-radius: 12px;
+    border: none; cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #26966F 0%, #1e6b4f 100%);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(38, 150, 111, 0.28);
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(38, 150, 111, 0.4); color: #fff; }
+  .btn-outline { background: transparent; color: #5e6e66; border: 1.5px solid #e8eeeb; }
+  .btn-outline:hover { background: #f1f4f2; color: #123D32; border-color: #c8d2cd; }
+  .btn-sm { height: 36px; padding: 0 14px; font-size: 13px; }
+  .btn-danger-outline { color: #c0392b; border-color: #f5c6c6; }
+  .btn-danger-outline:hover { background: #fdecec; color: #c0392b; border-color: #f5c6c6; }
+
+  .erp-table { width: 100%; border-collapse: collapse; }
+  .erp-table thead th {
+    text-align: right; padding: 14px 18px;
+    background: #f1f4f2;
+    font-size: 13px; font-weight: 700;
+    color: #5e6e66;
+    border-bottom: 1px solid #e0e6e3;
+    white-space: nowrap;
+  }
+  .erp-table tbody td {
+    padding: 14px 18px;
+    font-size: 14px; color: #2d3a34;
+    border-bottom: 1px solid #f1f4f2;
+    vertical-align: middle;
+  }
+  .erp-table tbody tr:last-child td { border-bottom: none; }
+  .erp-table tbody tr:hover { background: #f0faf5; }
+
+  .bonuses-table-wrap { width: 100%; overflow: visible; }
+  .bonuses-table-wrap .erp-table { width: 100%; table-layout: fixed; }
+  .bonuses-table-wrap .erp-table thead th,
+  .bonuses-table-wrap .erp-table tbody td {
+    padding: 12px 8px;
+    white-space: normal;
+    word-break: break-word;
+  }
+  .bonuses-table-wrap .erp-table th:last-child,
+  .bonuses-table-wrap .erp-table td:last-child {
+    width: 90px;
+    text-align: center;
+  }
+
+  .action-buttons { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+  .action-buttons .btn-sm { padding: 0 10px; height: 34px; font-size: 12px; }
+
+  .fw-bold { font-weight: 700; color: #123D32; }
+  .text-muted { color: #8a9a93; }
+  .date-value { font-size: 13px; color: #5e6e66; white-space: nowrap; }
+  .amount-green { color: #16a34a; font-weight: 700; white-space: nowrap; }
+
+  .mobile-bonuses-view { display: none; padding: 12px; gap: 12px; flex-direction: column; }
+
+  .bonus-card-mobile {
+    background: #fff;
+    border: 1px solid #e8eeeb;
+    border-radius: 12px;
+    padding: 14px 16px;
+    transition: all 0.2s;
+  }
+  .bonus-card-mobile:hover {
+    border-color: #26966F;
+    box-shadow: 0 2px 8px rgba(18, 61, 50, 0.08);
+  }
+  .bonus-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .bonus-card-info { flex: 1; min-width: 0; }
+  .bonus-card-name {
+    font-weight: 700;
+    font-size: 15px;
+    color: #123D32;
+    margin-bottom: 4px;
+  }
+  .bonus-card-meta { display: flex; gap: 6px; flex-wrap: wrap; }
+  .bonus-card-date { font-size: 12px; color: #5e6e66; }
+  .bonus-card-amount {
+    font-weight: 800;
+    font-size: 16px;
+    color: #16a34a;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .bonus-card-reason {
+    font-size: 13px;
+    color: #5e6e66;
+    margin-bottom: 6px;
+  }
+  .bonus-card-label { font-weight: 700; color: #8a9a93; }
+  .bonus-card-text { color: #2d3a34; }
+  .bonus-card-notes {
+    font-size: 12px;
+    color: #8a9a93;
+    padding-top: 8px;
+    border-top: 1px dashed #eef2f0;
+    margin-bottom: 8px;
+  }
+  .bonus-card-actions {
+    display: flex;
+    gap: 8px;
+    border-top: 1px solid #f1f4f2;
+    padding-top: 12px;
+    justify-content: flex-end;
+  }
+  .bonus-card-actions .btn { flex: 1; }
+
+  .empty-state { text-align: center; padding: 40px 20px; }
+  .empty-icon { font-size: 48px; margin-bottom: 12px; color: #c8d2cd; }
+  .empty-state h5 { font-size: 18px; color: #123D32; margin-bottom: 4px; font-weight: 700; }
+
+  @media (max-width: 768px) {
+    .desktop-bonuses-view { display: none !important; }
+    .mobile-bonuses-view { display: flex !important; }
+    .page-header { flex-direction: column; align-items: stretch; }
+    .page-header-actions { justify-content: stretch; }
+    .page-header-actions .btn { flex: 1; }
+    .card-header { flex-direction: column; align-items: stretch; gap: 12px; padding: 16px 18px; }
+  }
+
+  @media (min-width: 769px) {
+    .desktop-bonuses-view { display: block !important; }
+    .mobile-bonuses-view { display: none !important; }
+  }
+</style>
+
+<script>
+(function () {
+  document.addEventListener('click', function (e) {
+    const el = e.target.closest('[data-confirm]');
+    if (el && !confirm(el.getAttribute('data-confirm'))) {
+      e.preventDefault();
+    }
+  });
+})();
+</script>
+{% endblock %}

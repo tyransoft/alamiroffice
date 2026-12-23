@@ -1,0 +1,341 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}العميل {{ customer.full_name }}{% endblock %}
+{% block page_title %}العميل {{ customer.full_name }}{% endblock %}
+{% block nav_customers %}active{% endblock %}
+
+{% block content %}
+<div class="customer-detail-page">
+
+  <!-- ═══════════ بيانات العميل ═══════════ -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title">
+          <i class="bi bi-person-circle" style="color:#26966F;"></i>
+          بيانات العميل
+        </span>
+      </div>
+      <div class="card-header-right">
+        <a href="{% url 'payment_create' customer.pk %}" class="btn btn-outline btn-sm">
+          <i class="bi bi-cash-stack"></i> تسديد جديد
+        </a>
+        <a href="{% url 'customers_list' %}" class="btn btn-outline btn-sm">
+          <i class="bi bi-arrow-right"></i> العودة
+        </a>
+      </div>
+    </div>
+    <div class="card-body" style="padding:24px;">
+      <div class="info-grid">
+        <div class="info-item">
+          <span class="info-label"><i class="bi bi-person"></i> الاسم</span>
+          <span class="info-value">{{ customer.full_name }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label"><i class="bi bi-telephone"></i> الهاتف</span>
+          <span class="info-value">{{ customer.phone|default:"—" }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label"><i class="bi bi-geo-alt"></i> العنوان</span>
+          <span class="info-value">{{ customer.address|default:"—" }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label"><i class="bi bi-hash"></i> رقم الإحصاءة</span>
+          <span class="info-value">{{ customer.census_number|default:"—" }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label"><i class="bi bi-activity"></i> الحالة</span>
+          <span class="info-value">
+            {% if customer.is_active %}
+              <span class="badge badge-success">نشط</span>
+            {% else %}
+              <span class="badge badge-danger">غير نشط</span>
+            {% endif %}
+          </span>
+        </div>
+        <div class="info-item">
+          <span class="info-label"><i class="bi bi-calendar-event"></i> تاريخ الإضافة</span>
+          <span class="info-value">{{ customer.created_at|date:"Y-m-d" }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ ملخص الأرصدة ═══════════ -->
+  <div class="stats-grid">
+    <div class="stat-card danger">
+      <div class="stat-number">{{ lyd_debt|floatformat:2|intcomma }}</div>
+      <div class="stat-label">الدين بالدينار</div>
+      <div class="stat-sub">LYD</div>
+    </div>
+    <div class="stat-card warning">
+      <div class="stat-number">{{ usd_debt|floatformat:2|intcomma }}</div>
+      <div class="stat-label">الدين بالدولار</div>
+      <div class="stat-sub">USD</div>
+    </div>
+    <div class="stat-card info">
+      <div class="stat-number">{{ eur_debt|floatformat:2|intcomma }}</div>
+      <div class="stat-label">الدين باليورو</div>
+      <div class="stat-sub">EUR</div>
+    </div>
+    <div class="stat-card purple">
+      <div class="stat-number">{{ payments_count }}</div>
+      <div class="stat-label">عدد المدفوعات</div>
+      <div class="stat-sub">إجمالي {{ total_paid|floatformat:2|intcomma }} د.ل</div>
+    </div>
+  </div>
+
+  <!-- ═══════════ الملخص المالي ═══════════ -->
+  <div class="card" style="margin-top:20px;">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title">
+          <i class="bi bi-cash-coin" style="color:#26966F;"></i>
+          الملخص المالي
+        </span>
+      </div>
+    </div>
+    <div class="card-body" style="padding:24px;">
+
+      <div class="financial-grid">
+        <!-- إيراد الفواتير -->
+        <div class="fin-box revenue">
+          <div class="fin-label"><i class="bi bi-receipt"></i> إيراد الفواتير (ملف الشحنة)</div>
+          <div class="fin-value">{{ total_invoices_revenue|floatformat:2|intcomma }} <small>د.ل</small></div>
+          <div class="fin-sub">إجمالي قيمة الفواتير</div>
+        </div>
+
+        <!-- إيراد العمولات -->
+        <div class="fin-box revenue">
+          <div class="fin-label"><i class="bi bi-percent"></i> إيراد العمولات</div>
+          <div class="fin-value">{{ total_commission|floatformat:2|intcomma }} <small>د.ل</small></div>
+          <div class="fin-sub">مجموع عمولات المصروفات</div>
+        </div>
+
+        <!-- إجمالي الإيرادات -->
+        <div class="fin-box revenue">
+          <div class="fin-label"><i class="bi bi-cash-stack"></i> إجمالي الإيرادات</div>
+          <div class="fin-value">{{ total_revenue|floatformat:2|intcomma }} <small>د.ل</small></div>
+          <div class="fin-sub">فواتير + عمولات</div>
+        </div>
+
+        <!-- مصروفات بدون عمولة -->
+        <div class="fin-box expense">
+          <div class="fin-label"><i class="bi bi-wallet2"></i> مصروفات الشحنات (بدون عمولة)</div>
+          <div class="fin-value">{{ total_expenses_no_commission|floatformat:2|intcomma }} <small>د.ل</small></div>
+          <div class="fin-sub">{{ expenses_count }} مصروف — تُطرح من الإيرادات</div>
+        </div>
+
+        <!-- الربح -->
+        <div class="fin-box profit {% if total_profit >= 0 %}positive{% else %}negative{% endif %}">
+          <div class="fin-label"><i class="bi bi-graph-up-arrow"></i> إجمالي الأرباح</div>
+          <div class="fin-value">{{ total_profit|floatformat:2|intcomma }} <small>د.ل</small></div>
+          <div class="fin-sub">إجمالي الإيرادات − مصروفات الشحنات</div>
+        </div>
+
+        <!-- نسبة الربحية -->
+        <div class="fin-box margin {% if profit_margin >= 0 %}positive{% else %}negative{% endif %}">
+          <div class="fin-label"><i class="bi bi-speedometer2"></i> نسبة الربحية</div>
+          <div class="fin-value">{{ profit_margin|floatformat:1 }}<small>%</small></div>
+          <div class="fin-sub">الربح ÷ إجمالي الإيرادات</div>
+        </div>
+      </div>
+
+      <!-- تفاصيل إضافية -->
+      <div style="margin-top:20px;padding-top:16px;border-top:1px dashed #e0e6e3;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;font-size:13px;color:#5e6e66;">
+        <div><strong>إجمالي إيراد الفواتير:</strong> {{ total_invoices_revenue|floatformat:2|intcomma }} د.ل</div>
+        <div><strong>إجمالي العمولات:</strong> {{ total_commission|floatformat:2|intcomma }} د.ل</div>
+        <div><strong>إجمالي الإيرادات:</strong> {{ total_revenue|floatformat:2|intcomma }} د.ل</div>
+        <div><strong>إجمالي المصروفات:</strong> {{ total_expenses|floatformat:2|intcomma }} د.ل</div>
+        <div><strong>عدد الشحنات:</strong> {{ shipments_count }}</div>
+        <div><strong>إجمالي المدفوعات:</strong> {{ total_paid|floatformat:2|intcomma }} د.ل</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ آخر الشحنات ═══════════ -->
+  <div class="card" style="margin-top:20px;">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title"><i class="bi bi-box-seam" style="color:#26966F;"></i> آخر الشحنات</span>
+      </div>
+    </div>
+    <div class="table-responsive">
+      <table class="erp-table">
+        <thead>
+          <tr><th>#</th><th>رقم الملف</th><th>التاريخ</th><th>المرحلة</th><th>الحالة</th><th>إجراء</th></tr>
+        </thead>
+        <tbody>
+          {% for s in recent_shipments %}
+          <tr>
+            <td>{{ forloop.counter }}</td>
+            <td><strong>{{ s.file_number }}</strong></td>
+            <td>{{ s.created_at|date:"Y-m-d" }}</td>
+            <td>{{ s.get_current_stage_display }}</td>
+            <td>
+              {% if s.status == 'open' %}
+                <span class="badge badge-success">{{ s.get_status_display }}</span>
+              {% else %}
+                <span class="badge badge-danger">{{ s.get_status_display }}</span>
+              {% endif %}
+            </td>
+            <td><a href="{% url 'shipment_detail' s.pk %}" class="btn-icon"><i class="bi bi-eye"></i></a></td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6" style="text-align:center;padding:40px;color:#5e6e66;">لا توجد شحنات.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ═══════════ آخر المدفوعات ═══════════ -->
+  <div class="card" style="margin-top:20px;">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title"><i class="bi bi-cash-stack" style="color:#26966F;"></i> آخر المدفوعات</span>
+      </div>
+    </div>
+    <div class="table-responsive">
+      <table class="erp-table">
+        <thead>
+          <tr><th>#</th><th>رقم الإيصال</th><th>التاريخ</th><th>المبلغ</th><th>المحفظة</th><th>ملاحظات</th></tr>
+        </thead>
+        <tbody>
+          {% for p in recent_payments %}
+          <tr>
+            <td>{{ forloop.counter }}</td>
+            <td><strong>{{ p.receipt_number }}</strong></td>
+            <td>{{ p.payment_date|date:"Y-m-d H:i" }}</td>
+            <td class="green"><strong>{{ p.amount|floatformat:2|intcomma }} د.ل</strong></td>
+            <td>{{ p.wallet.name|default:"—" }}</td>
+            <td>{{ p.notes|default:"—"|truncatechars:40 }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6" style="text-align:center;padding:40px;color:#5e6e66;">لا توجد مدفوعات.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<style>
+  .customer-detail-page { width:100%; }
+
+  /* Stats */
+  .stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:20px; }
+  .stat-card { background:#fff; border:1px solid #eaecf0; border-radius:12px; padding:16px 18px; text-align:center; transition:all .3s; }
+  .stat-card:hover { box-shadow:0 4px 16px rgba(0,0,0,.08); transform:translateY(-2px); }
+  .stat-card .stat-number { font-size:24px; font-weight:800; }
+  .stat-card .stat-label { font-size:12px; color:#6b7280; margin-top:4px; }
+  .stat-card .stat-sub { font-size:12px; font-weight:600; margin-top:2px; color:#9ca3af; }
+  .stat-card.danger .stat-number  { color:#dc2626; }
+  .stat-card.warning .stat-number { color:#f59e0b; }
+  .stat-card.info .stat-number    { color:#3b82f6; }
+  .stat-card.purple .stat-number  { color:#8b5cf6; }
+
+  /* Info grid */
+  .info-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+  @media(max-width:900px){ .info-grid { grid-template-columns:repeat(2,1fr); } }
+  @media(max-width:600px){ .info-grid { grid-template-columns:1fr; } .stats-grid { grid-template-columns:repeat(2,1fr); } }
+  .info-item { padding:12px 14px; background:#f7faf9; border:1px solid #eef2f0; border-radius:12px; display:flex; flex-direction:column; gap:6px; }
+  .info-label { font-size:12px; font-weight:600; color:#5e6e66; display:flex; align-items:center; gap:6px; }
+  .info-label i { color:#26966F; }
+  .info-value { font-size:14px; font-weight:700; color:#123D32; word-break:break-word; }
+
+  /* Financial grid */
+  .financial-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  @media(max-width:900px){ .financial-grid { grid-template-columns:repeat(2,1fr); } }
+  @media(max-width:600px){ .financial-grid { grid-template-columns:1fr; } }
+  .fin-box { padding:16px; border-radius:14px; border:1px solid #eef2f0; background:#f9fbfa; }
+  .fin-box.revenue    { background:#effaf3; border-color:#c8e9d9; }
+  .fin-box.expense    { background:#fdf3f2; border-color:#f5d6d2; }
+  .fin-box.commission { background:#fff8e1; border-color:#f5d76e; }
+  .fin-box.profit.positive, .fin-box.margin.positive { background:#e6f7ef; border-color:#9fd8c2; }
+  .fin-box.profit.negative, .fin-box.margin.negative { background:#fdecec; border-color:#f5c6cb; }
+  .fin-label { font-size:12px; font-weight:700; color:#5e6e66; margin-bottom:8px; display:flex; align-items:center; gap:6px; }
+  .fin-label i { font-size:14px; color:#26966F; }
+  .fin-value { font-size:22px; font-weight:800; color:#123D32; line-height:1.2; }
+  .fin-value small { font-size:12px; font-weight:600; color:#6b7280; }
+  .fin-sub { font-size:11px; color:#9ca3af; margin-top:4px; }
+
+  /* Table */
+  .erp-table { width:100%; border-collapse:collapse; }
+  .erp-table th { padding:12px 14px; text-align:right; background:#f1f4f2; font-size:12px; color:#5e6e66; border-bottom:1px solid #e0e6e3; }
+  .erp-table td { padding:12px 14px; font-size:13px; border-bottom:1px solid #f1f4f2; }
+  .erp-table tr:hover { background:#f0faf5; }
+  .green { color:#16a34a; }
+
+  .badge { display:inline-flex; align-items:center; justify-content:center; min-width:26px; height:24px; padding:0 10px; font-size:12px; font-weight:700; border-radius:999px; }
+  .badge-success { background:#e6f7ef; color:#1e6b4f; }
+  .badge-danger  { background:#fdecec; color:#c0392b; }
+
+  .btn-icon { display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; border-radius:8px; background:#f1f4f2; color:#5e6e66; text-decoration:none; }
+  .btn-icon:hover { background:#26966F; color:#fff; }
+  .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 20px;
+  font-family: 'Tajawal', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.btn-sm { height: 34px; padding: 0 14px; font-size: 13px; border-radius: 10px; }
+
+.btn-primary {
+  background: linear-gradient(135deg, #26966F 0%, #1e6b4f 100%);
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(38,150,111,0.28);
+}
+.btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(38,150,111,0.4);
+  color: #fff;
+}
+
+.btn-outline {
+  background: transparent;
+  color: #5e6e66;
+  border: 1.5px solid #e8eeeb;
+}
+.btn-outline:hover {
+  background: #f1f4f2;
+  color: #123D32;
+  border-color: #c8d2cd;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 20px 24px;
+  background: #fff;
+  border-bottom: 1px solid #eef2f0;
+}
+.card-header-left, .card-header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.card-title { font-size: 17px; font-weight: 700; color: #123D32; margin: 0; }
+
+@media (max-width: 768px) {
+  .card-header { flex-direction: column; align-items: stretch; gap: 12px; padding: 16px 18px; }
+  .card-header-right .btn { width: 100%; }
+}
+</style>
+{% endblock %}

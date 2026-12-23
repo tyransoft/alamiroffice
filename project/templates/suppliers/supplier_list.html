@@ -1,0 +1,429 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% load static %}
+
+{% block title %}الموردون{% endblock %}
+{% block page_title %}الموردون{% endblock %}
+{% block page_title_breadcrumb %}الموردون{% endblock %}
+{% block nav_suppliers %}active{% endblock %}
+
+{% block content %}
+<div class="suppliers-page">
+
+  <div class="page-header">
+    <div class="page-header-left">
+      <h2 class="page-title">قائمة الموردين</h2>
+    </div>
+    <div class="page-header-actions">
+      <a href="{% url 'supplier_payment_list' %}" class="btn btn-outline">
+        <i class="bi bi-cash-stack"></i>
+        <span class="btn-text">كل التسديدات</span>
+      </a>
+      <a href="{% url 'supplier_create' %}" class="btn btn-primary">
+        <i class="bi bi-plus-lg"></i>
+        <span class="btn-text">إضافة مورد</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="filter-card">
+    <form method="get" class="filter-form">
+      <div class="form-group" style="flex: 1; max-width: 400px;">
+        <label class="form-label">البحث</label>
+        <input type="text" name="q" value="{{ q }}" placeholder="بحث بالاسم..." class="form-control">
+      </div>
+      <div class="filter-actions">
+        <button class="btn btn-primary" type="submit">
+          <i class="bi bi-search"></i> بحث
+        </button>
+        <a href="{% url 'supplier_list' %}" class="btn btn-outline">
+          <i class="bi bi-arrow-counterclockwise"></i> إعادة تعيين
+        </a>
+      </div>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title">الموردون</span>
+        <span class="badge badge-primary">{{ page_obj.paginator.count }}</span>
+      </div>
+      <div class="card-header-right">
+        <span class="total-inline total-inline-red">
+          <span class="total-inline-label">إجمالي ديون الموردين:</span>
+          <span class="total-inline-value">{{ totals.total_debt|default:0|floatformat:2|intcomma }} د.ل</span>
+        </span>
+      </div>
+    </div>
+
+    <div class="card-body" style="padding:0;">
+
+      <div class="mobile-suppliers-view">
+        {% for s in page_obj %}
+        <div class="supplier-card-mobile">
+          <div class="supplier-card-header">
+            <div class="supplier-card-info">
+              <div class="supplier-card-name">{{ s.name }}</div>
+              <div class="supplier-card-meta">
+                <span class="badge badge-info">{{ s.payments.count }} تسديد</span>
+              </div>
+            </div>
+            <div class="supplier-card-debt">{{ s.debt|floatformat:2|intcomma }} د.ل</div>
+          </div>
+          <div class="supplier-card-actions">
+            <a href="{% url 'supplier_detail' s.pk %}" class="btn btn-outline btn-sm">
+              <i class="bi bi-eye"></i> تفاصيل
+            </a>
+            <a href="{% url 'supplier_payment_create_for_supplier' s.pk %}" class="btn btn-primary btn-sm">
+              <i class="bi bi-cash"></i> تسديد
+            </a>
+            <a href="{% url 'supplier_update' s.pk %}" class="btn btn-outline btn-sm">
+              <i class="bi bi-pencil"></i> تعديل
+            </a>
+            <a href="{% url 'supplier_delete' s.pk %}" class="btn btn-outline btn-sm btn-danger-outline"
+               data-confirm="هل أنت متأكد من حذف هذا المورد؟">
+              <i class="bi bi-trash"></i> حذف
+            </a>
+          </div>
+        </div>
+        {% empty %}
+        <div class="empty-state">
+          <div class="empty-icon"><i class="bi bi-truck"></i></div>
+          <h5>لا يوجد موردون</h5>
+          <p class="text-muted" style="font-size:14px;">ابدأ بإضافة مورد جديد</p>
+          <a href="{% url 'supplier_create' %}" class="btn btn-primary mt-3">إضافة مورد</a>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="desktop-suppliers-view suppliers-table-wrap">
+        <table class="erp-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>اسم المورد</th>
+              <th>الدين الحالي</th>
+              <th>عدد التسديدات</th>
+              <th>الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in page_obj %}
+            <tr>
+              <td>{{ forloop.counter0|add:page_obj.start_index }}</td>
+              <td>
+                <a href="{% url 'supplier_detail' s.pk %}" class="link">{{ s.name }}</a>
+              </td>
+              <td>
+                <span class="amount-value-red">{{ s.debt|floatformat:2|intcomma }} د.ل</span>
+              </td>
+              <td>
+                <span class="badge badge-info">{{ s.payments.count }}</span>
+              </td>
+              <td>
+                <div class="action-buttons">
+                  <a href="{% url 'supplier_detail' s.pk %}" class="btn btn-outline btn-sm">
+                    <i class="bi bi-eye"></i> تفاصيل
+                  </a>
+                  <a href="{% url 'supplier_payment_create_for_supplier' s.pk %}" class="btn btn-primary btn-sm">
+                    <i class="bi bi-cash"></i> تسديد
+                  </a>
+                  <a href="{% url 'supplier_update' s.pk %}" class="btn btn-outline btn-sm">
+                    <i class="bi bi-pencil"></i> تعديل
+                  </a>
+                  <a href="{% url 'supplier_delete' s.pk %}" class="btn btn-outline btn-sm btn-danger-outline"
+                     data-confirm="هل أنت متأكد من حذف هذا المورد؟">
+                    <i class="bi bi-trash"></i> حذف
+                  </a>
+                </div>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="5">
+                <div class="empty-state">
+                  <div class="empty-icon"><i class="bi bi-truck"></i></div>
+                  <h5>لا يوجد موردون</h5>
+                  <p class="text-muted" style="font-size:14px;">ابدأ بإضافة مورد جديد</p>
+                  <a href="{% url 'supplier_create' %}" class="btn btn-primary mt-3">إضافة مورد</a>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<style>
+  .suppliers-page { width: 100%; }
+
+  .page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .page-title { font-size: 20px; font-weight: 800; color: #123D32; margin: 0; }
+  .page-header-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .filter-card {
+    background: #fff;
+    border: 1px solid #e8eeeb;
+    border-radius: 16px;
+    padding: 18px 20px;
+    box-shadow: 0 2px 10px rgba(18, 61, 50, 0.05);
+    margin-bottom: 20px;
+  }
+  .filter-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: flex-end;
+  }
+  .filter-form .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+    min-width: 140px;
+  }
+  .filter-form .form-label { font-size: 12px; font-weight: 600; color: #5e6e66; }
+  .filter-form .form-control {
+    width: 100%;
+    padding: 10px 12px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 13px;
+    color: #2d3a34;
+    background: #f7faf9;
+    border: 1.5px solid #e8eeeb;
+    border-radius: 10px;
+    transition: all 0.2s;
+  }
+  .filter-form .form-control:focus {
+    outline: none;
+    border-color: #26966F;
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(38, 150, 111, 0.12);
+  }
+  .filter-actions { display: flex; gap: 8px; align-items: flex-end; }
+  .filter-actions .btn { height: 42px; padding: 0 20px; font-size: 13px; }
+
+  .card {
+    background: #fff;
+    border-radius: 16px;
+    border: 1px solid #e8eeeb;
+    box-shadow: 0 2px 12px rgba(18, 61, 50, 0.06);
+    overflow: hidden;
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 20px 24px;
+    background: #fff;
+    border-bottom: 1px solid #eef2f0;
+  }
+  .card-header-left { display: flex; align-items: center; gap: 10px; }
+  .card-title { font-size: 17px; font-weight: 700; color: #123D32; margin: 0; }
+
+  .total-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #e6f7ef;
+    border: 1px solid #c6ecda;
+    border-radius: 10px;
+    padding: 8px 14px;
+  }
+  .total-inline.total-inline-red {
+    background: #fdecec;
+    border-color: #f5c6c6;
+  }
+  .total-inline-label { font-size: 12px; font-weight: 600; color: #c0392b; }
+  .total-inline-value { font-size: 15px; font-weight: 800; color: #c0392b; }
+
+  .badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 26px; height: 24px; padding: 0 10px;
+    font-size: 12px; font-weight: 700; border-radius: 999px;
+    white-space: nowrap;
+  }
+  .badge-primary { background: #e6f7ef; color: #1e6b4f; border: 1px solid #c6ecda; }
+  .badge-info { background: #e8f1fb; color: #1e5b8b; border: 1px solid #c2dcf2; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 8px;
+    height: 42px; padding: 0 20px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 14px; font-weight: 700;
+    border-radius: 12px;
+    border: none; cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #26966F 0%, #1e6b4f 100%);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(38, 150, 111, 0.28);
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(38, 150, 111, 0.4); color: #fff; }
+  .btn-outline { background: transparent; color: #5e6e66; border: 1.5px solid #e8eeeb; }
+  .btn-outline:hover { background: #f1f4f2; color: #123D32; border-color: #c8d2cd; }
+  .btn-sm { height: 36px; padding: 0 14px; font-size: 13px; }
+  .btn-danger-outline { color: #c0392b; border-color: #f5c6c6; }
+  .btn-danger-outline:hover { background: #fdecec; color: #c0392b; border-color: #f5c6c6; }
+
+  .erp-table { width: 100%; border-collapse: collapse; }
+  .erp-table thead th {
+    text-align: right; padding: 14px 18px;
+    background: #f1f4f2;
+    font-size: 13px; font-weight: 700;
+    color: #5e6e66;
+    border-bottom: 1px solid #e0e6e3;
+    white-space: nowrap;
+  }
+  .erp-table tbody td {
+    padding: 14px 18px;
+    font-size: 14px; color: #2d3a34;
+    border-bottom: 1px solid #f1f4f2;
+    vertical-align: middle;
+  }
+  .erp-table tbody tr:last-child td { border-bottom: none; }
+  .erp-table tbody tr:hover { background: #f0faf5; }
+
+  .suppliers-table-wrap { width: 100%; overflow: visible; }
+  .suppliers-table-wrap .erp-table { width: 100%; table-layout: fixed; }
+  .suppliers-table-wrap .erp-table thead th,
+  .suppliers-table-wrap .erp-table tbody td {
+    padding: 12px 8px;
+    white-space: normal;
+    word-break: break-word;
+  }
+  .suppliers-table-wrap .erp-table th:last-child,
+  .suppliers-table-wrap .erp-table td:last-child {
+    width: 320px;
+    text-align: center;
+  }
+
+  .action-buttons {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .action-buttons .btn-sm { padding: 0 10px; height: 34px; font-size: 12px; }
+
+  .link { color: #1e5b8b; font-weight: 700; text-decoration: none; }
+  .link:hover { text-decoration: underline; }
+  .amount-value-red {
+    font-weight: 800;
+    font-size: 14px;
+    color: #c0392b;
+    white-space: nowrap;
+  }
+  .text-muted { color: #8a9a93; }
+
+  .mobile-suppliers-view { display: none; padding: 12px; gap: 12px; flex-direction: column; }
+
+  .supplier-card-mobile {
+    background: #fff;
+    border: 1px solid #e8eeeb;
+    border-radius: 12px;
+    padding: 14px 16px;
+    transition: all 0.2s;
+  }
+  .supplier-card-mobile:hover {
+    border-color: #26966F;
+    box-shadow: 0 2px 8px rgba(18, 61, 50, 0.08);
+  }
+  .supplier-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .supplier-card-info { flex: 1; min-width: 0; }
+  .supplier-card-name {
+    font-weight: 700;
+    font-size: 15px;
+    color: #123D32;
+    margin-bottom: 6px;
+  }
+  .supplier-card-meta { display: flex; gap: 6px; flex-wrap: wrap; }
+  .supplier-card-debt {
+    font-weight: 800;
+    font-size: 16px;
+    color: #c0392b;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .supplier-card-actions {
+    display: flex;
+    gap: 6px;
+    border-top: 1px solid #f1f4f2;
+    padding-top: 12px;
+    flex-wrap: wrap;
+  }
+  .supplier-card-actions .btn { flex: 1 1 calc(50% - 3px); }
+
+  .empty-state { text-align: center; padding: 40px 20px; }
+  .empty-icon { font-size: 48px; margin-bottom: 12px; color: #c8d2cd; }
+  .empty-state h5 { font-size: 18px; color: #123D32; margin-bottom: 4px; font-weight: 700; }
+
+  @media (max-width: 768px) {
+    .desktop-suppliers-view { display: none !important; }
+    .mobile-suppliers-view { display: flex !important; }
+
+    .page-header { flex-direction: column; align-items: stretch; }
+    .page-header-actions { justify-content: stretch; }
+    .page-header-actions .btn { flex: 1; }
+
+    .filter-form { flex-direction: column; align-items: stretch; }
+    .filter-form .form-group { min-width: unset; }
+    .filter-actions { flex-direction: column; }
+    .filter-actions .btn { width: 100%; }
+
+    .card-header {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 12px;
+      padding: 16px 18px;
+    }
+    .total-inline { align-self: flex-start; }
+  }
+
+  @media (max-width: 480px) {
+    .page-title { font-size: 17px; }
+    .card-header { padding: 14px 16px; }
+    .card-title { font-size: 15px; }
+  }
+
+  @media (min-width: 769px) {
+    .desktop-suppliers-view { display: block !important; }
+    .mobile-suppliers-view { display: none !important; }
+  }
+</style>
+
+<script>
+(function () {
+  document.addEventListener('click', function (e) {
+    const el = e.target.closest('[data-confirm]');
+    if (el && !confirm(el.getAttribute('data-confirm'))) {
+      e.preventDefault();
+    }
+  });
+})();
+</script>
+{% endblock %}

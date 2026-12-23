@@ -1,0 +1,396 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}العملاء{% endblock %}
+{% block page_title %}العملاء{% endblock %}
+{% block page_title_breadcrumb %}العملاء{% endblock %}
+{% block nav_clients %}active{% endblock %}
+
+{% block content %}
+<div class="customers-page">
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title">قائمة العملاء</span>
+        <span class="badge badge-primary">{{ customers.count }}</span>
+      </div>
+      <div class="card-header-right">
+        <a href="{% url 'customer_create' %}" class="btn btn-primary">
+          <i class="bi bi-plus-lg"></i> عميل جديد
+        </a>
+      </div>
+    </div>
+
+    <!-- فلاتر -->
+    <div class="filters-bar">
+      <form method="get" class="filters-form">
+        <div class="filter-item">
+          <i class="bi bi-search"></i>
+          <input type="text" name="q" value="{{ q }}" placeholder="بحث بالاسم أو الهاتف..." class="form-control">
+        </div>
+        <div class="filter-item">
+          <select name="status" class="form-control">
+            <option value="">كل الحالات</option>
+            <option value="active" {% if status == 'active' %}selected{% endif %}>نشط</option>
+            <option value="inactive" {% if status == 'inactive' %}selected{% endif %}>معطل</option>
+          </select>
+        </div>
+        <div class="filter-item">
+          <select name="has_debt" class="form-control">
+            <option value="">الكل (دين/بدون)</option>
+            <option value="yes" {% if has_debt == 'yes' %}selected{% endif %}>عليه دين</option>
+            <option value="no" {% if has_debt == 'no' %}selected{% endif %}>بدون دين</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm">
+          <i class="bi bi-funnel"></i> تصفية
+        </button>
+        {% if q or status or has_debt %}
+        <a href="{% url 'customers_list' %}" class="btn btn-outline btn-sm">
+          <i class="bi bi-x-lg"></i> مسح
+        </a>
+        {% endif %}
+      </form>
+    </div>
+
+    <div class="card-body" style="padding:0;overflow:hidden;">
+
+      <!-- موبايل -->
+      <div class="mobile-customers-view">
+        {% for c in customers %}
+        <div class="customer-card">
+          <div class="customer-card-header">
+            <div class="customer-avatar">{{ c.full_name|first|upper }}</div>
+            <div class="customer-card-info">
+              <div class="customer-card-name">{{ c.full_name }}</div>
+              <div class="customer-card-meta">
+                {% if c.phone %}<span><i class="bi bi-phone"></i> {{ c.phone }}</span>{% endif %}
+                {% if not c.is_active %}<span class="badge badge-danger">معطل</span>{% endif %}
+              </div>
+            </div>
+<div class="customer-card-debt {% if c.lyd_debt_balance > 0 or c.usd_debt_balance > 0  or c.eur_debt_balance > 0%}has-debt{% endif %}">
+  <div>{{ c.lyd_debt_balance|floatformat:2 }} LYD</div>
+  <div>{{ c.usd_debt_balance|floatformat:2 }} USD</div>
+  <div>{{ c.eur_debt_balance|floatformat:2 }} EUR</div>
+
+</div>
+          </div>
+          <div class="customer-card-actions">
+             <a href="{% url 'customer_detail' c.pk %}" class="btn btn-outline btn-icon btn-sm" title="تفاصيل">
+                    <i class="bi bi-eye"></i> تفاصيل
+                  </a>
+            <a href="{% url 'customer_update' c.pk %}" class="btn btn-outline btn-sm">
+              <i class="bi bi-pencil"></i> تعديل
+            </a>
+            <a href="{% url 'customer_payments' c.pk %}" class="btn btn-primary btn-sm">
+              <i class="bi bi-cash-coin"></i> دفعات
+            </a>
+                <a href="{% url 'payment_create' c.pk %}" class="btn btn-primary btn-sm">
+              <i class="bi bi-plus-lg"></i> إضافة دفعة
+            </a>
+            <a href="{% url 'customer_delete' c.pk %}" class="btn btn-danger btn-sm"
+               data-confirm="هل أنت متأكد من حذف العميل؟">
+              <i class="bi bi-trash"></i> حذف
+            </a>
+          </div>
+        </div>
+        {% empty %}
+        <div class="empty-state">
+          <div class="empty-icon"><i class="bi bi-people"></i></div>
+          <h5>لا يوجد عملاء</h5>
+          <a href="{% url 'customer_create' %}" class="btn btn-primary mt-3">إضافة عميل</a>
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- ديسكتوب -->
+      <div class="table-responsive desktop-customers-view">
+        <table class="erp-table">
+          <thead>
+            <tr>
+              <th>العميل</th>
+              <th>الهاتف</th>
+              <th>رصيد الدين</th>
+              <th>الحالة</th>
+              <th>الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for c in customers %}
+            <tr>
+              <td>
+                <div class="customer-cell">
+                  <div class="customer-avatar-table">{{ c.full_name|first|upper }}</div>
+                  <div class="fw-bold">{{ c.full_name }}</div>
+                </div>
+              </td>
+              <td>{{ c.phone|default:"—" }}</td>
+<td>
+  <div class="debt-value {% if c.lyd_debt_balance > 0 %}has-debt{% endif %}">
+    {{ c.lyd_debt_balance|floatformat:2 }} LYD
+  </div>
+  <div class="debt-value {% if c.usd_debt_balance > 0 %}has-debt{% endif %}">
+    {{ c.usd_debt_balance|floatformat:2 }} USD
+  </div>
+  <div class="debt-value {% if c.eur_debt_balance > 0 %}has-debt{% endif %}">
+    {{ c.eur_debt_balance|floatformat:2 }} EUR
+  </div>
+
+</td>
+              <td>
+                {% if c.is_active %}
+                <span class="badge badge-success">نشط</span>
+                {% else %}
+                <span class="badge badge-danger">معطل</span>
+                {% endif %}
+              </td>
+              <td>
+                <div class="action-buttons">
+                   <a href="{% url 'customer_detail' c.pk %}" class="btn btn-outline btn-icon btn-sm" title="تفاصيل">
+                    <i class="bi bi-eye"></i> 
+                  </a>
+                  <a href="{% url 'customer_update' c.pk %}" class="btn btn-outline btn-icon btn-sm" title="تعديل">
+                    <i class="bi bi-pencil"></i>
+                  </a>
+                  <a href="{% url 'customer_payments' c.pk %}" class="btn btn-primary btn-icon btn-sm" title="المدفوعات">
+                    <i class="bi bi-cash-coin"></i>
+                  </a>
+                  <a href="{% url 'payment_create' c.pk %}" class="btn btn-primary btn-sm">
+                      <i class="bi bi-plus-lg"></i> إضافة دفعة
+                  </a>
+                  <a href="{% url 'customer_delete' c.pk %}" class="btn btn-danger btn-icon btn-sm"
+                     title="حذف" data-confirm="هل أنت متأكد من حذف العميل؟">
+                    <i class="bi bi-trash"></i>
+                  </a>
+                </div>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="5">
+                <div class="empty-state">
+                  <div class="empty-icon"><i class="bi bi-people"></i></div>
+                  <h5>لا يوجد عملاء</h5>
+                  <p class="text-muted" style="font-size:14px;">ابدأ بإضافة عميل جديد</p>
+                  <a href="{% url 'customer_create' %}" class="btn btn-primary mt-3">إضافة عميل</a>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+{% if customers %}
+<tfoot>
+  <tr>
+    <td colspan="2" class="total-label">إجمالي الدين LYD</td>
+    <td colspan="3" class="total-value">{{ total_lyd_debt|floatformat:2 }} LYD</td>
+  </tr>
+  <tr>
+    <td colspan="2" class="total-label">إجمالي الدين USD</td>
+    <td colspan="3" class="total-value">{{ total_usd_debt|floatformat:2 }} USD</td>
+  </tr>
+    <tr>
+    <td colspan="2" class="total-label">إجمالي الدين EUR</td>
+    <td colspan="3" class="total-value">{{ total_eur_debt|floatformat:2 }} EUR</td>
+  </tr>
+</tfoot>
+{% endif %}
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .customers-page { width: 100%; }
+
+  .card {
+    background: #fff;
+    border-radius: 16px;
+    border: 1px solid #e8eeeb;
+    box-shadow: 0 2px 12px rgba(18, 61, 50, 0.06);
+    overflow: hidden;
+  }
+  .card-header {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 16px;
+    padding: 18px 24px;
+    border-bottom: 1px solid #eef2f0;
+  }
+  .card-header-left { display: flex; align-items: center; gap: 10px; }
+  .card-title { font-size: 16px; font-weight: 700; color: #123D32; margin: 0; }
+
+  .badge.badge-primary {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 26px; height: 24px; padding: 0 10px;
+    font-size: 12px; font-weight: 700;
+    color: #1e6b4f; background: #e6f7ef;
+    border: 1px solid #c6ecda; border-radius: 999px;
+  }
+  .badge.badge-success { background: #e6f7ef; color: #1e6b4f; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .badge.badge-danger { background: #fdecec; color: #c0392b; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+
+  /* Filters */
+  .filters-bar { padding: 14px 24px; background: #fafcfb; border-bottom: 1px solid #eef2f0; }
+  .filters-form { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .filter-item { position: relative; flex: 1; min-width: 160px; }
+  .filter-item i.bi-search {
+    position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+    color: #8a9a93; font-size: 14px; pointer-events: none;
+  }
+  .filter-item .form-control { padding-right: 36px; }
+
+  .form-control {
+    width: 100%;
+    padding: 9px 12px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 14px;
+    color: #2d3a34;
+    background: #fff;
+    border: 1.5px solid #e8eeeb;
+    border-radius: 10px;
+    transition: all 0.2s;
+  }
+  .form-control:focus {
+    outline: none;
+    border-color: #26966F;
+    box-shadow: 0 0 0 4px rgba(38, 150, 111, 0.12);
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 8px;
+    height: 42px; padding: 0 20px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 14px; font-weight: 700;
+    border-radius: 12px;
+    border: none; cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #26966F 0%, #1e6b4f 100%);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(38, 150, 111, 0.28);
+  }
+  .btn-primary:hover { transform: translateY(-1px); color: #fff; }
+  .btn-outline { background: transparent; color: #5e6e66; border: 1.5px solid #e8eeeb; }
+  .btn-outline:hover { background: #f1f4f2; color: #123D32; }
+  .btn-danger {
+    background: #e74c3c; color: #fff;
+    box-shadow: 0 4px 12px rgba(231, 76, 60, 0.25);
+  }
+  .btn-danger:hover { background: #c0392b; color: #fff; }
+  .btn-sm { height: 36px; padding: 0 14px; font-size: 13px; }
+  .btn-icon { padding: 0; min-width: 36px; }
+
+  /* Table */
+  .table-responsive { width: 100%; overflow-x: auto; }
+  .erp-table { width: 100%; border-collapse: collapse; }
+  .erp-table thead th {
+    text-align: right; padding: 14px 18px;
+    background: #f1f4f2; font-size: 13px; font-weight: 700;
+    color: #5e6e66; border-bottom: 1px solid #e0e6e3;
+  }
+  .erp-table tbody td {
+    padding: 14px 18px; font-size: 14px; color: #2d3a34;
+    border-bottom: 1px solid #f1f4f2; vertical-align: middle;
+  }
+  .erp-table tbody tr:hover { background: #f0faf5; }
+  .erp-table tfoot td {
+    background: #f0faf5;
+    font-weight: 700;
+    color: #123D32;
+    border-top: 2px solid #c6ecda;
+    padding: 14px 18px;
+  }
+  .total-label { text-align: left; }
+  .total-value { color: #1e6b4f; font-size: 15px; }
+
+  .customer-cell { display: flex; align-items: center; gap: 12px; }
+  .customer-avatar-table {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: #26966F; color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 14px; flex-shrink: 0;
+  }
+
+  .debt-value {
+    font-weight: 700;
+    color: #5e6e66;
+  }
+  .debt-value.has-debt { color: #c0392b; }
+
+  .action-buttons { display: flex; gap: 6px; }
+
+  /* Mobile */
+  .mobile-customers-view { display: none; padding: 12px; gap: 12px; flex-direction: column; }
+  .customer-card {
+    background: #fff; border: 1px solid #e8eeeb;
+    border-radius: 12px; padding: 14px 16px;
+    transition: all 0.2s;
+  }
+  .customer-card:hover { border-color: #26966F; box-shadow: 0 2px 8px rgba(18, 61, 50, 0.08); }
+  .customer-card-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .customer-avatar {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: #26966F; color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 18px; flex-shrink: 0;
+  }
+  .customer-card-info { flex: 1; min-width: 0; }
+  .customer-card-name { font-weight: 600; font-size: 15px; color: #123D32; }
+  .customer-card-meta {
+    display: flex; align-items: center; gap: 8px;
+    flex-wrap: wrap; margin-top: 4px;
+    font-size: 12px; color: #5e6e66;
+  }
+  .customer-card-debt {
+    font-weight: 800; font-size: 15px;
+    color: #5e6e66; flex-shrink: 0;
+  }
+  .customer-card-debt.has-debt { color: #c0392b; }
+  .customer-card-actions {
+    display: flex; gap: 8px;
+    border-top: 1px solid #f1f4f2;
+    padding-top: 12px;
+  }
+  .customer-card-actions .btn { flex: 1; }
+
+  /* Empty */
+  .empty-state { text-align: center; padding: 40px 20px; }
+  .empty-icon { font-size: 48px; margin-bottom: 12px; color: #c8d2cd; }
+  .empty-state h5 { font-size: 18px; color: #123D32; margin-bottom: 4px; font-weight: 700; }
+
+  .fw-bold { font-weight: 700; }
+  .text-muted { color: #5e6e66; }
+
+  @media (max-width: 768px) {
+    .desktop-customers-view { display: none !important; }
+    .mobile-customers-view { display: flex !important; }
+    .filters-form { flex-direction: column; align-items: stretch; }
+    .filter-item { min-width: 100%; }
+    .card-header { flex-direction: column; align-items: stretch; }
+    .card-header-right .btn { width: 100%; }
+  }
+
+  @media (min-width: 769px) {
+    .desktop-customers-view { display: block !important; }
+    .mobile-customers-view { display: none !important; }
+  }
+</style>
+
+<script>
+  (function() {
+    document.querySelectorAll('[data-confirm]').forEach(function(btn) {
+      btn.addEventListener('click', function(e) {
+        if (!confirm(this.getAttribute('data-confirm'))) {
+          e.preventDefault();
+        }
+      });
+    });
+  })();
+</script>
+{% endblock %}

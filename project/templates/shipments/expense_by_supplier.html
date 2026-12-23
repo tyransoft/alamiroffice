@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}مصاريف المورد {{ supplier.name }}{% endblock %}
+{% block page_title %}مصاريف المورد {{ supplier.name }}{% endblock %}
+{% block nav_suppliers %}active{% endblock %}
+
+{% block content %}
+
+
+  <div class="summary-row">
+    <div class="summary-item"><span>المستحق</span><strong>{{ totals.total_due|default:0|floatformat:2|intcomma }}</strong></div>
+    <div class="summary-item"><span>المدفوع</span><strong class="green">{{ totals.total_paid|default:0|floatformat:2|intcomma }}</strong></div>
+    <div class="summary-item"><span>المتبقي</span><strong class="red">{{ totals.total_remaining|default:0|floatformat:2|intcomma }}</strong></div>
+    <div class="summary-item"><span>العمولات</span><strong class="gold">{{ totals.total_commission|default:0|floatformat:2|intcomma }}</strong></div>
+    <div class="summary-item"><span>الإجمالي</span><strong>{{ totals.total_amount|default:0|floatformat:2|intcomma }}</strong></div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="erp-table">
+      <thead>
+        <tr>
+          <th>#</th><th>التاريخ</th><th>الشحنة</th><th>التصنيف</th>
+          <th>المستحق</th><th>المدفوع</th><th>المتبقي</th><th>العمولة</th><th>الإجمالي</th><th>إجراءات</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for e in page_obj %}
+        <tr>
+          <td>{{ forloop.counter0|add:page_obj.start_index }}</td>
+          <td>{{ e.expense_date|date:"Y-m-d" }}</td>
+          <td><a href="{% url 'shipment_expenses_by_shipment' e.shipment.pk %}" class="link">{{ e.shipment.file_number }}</a></td>
+          <td>{{ e.category.name }}</td>
+          <td>{{ e.due_amount|floatformat:2|intcomma }}</td>
+          <td class="green">{{ e.paid_from_due_amount|floatformat:2|intcomma }}</td>
+          <td class="red">{{ e.remaining_amount|floatformat:2|intcomma }}</td>
+          <td class="gold">{{ e.commission|floatformat:2|intcomma }}</td>
+          <td><strong>{{ e.total_amount|floatformat:2|intcomma }}</strong></td>
+          <td>
+            <a href="{% url 'shipment_expense_update' e.pk %}" class="btn-icon"><i class="bi bi-pencil"></i></a>
+            <a href="{% url 'shipment_expense_delete' e.pk %}" class="btn-icon danger"><i class="bi bi-trash"></i></a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="10" style="text-align:center;padding:40px;color:#5e6e66;">لا توجد مصاريف لهذا المورد.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<style>
+  .summary-row { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; padding:16px 24px; background:#fff; border-bottom:1px solid #eef2f0; }
+  .summary-item { background:#f7faf9; border:1px solid #eef2f0; border-radius:10px; padding:12px; text-align:center; }
+  .summary-item span { font-size:12px; color:#5e6e66; display:block; }
+  .summary-item strong { font-size:16px; color:#123D32; }
+  .green{color:#16a34a;} .red{color:#c0392b;} .gold{color:#D4AF37;}
+  .erp-table { width:100%; border-collapse:collapse; }
+  .erp-table th { padding:12px 14px; text-align:right; background:#f1f4f2; font-size:12px; color:#5e6e66; border-bottom:1px solid #e0e6e3; }
+  .erp-table td { padding:12px 14px; font-size:13px; border-bottom:1px solid #f1f4f2; }
+  .erp-table tr:hover { background:#f0faf5; }
+  .btn-icon { display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; border-radius:8px; background:#f1f4f2; color:#5e6e66; text-decoration:none; }
+  .btn-icon:hover { background:#26966F; color:#fff; }
+  .btn-icon.danger:hover { background:#c0392b; }
+  .link { color:#1e5b8b; font-weight:700; text-decoration:none; }
+  .link:hover { text-decoration:underline; }
+  @media(max-width:768px){ .summary-row { grid-template-columns:repeat(2,1fr); } }
+</style>
+{% endblock %}

@@ -1,0 +1,383 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}إرفاق بوليصة — {{ shipment.file_number }}{% endblock %}
+{% block page_title %}إرفاق بوليصة{% endblock %}
+{% block page_title_breadcrumb %}{{ shipment.file_number }}{% endblock %}
+{% block nav_shipments %}active{% endblock %}
+
+{% block content %}
+{% include "shipments/_loader.html" %}
+
+<div class="form-page">
+  <div class="card" style="max-width:720px;">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title">
+          إرفاق بوليصة 
+        </span>
+      </div>
+      <div class="card-header-right">
+        <a href="{% url 'shipment_detail' shipment.pk %}" class="btn btn-outline">
+          <i class="bi bi-arrow-right"></i> رجوع
+        </a>
+      </div>
+    </div>
+
+    <div class="card-body" style="padding:24px;">
+
+      <div class="shipment-banner">
+        <div class="shipment-banner-icon">
+          <i class="bi bi-box-seam"></i>
+        </div>
+        <div class="shipment-banner-info">
+          <div class="shipment-banner-label">الشحنة</div>
+          <div class="shipment-banner-value">{{ shipment.file_number }}</div>
+          {% if shipment.customer %}
+          <div class="shipment-banner-sub">{{ shipment.customer.full_name }}</div>
+          {% endif %}
+        </div>
+      </div>
+
+      {% if error %}
+      <div class="alert alert-danger">
+        <i class="bi bi-exclamation-circle"></i> {{ error }}
+      </div>
+      {% endif %}
+
+      {% if form.non_field_errors %}
+      <div class="alert alert-danger">
+        {% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}
+      </div>
+      {% endif %}
+
+      <form method="post" enctype="multipart/form-data" novalidate   data-loader>
+        {% csrf_token %}
+
+        <div class="upload-zone">
+          <div class="upload-icon">
+            <i class="bi bi-cloud-arrow-up"></i>
+          </div>
+          <div class="upload-title">اختر ملف  </div>
+          <div class="upload-sub">اسحب الملف هنا أو اضغط للاختيار</div>
+          <input type="file" name="original_file" id="original_file" accept=".pdf,application/pdf" required class="upload-input">
+          <label for="original_file" class="upload-btn">
+            <i class="bi bi-folder2-open"></i> اختيار ملف
+          </label>
+          <div class="upload-filename" id="uploadFilename">لم يتم اختيار ملف</div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">
+             رفع  
+          </button>
+          <a href="{% url 'shipment_detail' shipment.pk %}" class="btn btn-outline">إلغاء</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<style>
+  .form-page { width: 100%; }
+  .card {
+    background: #fff;
+    border-radius: 16px;
+    border: 1px solid #e8eeeb;
+    box-shadow: 0 2px 12px rgba(18, 61, 50, 0.06);
+    overflow: hidden;
+    margin: 0 auto;
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 20px 24px;
+    background: #fff;
+    border-bottom: 1px solid #eef2f0;
+  }
+  .card-header-left, .card-header-right { display: flex; align-items: center; gap: 10px; }
+  .card-title { font-size: 17px; font-weight: 700; color: #123D32; margin: 0; }
+
+  /* ═══ Shipment Banner ═══ */
+  .shipment-banner {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: linear-gradient(135deg, #e6f7ef 0%, #f2fbf7 100%);
+    border: 1px solid #9fd8c2;
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 20px;
+  }
+  .shipment-banner-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: #26966F;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+  .shipment-banner-info { flex: 1; }
+  .shipment-banner-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #5e6e66;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .shipment-banner-value {
+    font-size: 16px;
+    font-weight: 800;
+    color: #123D32;
+    margin-top: 2px;
+  }
+  .shipment-banner-sub {
+    font-size: 12px;
+    color: #5e6e66;
+    margin-top: 2px;
+  }
+
+  /* ═══ Upload Zone ═══ */
+  .upload-zone {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 36px 20px;
+    background: #f7faf9;
+    border: 2px dashed #c8e9d9;
+    border-radius: 16px;
+    text-align: center;
+    transition: all 0.25s;
+    margin-bottom: 24px;
+    cursor: pointer;
+  }
+  .upload-zone:hover {
+    border-color: #26966F;
+    background: #f2fbf7;
+  }
+  .upload-zone.dragover {
+    border-color: #26966F;
+    background: #e6f7ef;
+    transform: scale(1.01);
+  }
+  .upload-zone.has-file {
+    border-color: #16a34a;
+    background: #effaf3;
+  }
+  .upload-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: #e6f7ef;
+    color: #26966F;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    margin-bottom: 12px;
+  }
+  .upload-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #123D32;
+    margin-bottom: 4px;
+  }
+  .upload-sub {
+    font-size: 12px;
+    color: #5e6e66;
+    margin-bottom: 16px;
+  }
+  .upload-input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .upload-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 42px;
+    padding: 0 24px;
+    background: #fff;
+    color: #123D32;
+    border: 1.5px solid #e8eeeb;
+    border-radius: 12px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    z-index: 1;
+  }
+  .upload-btn:hover {
+    background: #f1f4f2;
+    border-color: #c8d2cd;
+  }
+  .upload-filename {
+    margin-top: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #5e6e66;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .upload-zone.has-file .upload-filename {
+    color: #16a34a;
+  }
+
+  /* ═══ Form ═══ */
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-group { margin-bottom: 16px; display: flex; flex-direction: column; }
+  .form-label { font-size: 13px; font-weight: 700; color: #123D32; margin-bottom: 8px; }
+  .form-control {
+    width: 100%; min-height: 44px; padding: 10px 14px;
+    font-family: 'Tajawal', sans-serif; font-size: 14px; color: #2d3a34;
+    background: #f7faf9; border: 1.5px solid #e8eeeb; border-radius: 12px;
+    transition: all 0.2s; outline: none;
+  }
+  .form-control:focus {
+    background: #fff; border-color: #26966F;
+    box-shadow: 0 0 0 4px rgba(38, 150, 111, 0.12);
+  }
+  textarea.form-control { min-height: 80px; resize: vertical; }
+  .form-error { color: #c0392b; font-size: 12px; margin-top: 4px; }
+  .form-hint { color: #8a9a93; font-size: 12px; margin-top: 4px; }
+
+  /* ═══ Buttons ═══ */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 8px;
+    height: 42px; padding: 0 20px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 14px; font-weight: 700;
+    border-radius: 12px;
+    border: none; cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #26966F 0%, #1e6b4f 100%);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(38, 150, 111, 0.28);
+  }
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(38, 150, 111, 0.4);
+    color: #fff;
+  }
+  .btn-outline {
+    background: transparent;
+    color: #5e6e66;
+    border: 1.5px solid #e8eeeb;
+  }
+  .btn-outline:hover {
+    background: #f1f4f2;
+    color: #123D32;
+    border-color: #c8d2cd;
+  }
+
+  /* ═══ Alerts ═══ */
+  .alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    margin-bottom: 16px;
+    line-height: 1.6;
+  }
+  .alert i {
+    font-size: 18px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .alert-danger {
+    background: #fdecec;
+    color: #c0392b;
+    border: 1px solid #f5c6c6;
+  }
+
+  .form-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid #f1f4f2;
+  }
+
+  @media (max-width: 768px) {
+    .card-body { padding: 18px; }
+    .card-header { padding: 14px 18px; }
+    .form-row { grid-template-columns: 1fr; gap: 0; }
+    .form-actions { flex-direction: column-reverse; }
+    .form-actions .btn { width: 100%; }
+    .upload-zone { padding: 28px 16px; }
+    .upload-icon { width: 54px; height: 54px; font-size: 26px; }
+    .upload-title { font-size: 14px; }
+  }
+</style>
+
+<script>
+(function () {
+  const zone = document.querySelector('.upload-zone');
+  const input = document.getElementById('original_file');
+  const filename = document.getElementById('uploadFilename');
+
+  if (!zone || !input) return;
+
+  function updateFilename(name) {
+    if (name) {
+      filename.textContent = name;
+      zone.classList.add('has-file');
+    } else {
+      filename.textContent = 'لم يتم اختيار ملف';
+      zone.classList.remove('has-file');
+    }
+  }
+
+  input.addEventListener('change', function () {
+    const file = input.files[0];
+    updateFilename(file ? file.name : null);
+  });
+
+  // Drag & Drop
+  ['dragenter', 'dragover'].forEach(function (evt) {
+    zone.addEventListener(evt, function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      zone.classList.add('dragover');
+    });
+  });
+
+  ['dragleave', 'drop'].forEach(function (evt) {
+    zone.addEventListener(evt, function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      zone.classList.remove('dragover');
+    });
+  });
+
+  zone.addEventListener('drop', function (e) {
+    const files = e.dataTransfer.files;
+    if (files.length > 0) {
+      input.files = files;
+      updateFilename(files[0].name);
+    }
+  });
+})();
+</script>
+{% endblock %}

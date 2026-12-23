@@ -1,0 +1,344 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block page_title_breadcrumb %}إضافة رصيد{% endblock %}
+{% block nav_treasury %}active{% endblock %}
+
+{% block content %}
+<div class="form-page">
+  <div class="card" style="max-width:640px;">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title">{{ title }}</span>
+      </div>
+    </div>
+    <div class="card-body">
+
+      {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-{% if message.tags == 'error' %}danger{% elif message.tags == 'success' %}success{% else %}info{% endif %}">
+          {{ message }}
+        </div>
+        {% endfor %}
+      {% endif %}
+
+      {# ── معلومات المحفظة (للقراءة فقط) ── #}
+      <div class="wallet-info">
+        <div class="wallet-info-row">
+          <span class="wallet-info-label">المحفظة</span>
+          <span class="wallet-info-value">{{ wallet.name }}</span>
+        </div>
+        <div class="wallet-info-row">
+          <span class="wallet-info-label">النوع</span>
+          <span class="wallet-info-value">{{ wallet.get_kind_display }}</span>
+        </div>
+        <div class="wallet-info-row">
+          <span class="wallet-info-label">العملة</span>
+          <span class="wallet-info-value">{{ wallet.get_currency_display }}</span>
+        </div>
+        <div class="wallet-info-row">
+          <span class="wallet-info-label">الرصيد الحالي</span>
+          <span class="wallet-info-value wallet-balance">{{ wallet.balance }}</span>
+        </div>
+      </div>
+
+      <form method="post" id="addBalanceForm" novalidate>
+        {% csrf_token %}
+
+        <div class="form-group">
+          <label class="form-label">المبلغ *</label>
+          <input type="number"
+                 name="amount"
+                 id="amountInput"
+                 class="form-control"
+                 placeholder="0.00"
+                 step="0.01"
+                 min="0.01"
+                 required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">الوصف </label>
+          <input type="text"
+                 name="description"
+                 id="descriptionInput"
+                 class="form-control"
+                 placeholder=" ">
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-primary" id="openConfirmBtn">
+            <i class="bi bi-check-lg"></i> حفظ
+          </button>
+          <a href="{% url 'treasury_overview' %}" class="btn btn-outline">إلغاء</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="confirmModal" aria-hidden="true">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-header">
+      
+    </div>
+    <div class="modal-body">
+      <p>هل أنت متأكد من إضافة المبلغ التالي إلى المحفظة؟</p>
+      <div class="confirm-summary">
+        <div class="confirm-row">
+          <span>المحفظة</span>
+          <strong>{{ wallet.name }}</strong>
+        </div>
+        <div class="confirm-row">
+          <span>المبلغ</span>
+          <strong id="confirmAmount">0.00</strong>
+        </div>
+        <div class="confirm-row">
+          <span>الرصيد بعد الإضافة</span>
+          <strong id="confirmNewBalance">0.00</strong>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline" id="cancelConfirmBtn">إلغاء</button>
+      <button type="button" class="btn btn-primary" id="confirmSubmitBtn">
+        <i class="bi bi-check-lg"></i> تأكيد الحفظ
+      </button>
+    </div>
+  </div>
+</div>
+
+<style>
+  .form-page { width: 100%; }
+  .card {
+    background: #fff;
+    border-radius: 16px;
+    border: 1px solid #e8eeeb;
+    box-shadow: 0 2px 12px rgba(18, 61, 50, 0.06);
+    overflow: hidden;
+  }
+  .card-header { padding: 18px 24px; border-bottom: 1px solid #eef2f0; }
+  .card-title { font-size: 17px; font-weight: 700; color: #123D32; }
+  .card-body { padding: 24px; }
+
+  /* ── معلومات المحفظة ── */
+  .wallet-info {
+    background: #f7faf9;
+    border: 1px solid #e8eeeb;
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 20px;
+  }
+  .wallet-info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    font-size: 13px;
+  }
+  .wallet-info-row + .wallet-info-row { border-top: 1px dashed #e8eeeb; }
+  .wallet-info-label { color: #8a9a93; font-weight: 600; }
+  .wallet-info-value { color: #2d3a34; font-weight: 700; }
+  .wallet-balance { color: #1e6b4f; font-size: 15px; }
+
+  .form-group { margin-bottom: 18px; }
+  .form-label {
+    display: block;
+    font-size: 13px; font-weight: 600;
+    color: #2d3a34;
+    margin-bottom: 6px;
+  }
+  .form-control {
+    width: 100%;
+    padding: 11px 14px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 14px;
+    color: #2d3a34;
+    background: #f7faf9;
+    border: 1.5px solid #e8eeeb;
+    border-radius: 10px;
+    transition: all 0.2s;
+  }
+  .form-control:focus {
+    outline: none;
+    border-color: #26966F;
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(38, 150, 111, 0.12);
+  }
+  .form-hint { color: #8a9a93; font-size: 12px; margin-top: 4px; }
+
+  .form-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid #f1f4f2;
+  }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 8px;
+    height: 42px; padding: 0 20px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 14px; font-weight: 700;
+    border-radius: 12px;
+    border: none; cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #26966F 0%, #1e6b4f 100%);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(38, 150, 111, 0.28);
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(38, 150, 111, 0.4); color: #fff; }
+  .btn-outline { background: transparent; color: #5e6e66; border: 1.5px solid #e8eeeb; }
+  .btn-outline:hover { background: #f1f4f2; color: #123D32; }
+
+  .alert { padding: 12px 16px; border-radius: 10px; font-size: 13px; margin-bottom: 14px; }
+  .alert-danger { background: #fdecec; color: #c0392b; border: 1px solid #f5c6c6; }
+  .alert-success { background: #e6f7ef; color: #1e6b4f; border: 1px solid #c6ecda; }
+  .alert-info { background: #e8f1fb; color: #1e5b8b; border: 1px solid #c2dcf2; }
+
+  /* ── المودال ── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(18, 61, 50, 0.45);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 16px;
+  }
+  .modal-overlay.show { display: flex; }
+
+  .modal-box {
+    background: #fff;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 440px;
+    box-shadow: 0 12px 40px rgba(18, 61, 50, 0.25);
+    overflow: hidden;
+    animation: modalIn 0.2s ease;
+  }
+  @keyframes modalIn {
+    from { transform: translateY(12px); opacity: 0; }
+    to   { transform: translateY(0);    opacity: 1; }
+  }
+  .modal-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid #eef2f0;
+    background: #f7faf9;
+  }
+  .modal-title {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 15px; font-weight: 700;
+    color: #123D32;
+  }
+  .modal-title i { color: #d68910; }
+  .modal-body { padding: 20px; }
+  .modal-body p { font-size: 14px; color: #2d3a34; margin: 0 0 14px; }
+
+  .confirm-summary {
+    background: #f7faf9;
+    border: 1px solid #e8eeeb;
+    border-radius: 12px;
+    padding: 12px 16px;
+  }
+  .confirm-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    font-size: 13px;
+    color: #5e6e66;
+  }
+  .confirm-row + .confirm-row { border-top: 1px dashed #e8eeeb; }
+  .confirm-row strong { color: #1e6b4f; font-size: 14px; }
+
+  .modal-footer {
+    padding: 14px 20px;
+    border-top: 1px solid #eef2f0;
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+  }
+
+  @media (max-width: 600px) {
+    .card-body { padding: 18px; }
+    .card-header { padding: 14px 18px; }
+    .form-actions { flex-direction: column-reverse; }
+    .form-actions .btn { width: 100%; }
+    .modal-footer { flex-direction: column-reverse; }
+    .modal-footer .btn { width: 100%; }
+  }
+</style>
+
+<script>
+(function () {
+  const form            = document.getElementById('addBalanceForm');
+  const amountInput     = document.getElementById('amountInput');
+  const descriptionInput= document.getElementById('descriptionInput');
+  const openBtn         = document.getElementById('openConfirmBtn');
+  const modal           = document.getElementById('confirmModal');
+  const cancelBtn       = document.getElementById('cancelConfirmBtn');
+  const confirmBtn      = document.getElementById('confirmSubmitBtn');
+  const confirmAmount   = document.getElementById('confirmAmount');
+  const confirmBalance  = document.getElementById('confirmNewBalance');
+
+  const currentBalance  = parseFloat("{{ wallet.balance|default:'0'|floatformat:2 }}") || 0;
+
+  function formatMoney(n) {
+    return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function validate() {
+    const val = parseFloat(amountInput.value);
+    if (isNaN(val) || val <= 0) {
+      amountInput.focus();
+      amountInput.style.borderColor = '#c0392b';
+      return false;
+    }
+    amountInput.style.borderColor = '';
+    return true;
+  }
+
+  openBtn.addEventListener('click', function () {
+    if (!validate()) return;
+
+    const amount = parseFloat(amountInput.value);
+    confirmAmount.textContent  = formatMoney(amount);
+    confirmBalance.textContent = formatMoney(currentBalance + amount);
+
+    modal.classList.add('show');
+    modal.setAttribute('aria-hidden', 'false');
+  });
+
+  function closeModal() {
+    modal.classList.remove('show');
+    modal.setAttribute('aria-hidden', 'true');
+  }
+  cancelBtn.addEventListener('click', closeModal);
+  modal.addEventListener('click', function (e) {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && modal.classList.contains('show')) closeModal();
+  });
+
+  confirmBtn.addEventListener('click', function () {
+    confirmBtn.disabled = true;
+    confirmBtn.innerHTML = '<i class="bi bi-hourglass-split"></i> جاري الحفظ...';
+    form.submit();
+  });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    openBtn.click();
+  });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,537 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% load static %}
+
+{% block title %}تسديدات الموردين{% endblock %}
+{% block page_title %}تسديدات الموردين{% endblock %}
+{% block page_title_breadcrumb %}تسديدات الموردين{% endblock %}
+{% block nav_suppliers %}active{% endblock %}
+
+{% block content %}
+<div class="payments-page">
+
+  <div class="page-header">
+    <div class="page-header-left">
+      <h2 class="page-title">تسديدات الموردين</h2>
+    </div>
+    <div class="page-header-actions">
+      <a href="{% url 'supplier_list' %}" class="btn btn-outline">
+        <i class="bi bi-truck"></i>
+        <span class="btn-text">الموردون</span>
+      </a>
+      <a href="{% url 'supplier_payment_create' %}" class="btn btn-primary">
+        <i class="bi bi-plus-lg"></i>
+        <span class="btn-text">تسديد جديد</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="filter-card">
+    <form method="get" class="filter-form">
+      <div class="form-group">
+        <label class="form-label">البحث</label>
+        <input type="text" name="q" value="{{ filters.q }}" placeholder="بحث..." class="form-control">
+      </div>
+      <div class="form-group">
+        <label class="form-label">المورد</label>
+        <select name="supplier" class="form-control">
+          <option value="">كل الموردين</option>
+          {% for s in suppliers %}
+          <option value="{{ s.id }}" {% if filters.supplier == s.id|stringformat:"s" %}selected{% endif %}>{{ s.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">المحفظة</label>
+        <select name="wallet" class="form-control">
+          <option value="">كل المحافظ</option>
+          {% for w in wallets %}
+          <option value="{{ w.id }}" {% if filters.wallet == w.id|stringformat:"s" %}selected{% endif %}>{{ w.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">من تاريخ</label>
+        <input type="date" name="date_from" value="{{ filters.date_from }}" class="form-control">
+      </div>
+      <div class="form-group">
+        <label class="form-label">إلى تاريخ</label>
+        <input type="date" name="date_to" value="{{ filters.date_to }}" class="form-control">
+      </div>
+      <div class="filter-actions">
+        <button class="btn btn-primary" type="submit">
+          <i class="bi bi-funnel"></i> تصفية
+        </button>
+        <a href="{% url 'supplier_payment_list' %}" class="btn btn-outline">
+          <i class="bi bi-arrow-counterclockwise"></i> إعادة تعيين
+        </a>
+      </div>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title">كل التسديدات</span>
+        <span class="badge badge-primary">{{ page_obj.paginator.count }}</span>
+      </div>
+      <div class="card-header-right">
+        <span class="total-inline">
+          <span class="total-inline-label">إجمالي المسدد:</span>
+          <span class="total-inline-value">{{ totals.total_paid|default:0|floatformat:2|intcomma }} د.ل</span>
+        </span>
+      </div>
+    </div>
+
+    <div class="card-body" style="padding:0;">
+
+      <div class="mobile-payments-view">
+        {% for p in page_obj %}
+        <div class="payment-card-mobile">
+          <div class="payment-card-header">
+            <div class="payment-card-info">
+              <div class="payment-card-receipt">{{ p.receipt_number }}</div>
+              <div class="payment-card-supplier">{{ p.supplier.name }}</div>
+              <div class="payment-card-meta">
+                <span class="payment-card-date" dir="ltr">{{ p.payment_date|date:"Y-m-d H:i" }}</span>
+                {% if p.wallet %}<span class="badge badge-info">{{ p.wallet.name }}</span>{% endif %}
+              </div>
+            </div>
+            <div class="payment-card-amount">{{ p.amount|floatformat:2|intcomma }} د.ل</div>
+          </div>
+          <div class="payment-card-actions">
+            <a href="{% url 'supplier_payment_delete' p.pk %}" class="btn btn-outline btn-sm btn-danger-outline"
+               data-confirm="هل أنت متأكد من حذف هذا التسديد؟">
+              <i class="bi bi-trash"></i> حذف
+            </a>
+          </div>
+        </div>
+        {% empty %}
+        <div class="empty-state">
+          <div class="empty-icon"><i class="bi bi-cash-stack"></i></div>
+          <h5>لا توجد تسديدات</h5>
+          <p class="text-muted" style="font-size:14px;">ابدأ بتسديد جديد</p>
+          <a href="{% url 'supplier_payment_create' %}" class="btn btn-primary mt-3">تسديد جديد</a>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="desktop-payments-view payments-table-wrap">
+        <table class="erp-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>رقم الإيصال</th>
+              <th>المورد</th>
+              <th>التاريخ</th>
+              <th>المبلغ</th>
+              <th>المحفظة</th>
+              <th>بواسطة</th>
+              <th>الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in page_obj %}
+            <tr>
+              <td>{{ forloop.counter0|add:page_obj.start_index }}</td>
+              <td>
+                <div class="fw-bold">{{ p.receipt_number }}</div>
+              </td>
+              <td>
+                <a href="{% url 'supplier_detail' p.supplier.pk %}" class="link">{{ p.supplier.name }}</a>
+              </td>
+              <td>
+                <span class="date-value" dir="ltr">{{ p.payment_date|date:"Y-m-d H:i" }}</span>
+              </td>
+              <td>
+                <span class="amount-value">{{ p.amount|floatformat:2|intcomma }} د.ل</span>
+              </td>
+              <td>
+                {% if p.wallet %}
+                <span class="badge badge-info">{{ p.wallet.name }}</span>
+                {% else %}
+                <span class="text-muted">—</span>
+                {% endif %}
+              </td>
+              <td>
+                <span class="user-cell">
+                  <i class="bi bi-person-circle"></i>
+                  {{ p.created_by.get_full_name|default:p.created_by.username|default:"—" }}
+                </span>
+              </td>
+              <td>
+                <div class="action-buttons">
+                  <a href="{% url 'supplier_payment_delete' p.pk %}" class="btn btn-outline btn-sm btn-danger-outline"
+                     data-confirm="هل أنت متأكد من حذف هذا التسديد؟">
+                    <i class="bi bi-trash"></i> حذف
+                  </a>
+                </div>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="8">
+                <div class="empty-state">
+                  <div class="empty-icon"><i class="bi bi-cash-stack"></i></div>
+                  <h5>لا توجد تسديدات</h5>
+                  <p class="text-muted" style="font-size:14px;">ابدأ بتسديد جديد</p>
+                  <a href="{% url 'supplier_payment_create' %}" class="btn btn-primary mt-3">تسديد جديد</a>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    {% if page_obj.has_other_pages %}
+    <div class="pagination-container">
+      <nav>
+        <ul class="pagination">
+          {% if page_obj.has_previous %}
+          <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ filters.q }}&supplier={{ filters.supplier }}&wallet={{ filters.wallet }}&date_from={{ filters.date_from }}&date_to={{ filters.date_to }}">السابق</a>
+          </li>
+          {% else %}
+          <li class="page-item disabled"><span class="page-link">السابق</span></li>
+          {% endif %}
+          <li class="page-item active"><span class="page-link">{{ page_obj.number }}</span></li>
+          {% if page_obj.has_next %}
+          <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ filters.q }}&supplier={{ filters.supplier }}&wallet={{ filters.wallet }}&date_from={{ filters.date_from }}&date_to={{ filters.date_to }}">التالي</a>
+          </li>
+          {% else %}
+          <li class="page-item disabled"><span class="page-link">التالي</span></li>
+          {% endif %}
+        </ul>
+      </nav>
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+
+<style>
+  .payments-page { width: 100%; }
+
+  .page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .page-title { font-size: 20px; font-weight: 800; color: #123D32; margin: 0; }
+  .page-header-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .filter-card {
+    background: #fff;
+    border: 1px solid #e8eeeb;
+    border-radius: 16px;
+    padding: 18px 20px;
+    box-shadow: 0 2px 10px rgba(18, 61, 50, 0.05);
+    margin-bottom: 20px;
+  }
+  .filter-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: flex-end;
+  }
+  .filter-form .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+    min-width: 140px;
+  }
+  .filter-form .form-label { font-size: 12px; font-weight: 600; color: #5e6e66; }
+  .filter-form .form-control {
+    width: 100%;
+    padding: 10px 12px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 13px;
+    color: #2d3a34;
+    background: #f7faf9;
+    border: 1.5px solid #e8eeeb;
+    border-radius: 10px;
+    transition: all 0.2s;
+  }
+  .filter-form .form-control:focus {
+    outline: none;
+    border-color: #26966F;
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(38, 150, 111, 0.12);
+  }
+  .filter-actions { display: flex; gap: 8px; align-items: flex-end; }
+  .filter-actions .btn { height: 42px; padding: 0 20px; font-size: 13px; }
+
+  .card {
+    background: #fff;
+    border-radius: 16px;
+    border: 1px solid #e8eeeb;
+    box-shadow: 0 2px 12px rgba(18, 61, 50, 0.06);
+    overflow: hidden;
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 20px 24px;
+    background: #fff;
+    border-bottom: 1px solid #eef2f0;
+  }
+  .card-header-left { display: flex; align-items: center; gap: 10px; }
+  .card-title { font-size: 17px; font-weight: 700; color: #123D32; margin: 0; }
+
+  .total-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #e6f7ef;
+    border: 1px solid #c6ecda;
+    border-radius: 10px;
+    padding: 8px 14px;
+  }
+  .total-inline-label { font-size: 12px; font-weight: 600; color: #1e6b4f; }
+  .total-inline-value { font-size: 15px; font-weight: 800; color: #1e6b4f; }
+
+  .badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 26px; height: 24px; padding: 0 10px;
+    font-size: 12px; font-weight: 700; border-radius: 999px;
+    white-space: nowrap;
+  }
+  .badge-primary { background: #e6f7ef; color: #1e6b4f; border: 1px solid #c6ecda; }
+  .badge-info { background: #e8f1fb; color: #1e5b8b; border: 1px solid #c2dcf2; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 8px;
+    height: 42px; padding: 0 20px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 14px; font-weight: 700;
+    border-radius: 12px;
+    border: none; cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #26966F 0%, #1e6b4f 100%);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(38, 150, 111, 0.28);
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(38, 150, 111, 0.4); color: #fff; }
+  .btn-outline { background: transparent; color: #5e6e66; border: 1.5px solid #e8eeeb; }
+  .btn-outline:hover { background: #f1f4f2; color: #123D32; border-color: #c8d2cd; }
+  .btn-sm { height: 36px; padding: 0 14px; font-size: 13px; }
+  .btn-danger-outline { color: #c0392b; border-color: #f5c6c6; }
+  .btn-danger-outline:hover { background: #fdecec; color: #c0392b; border-color: #f5c6c6; }
+
+  .erp-table { width: 100%; border-collapse: collapse; }
+  .erp-table thead th {
+    text-align: right; padding: 14px 18px;
+    background: #f1f4f2;
+    font-size: 13px; font-weight: 700;
+    color: #5e6e66;
+    border-bottom: 1px solid #e0e6e3;
+    white-space: nowrap;
+  }
+  .erp-table tbody td {
+    padding: 14px 18px;
+    font-size: 14px; color: #2d3a34;
+    border-bottom: 1px solid #f1f4f2;
+    vertical-align: middle;
+  }
+  .erp-table tbody tr:last-child td { border-bottom: none; }
+  .erp-table tbody tr:hover { background: #f0faf5; }
+
+  .payments-table-wrap { width: 100%; overflow: visible; }
+  .payments-table-wrap .erp-table { width: 100%; table-layout: fixed; }
+  .payments-table-wrap .erp-table thead th,
+  .payments-table-wrap .erp-table tbody td {
+    padding: 12px 8px;
+    white-space: normal;
+    word-break: break-word;
+  }
+  .payments-table-wrap .erp-table th:last-child,
+  .payments-table-wrap .erp-table td:last-child {
+    width: 90px;
+    text-align: center;
+  }
+
+  .action-buttons {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .action-buttons .btn-sm { padding: 0 10px; height: 34px; font-size: 12px; }
+
+  .fw-bold { font-weight: 700; color: #123D32; }
+  .text-muted { color: #8a9a93; }
+  .link { color: #1e5b8b; font-weight: 700; text-decoration: none; }
+  .link:hover { text-decoration: underline; }
+  .amount-value { font-weight: 800; font-size: 14px; color: #16a34a; white-space: nowrap; }
+  .date-value { font-size: 13px; color: #5e6e66; white-space: nowrap; }
+  .user-cell {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: #2d3a34;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .user-cell i { font-size: 14px; color: #26966F; }
+
+  .mobile-payments-view { display: none; padding: 12px; gap: 12px; flex-direction: column; }
+
+  .payment-card-mobile {
+    background: #fff;
+    border: 1px solid #e8eeeb;
+    border-radius: 12px;
+    padding: 14px 16px;
+    transition: all 0.2s;
+  }
+  .payment-card-mobile:hover {
+    border-color: #26966F;
+    box-shadow: 0 2px 8px rgba(18, 61, 50, 0.08);
+  }
+  .payment-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .payment-card-info { flex: 1; min-width: 0; }
+  .payment-card-receipt {
+    font-weight: 700;
+    font-size: 15px;
+    color: #123D32;
+    margin-bottom: 4px;
+  }
+  .payment-card-supplier {
+    font-size: 13px;
+    color: #5e6e66;
+    margin-bottom: 6px;
+  }
+  .payment-card-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .payment-card-date { font-size: 12px; color: #5e6e66; }
+  .payment-card-amount {
+    font-weight: 800;
+    font-size: 16px;
+    color: #16a34a;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .payment-card-actions {
+    display: flex;
+    gap: 8px;
+    border-top: 1px solid #f1f4f2;
+    padding-top: 12px;
+    justify-content: flex-end;
+  }
+  .payment-card-actions .btn { flex: 1; }
+
+  .empty-state { text-align: center; padding: 40px 20px; }
+  .empty-icon { font-size: 48px; margin-bottom: 12px; color: #c8d2cd; }
+  .empty-state h5 { font-size: 18px; color: #123D32; margin-bottom: 4px; font-weight: 700; }
+
+  .pagination-container {
+    display: flex;
+    justify-content: center;
+    padding: 18px 0;
+    border-top: 1px solid #eef2f0;
+  }
+  .pagination {
+    display: flex;
+    gap: 6px;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .pagination .page-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 38px;
+    height: 38px;
+    padding: 0 14px;
+    border: 1.5px solid #e8eeeb;
+    border-radius: 10px;
+    color: #5e6e66;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    transition: all 0.2s;
+    background: #fff;
+  }
+  .pagination .page-link:hover {
+    background: #f1f4f2;
+    border-color: #26966F;
+    color: #1e6b4f;
+  }
+  .pagination .active .page-link {
+    background: linear-gradient(135deg, #26966F 0%, #1e6b4f 100%);
+    color: #fff;
+    border-color: transparent;
+  }
+  .pagination .disabled .page-link { opacity: 0.5; cursor: not-allowed; }
+
+  @media (max-width: 768px) {
+    .desktop-payments-view { display: none !important; }
+    .mobile-payments-view { display: flex !important; }
+
+    .page-header { flex-direction: column; align-items: stretch; }
+    .page-header-actions { justify-content: stretch; }
+    .page-header-actions .btn { flex: 1; }
+
+    .filter-form { flex-direction: column; align-items: stretch; }
+    .filter-form .form-group { min-width: unset; }
+    .filter-actions { flex-direction: column; }
+    .filter-actions .btn { width: 100%; }
+
+    .card-header {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 12px;
+      padding: 16px 18px;
+    }
+    .total-inline { align-self: flex-start; }
+  }
+
+  @media (max-width: 480px) {
+    .page-title { font-size: 17px; }
+    .card-header { padding: 14px 16px; }
+    .card-title { font-size: 15px; }
+  }
+
+  @media (min-width: 769px) {
+    .desktop-payments-view { display: block !important; }
+    .mobile-payments-view { display: none !important; }
+  }
+</style>
+
+<script>
+(function () {
+  document.addEventListener('click', function (e) {
+    const el = e.target.closest('[data-confirm]');
+    if (el && !confirm(el.getAttribute('data-confirm'))) {
+      e.preventDefault();
+    }
+  });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,185 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block page_title_breadcrumb %}حركة مالية{% endblock %}
+{% block nav_treasury %}active{% endblock %}
+
+{% block content %}
+<div class="form-page">
+  <div class="card" style="max-width:640px;">
+
+    <div class="wallet-summary">
+      <div class="wallet-summary-icon {% if wallet.kind == 'cash' %}cash{% else %}bank{% endif %}">
+        <i class="bi {% if wallet.kind == 'cash' %}bi-cash-stack{% else %}bi-bank{% endif %}"></i>
+      </div>
+      <div class="wallet-summary-info">
+        <div class="wallet-summary-name">{{ wallet.name }}</div>
+        <div class="wallet-summary-kind">{{ wallet.get_kind_display }}</div>
+      </div>
+      <div class="wallet-summary-balance">
+        <div class="wallet-summary-balance-label">الرصيد الحالي</div>
+        <div class="wallet-summary-balance-value">{{ wallet.balance|floatformat:2 }}</div>
+      </div>
+    </div>
+
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title">إضافة / خصم رصيد</span>
+      </div>
+    </div>
+
+    <div class="card-body">
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+
+        <div class="form-group">
+          <label class="form-label">نوع العملية *</label>
+          {{ form.transaction_type }}
+          {% for e in form.transaction_type.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">المبلغ *</label>
+          {{ form.amount }}
+          {% for e in form.amount.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">الوصف / البيان</label>
+          {{ form.description }}
+          {% for e in form.description.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+        </div>
+
+        {% if form.non_field_errors %}
+        <div class="alert alert-danger">
+          {% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-check-lg"></i> تنفيذ العملية
+          </button>
+          <a href="{% url 'treasury_overview' %}" class="btn btn-outline">إلغاء</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<style>
+  .form-page { width: 100%; }
+  .card {
+    background: #fff;
+    border-radius: 16px;
+    border: 1px solid #e8eeeb;
+    box-shadow: 0 2px 12px rgba(18, 61, 50, 0.06);
+    overflow: hidden;
+  }
+
+  .wallet-summary {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px 22px;
+    background: linear-gradient(135deg, #f0faf5 0%, #e6f7ef 100%);
+    border-bottom: 1px solid #c6ecda;
+  }
+  .wallet-summary-icon {
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+  .wallet-summary-icon.cash { background: #fff; color: #26966F; }
+  .wallet-summary-icon.bank { background: #fff; color: #1e5b8b; }
+
+  .wallet-summary-info { flex: 1; min-width: 0; }
+  .wallet-summary-name { font-weight: 700; font-size: 16px; color: #123D32; }
+  .wallet-summary-kind { font-size: 12px; color: #5e6e66; margin-top: 2px; }
+
+  .wallet-summary-balance { text-align: left; flex-shrink: 0; }
+  .wallet-summary-balance-label { font-size: 11px; color: #5e6e66; font-weight: 500; }
+  .wallet-summary-balance-value { font-size: 20px; font-weight: 800; color: #123D32; }
+
+  .card-header {
+    padding: 18px 24px;
+    border-bottom: 1px solid #eef2f0;
+  }
+  .card-title { font-size: 17px; font-weight: 700; color: #123D32; }
+  .card-body { padding: 24px; }
+
+  .form-group { margin-bottom: 18px; }
+  .form-label {
+    display: block;
+    font-size: 13px; font-weight: 600;
+    color: #2d3a34;
+    margin-bottom: 6px;
+  }
+  .form-control {
+    width: 100%;
+    padding: 11px 14px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 14px;
+    color: #2d3a34;
+    background: #f7faf9;
+    border: 1.5px solid #e8eeeb;
+    border-radius: 10px;
+    transition: all 0.2s;
+  }
+  .form-control:focus {
+    outline: none;
+    border-color: #26966F;
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(38, 150, 111, 0.12);
+  }
+  .form-error { color: #c0392b; font-size: 12px; margin-top: 4px; }
+
+  .form-actions {
+    display: flex; gap: 10px;
+    margin-top: 22px; padding-top: 18px;
+    border-top: 1px solid #f1f4f2;
+  }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 8px;
+    height: 42px; padding: 0 20px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 14px; font-weight: 700;
+    border-radius: 12px;
+    border: none; cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #26966F 0%, #1e6b4f 100%);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(38, 150, 111, 0.28);
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(38, 150, 111, 0.4); color: #fff; }
+  .btn-outline { background: transparent; color: #5e6e66; border: 1.5px solid #e8eeeb; }
+  .btn-outline:hover { background: #f1f4f2; color: #123D32; }
+
+  .alert {
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    margin-bottom: 14px;
+  }
+  .alert-danger { background: #fdecec; color: #c0392b; border: 1px solid #f5c6c6; }
+
+  @media (max-width: 600px) {
+    .wallet-summary { flex-wrap: wrap; padding: 14px 16px; }
+    .wallet-summary-balance { width: 100%; text-align: right; margin-top: 8px; padding-top: 8px; border-top: 1px dashed #c6ecda; }
+    .card-body { padding: 18px; }
+    .card-header { padding: 14px 18px; }
+    .form-actions { flex-direction: column-reverse; }
+    .form-actions .btn { width: 100%; }
+  }
+</style>
+{% endblock %}
