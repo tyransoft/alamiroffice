@@ -941,6 +941,9 @@ def payment_create(request, customer_id):
 
                 if payment.wallet.currency == 'USD':
                     customer.usd_debt_balance -= payment.amount
+                elif payment.wallet.currency == 'EUR':
+                    customer.eur_debt_balance -= payment.amount
+
                 else:
                     customer.lyd_debt_balance -= payment.amount
                 customer.save()
@@ -978,6 +981,14 @@ def payment_create(request, customer_id):
     })
 
 
+def _debt_field(currency):
+    if currency == 'USD':
+        return 'usd_debt_balance'
+    if currency == 'EUR':
+        return 'eur_debt_balance'
+    return 'lyd_debt_balance'
+
+
 @login_required
 def payment_update(request, pk):
     payment = get_object_or_404(
@@ -987,7 +998,7 @@ def payment_update(request, pk):
     old_amount = payment.amount
     old_wallet = payment.wallet
     old_currency = old_wallet.currency
-    old_field = 'usd_debt_balance' if old_currency == 'USD' else 'lyd_debt_balance'
+    old_field = _debt_field(old_currency)
 
     if request.method == 'POST':
         form = CustomerPaymentForm(request.POST, instance=payment, customer=customer)
@@ -999,21 +1010,29 @@ def payment_update(request, pk):
                 new_amount = new_payment.amount
                 new_wallet = new_payment.wallet
                 new_currency = new_wallet.currency
-                new_field = 'usd_debt_balance' if new_currency == 'USD' else 'lyd_debt_balance'
+                new_field = _debt_field(new_currency)
 
-                setattr(customer, old_field, getattr(customer, old_field) + old_amount)
+                setattr(
+                    customer,
+                    old_field,
+                    (getattr(customer, old_field) or Decimal('0')) + old_amount
+                )
 
-                setattr(customer, new_field, getattr(customer, new_field) - new_amount)
+                setattr(
+                    customer,
+                    new_field,
+                    (getattr(customer, new_field) or Decimal('0')) - new_amount
+                )
                 customer.save()
 
                 if old_wallet.id == new_wallet.id:
                     diff = new_amount - old_amount
-                    new_wallet.balance += diff
+                    new_wallet.balance = (new_wallet.balance or Decimal('0')) + diff
                     new_wallet.save(update_fields=['balance'])
                 else:
-                    old_wallet.balance -= old_amount
+                    old_wallet.balance = (old_wallet.balance or Decimal('0')) - old_amount
                     old_wallet.save(update_fields=['balance'])
-                    new_wallet.balance += new_amount
+                    new_wallet.balance = (new_wallet.balance or Decimal('0')) + new_amount
                     new_wallet.save(update_fields=['balance'])
 
                 linked_tx = FinancialTransaction.objects.filter(
@@ -1037,7 +1056,7 @@ def payment_update(request, pk):
                     )
 
             messages.success(request, 'تم تحديث الدفعة بنجاح.')
-            log(request.user,f' تعديل الدفعة ذات رقم الايصال :{payment.receipt_number} ')
+            log(request.user, f' تعديل الدفعة ذات رقم الايصال :{payment.receipt_number} ')
             return redirect('payment_receipt_print', pk=payment.pk)
     else:
         form = CustomerPaymentForm(instance=payment, customer=customer)
@@ -1057,23 +1076,25 @@ def payment_delete(request, pk):
     wallet = payment.wallet
 
     with transaction.atomic():
-        wallet.balance -= payment.amount
+        wallet.balance = (wallet.balance or Decimal('0')) - payment.amount
         wallet.save(update_fields=['balance'])
 
-        if wallet.currency == 'USD':
-            customer.usd_debt_balance += payment.amount
-        
-        elif wallet.currency == 'EUR':
-            customer.eur_debt_balance += payment.amount
-
-        else:
-            customer.lyd_debt_balance += payment.amount
+        field = _debt_field(wallet.currency)
+        setattr(
+            customer,
+            field,
+            (getattr(customer, field) or Decimal('0')) + payment.amount
+        )
         customer.save()
 
         FinancialTransaction.objects.filter(
             description__icontains=f'إيصال #{payment.receipt_number}'
         ).delete()
-        log(request.user,f' حذف الدفعة للعميل  :{payment.customer} بقيمة {payment.amount} {payment.wallet.currency}')
+
+        log(
+            request.user,
+            f' حذف الدفعة للعميل :{payment.customer} بقيمة {payment.amount} {payment.wallet.currency}'
+        )
         payment.delete()
 
     messages.success(request, 'تم حذف الدفعة، وإرجاع المبلغ إلى دين العميل وخصمه من المحفظة.')
