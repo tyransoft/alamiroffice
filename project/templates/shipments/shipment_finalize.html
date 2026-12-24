@@ -38,11 +38,11 @@
           <div class="info-value">{{ expenses_count }}</div>
         </div>
         <div class="info-item highlight">
-          <div class="info-label"> إجمالي مصاريف الشحنة (شامل العمولة)</div>
+          <div class="info-label">  مصاريف  (شامل العمولة)</div>
           <div class="info-value primary">{{ expenses_base|floatformat:2|intcomma }} د.ل</div>
         </div>
         <div class="info-item">
-          <div class="info-label"> المستحق (بدون عمولة)</div>
+          <div class="info-label"> المصاريف (بدون عمولة)</div>
           <div class="info-value">{{ expenses_due|floatformat:2|intcomma }} د.ل</div>
         </div>
         <div class="info-item">
@@ -106,10 +106,7 @@
             <label class="form-label">سعر الصرف</label>
             {{ form.exchange_rate }}
             {% for e in form.exchange_rate.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
-            <div class="form-hint" id="exchange_hint" style="display:none;">
-              سعر الصرف = كم دينار لكل 1 وحدة من العملة الأجنبية.
-              القيمة الأجنبية = القيمة بالدينار ÷ سعر الصرف.
-            </div>
+            <
           </div>
 
           <div class="form-group">
@@ -123,7 +120,7 @@
         <div class="preview-box" style="margin-top:24px;">
           <div class="preview-grid">
             <div class="preview-item">
-              <span class="preview-label">أساس النسبة (مصاريف شاملة العمولة)</span>
+              <span class="preview-label">اجمالي المصاريف</span>
               <strong class="preview-value" id="pv_base">{{ expenses_base|floatformat:2|intcomma }} د.ل</strong>
             </div>
             <div class="preview-item">
@@ -156,7 +153,7 @@
         <div class="form-actions">
           <button type="submit" class="btn btn-primary">
             <i class="bi bi-check2-circle"></i>
-            إنهاء الشحنة وحفظ الأتعاب
+            إنهاء   
           </button>
           <a href="{% url 'shipment_detail' shipment.pk %}" class="btn btn-outline">إلغاء</a>
         </div>
