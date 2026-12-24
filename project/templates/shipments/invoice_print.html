@@ -388,13 +388,7 @@
       <td class="value">{{ grand_total_expenses_foreign|floatformat:2|intcomma }} {{ currency }}</td>
       {% endif %}
     </tr>
-    <tr>
-      <td class="label">{% if lang == 'ar' %}إجمالي العمولات{% elif lang == 'en' %}Total Commission{% else %}Toplam Komisyon{% endif %}</td>
-      <td class="value">{{ grand_total_commission|floatformat:2|intcomma }} LYD</td>
-      {% if is_foreign_currency %}
-      <td class="value">{{ grand_total_commission_foreign|floatformat:2|intcomma }} {{ currency }}</td>
-      {% endif %}
-    </tr>
+  
     <tr>
       <td class="label">{% if lang == 'ar' %}الأتعاب{% elif lang == 'en' %}Fees{% else %}Ücretler{% endif %}</td>
       <td class="value">{{ fee_amount|floatformat:2|intcomma }} LYD</td>

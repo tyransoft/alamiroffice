@@ -1950,12 +1950,11 @@ def shipment_file_submit_declaration_view(request, pk):
         },
     )
 
-
 def _compute_preview(shipment, expenses_base):
-    fee_type = shipment.fee_type
+    fee_type = shipment.fee_type or 'fixed'
     fixed_fee = _dec(shipment.fixed_fee)
     percentage = _dec(shipment.fee_percentage)
-    currency = shipment.currency
+    currency = shipment.currency or 'LYD'
     rate = _dec(shipment.exchange_rate)
 
     percentage_value = Decimal('0')
@@ -1972,38 +1971,29 @@ def _compute_preview(shipment, expenses_base):
 
     grand_total_lyd = base_fee + expenses_base
 
-    fee_amount = base_fee
-    grand_total_converted = grand_total_lyd
     usd_total = Decimal('0')
     eur_total = Decimal('0')
-
     if currency == 'USD' and rate > 0:
-        fee_amount = (base_fee * rate).quantize(Decimal('0.01'))
-        grand_total_converted = (grand_total_lyd * rate).quantize(Decimal('0.01'))
-        usd_total = grand_total_lyd.quantize(Decimal('0.01'))
+        usd_total = (grand_total_lyd / rate).quantize(Decimal('0.01'))
     elif currency == 'EUR' and rate > 0:
-        fee_amount = (base_fee * rate).quantize(Decimal('0.01'))
-        grand_total_converted = (grand_total_lyd * rate).quantize(Decimal('0.01'))
-        eur_total = grand_total_lyd.quantize(Decimal('0.01'))
-    else:
-        fee_amount = base_fee.quantize(Decimal('0.01'))
-        grand_total_converted = grand_total_lyd.quantize(Decimal('0.01'))
+        eur_total = (grand_total_lyd / rate).quantize(Decimal('0.01'))
 
     return {
         'percentage_value': percentage_value,
         'base_fee': base_fee,
-        'fee_amount': fee_amount,
-        'grand_total_lyd': grand_total_lyd,
-        'grand_total_converted': grand_total_converted,
+        'fee_amount': base_fee.quantize(Decimal('0.01')),
+        'grand_total_converted': grand_total_lyd.quantize(Decimal('0.01')),  # ← بالدينار
         'usd_total': usd_total,
         'eur_total': eur_total,
     }
+
+
 
 @login_required
 @transaction.atomic
 def shipment_finalize(request, pk):
     shipment = get_object_or_404(ShipmentFile, pk=pk)
-    customer = get_object_or_404(Customer,pk=shipment.customer.pk)
+    customer = get_object_or_404(Customer, pk=shipment.customer.pk)
     expenses_qs = ShipmentExpense.objects.filter(shipment=shipment)
     expenses_base = _dec(
         expenses_qs.aggregate(s=Sum('total_amount'))['s']
@@ -2041,33 +2031,22 @@ def shipment_finalize(request, pk):
                     base_fee = fixed_fee + percentage_value
 
                 grand_total_lyd = base_fee + expenses_base
+                fee_amount = base_fee.quantize(Decimal('0.01'))
+                total_lyd = grand_total_lyd.quantize(Decimal('0.01'))
+
+                usd_total = Decimal('0.00')
+                eur_total = Decimal('0.00')
 
                 if currency == 'USD':
                     if rate <= 0:
                         form.add_error('exchange_rate', 'سعر الصرف مطلوب للدولار.')
                         raise ValueError('سعر الصرف مطلوب للدولار.')
-                    fee_amount = (base_fee * rate).quantize(Decimal('0.01'))
-                    grand_total_converted = (grand_total_lyd * rate).quantize(Decimal('0.01'))
-                    usd_total = grand_total_lyd.quantize(Decimal('0.01'))
-                    eur_total = Decimal('0')
-                    total_lyd = grand_total_converted
-
+                    usd_total = (grand_total_lyd / rate).quantize(Decimal('0.01'))
                 elif currency == 'EUR':
                     if rate <= 0:
                         form.add_error('exchange_rate', 'سعر الصرف مطلوب لليورو.')
                         raise ValueError('سعر الصرف مطلوب لليورو.')
-                    fee_amount = (base_fee * rate).quantize(Decimal('0.01'))
-                    grand_total_converted = (grand_total_lyd * rate).quantize(Decimal('0.01'))
-                    eur_total = grand_total_lyd.quantize(Decimal('0.01'))
-                    usd_total = Decimal('0')
-                    total_lyd = grand_total_converted
-
-                else:  
-                    fee_amount = base_fee.quantize(Decimal('0.01'))
-                    grand_total_converted = grand_total_lyd.quantize(Decimal('0.01'))
-                    usd_total = Decimal('0')
-                    eur_total = Decimal('0')
-                    total_lyd = grand_total_converted
+                    eur_total = (grand_total_lyd / rate).quantize(Decimal('0.01'))
 
                 shipment.fee_amount = fee_amount
                 shipment.total_invoice_amount = total_lyd
@@ -2075,13 +2054,15 @@ def shipment_finalize(request, pk):
                 shipment.eur_total_invoice_amount = eur_total
 
                 ZERO = Decimal('0.00')
+                if currency == 'USD':
+                    customer.usd_debt_balance = (customer.usd_debt_balance or ZERO) + usd_total
+                elif currency == 'EUR':
+                    customer.eur_debt_balance = (customer.eur_debt_balance or ZERO) + eur_total
+                else:
+                    customer.lyd_debt_balance = (customer.lyd_debt_balance or ZERO) + total_lyd
 
-                customer.lyd_debt_balance = (customer.lyd_debt_balance or ZERO) + (shipment.total_invoice_amount or ZERO)
-                customer.usd_debt_balance = (customer.usd_debt_balance or ZERO) + (shipment.usd_total_invoice_amount or ZERO)
-                customer.eur_debt_balance = (customer.eur_debt_balance or ZERO) + (shipment.eur_total_invoice_amount or ZERO)
-                
                 customer.save(update_fields=['lyd_debt_balance', 'usd_debt_balance', 'eur_debt_balance'])
- 
+
                 shipment.current_stage = ShipmentFile.Stage.COMPLETED
                 shipment.status = ShipmentFile.FileStatus.CLOSED
                 if not shipment.closed_at:
@@ -2089,18 +2070,18 @@ def shipment_finalize(request, pk):
 
                 shipment.save()
 
-
                 messages.success(
                     request,
                     f'تم إنهاء الشحنة «{shipment.file_number}» بنجاح. '
-                    f'الأتعاب: {fee_amount} {currency} — '
-                    f'إجمالي العملية: {total_lyd} د.ل.'
+                    f'الأتعاب: {fee_amount} د.ل — '
+                    f'إجمالي العملية: {total_lyd} د.ل'
+                    + (f' ({usd_total} USD)' if currency == 'USD' else '')
+                    + (f' ({eur_total} EUR)' if currency == 'EUR' else '')
                 )
                 log(request.user,
-                    f' إنهاء الشحنة «{shipment.file_number}» . '
-                    f'الأتعاب: {fee_amount} {currency} — '
-                    f'إجمالي العملية: {total_lyd} د.ل.'
-
+                    f' إنهاء الشحنة «{shipment.file_number}». '
+                    f'الأتعاب: {fee_amount} د.ل — '
+                    f'إجمالي العملية: {total_lyd} د.ل'
                     )
 
                 return redirect('shipment_detail', shipment.pk)
@@ -2127,7 +2108,7 @@ def shipment_finalize(request, pk):
         'expenses_count': expenses_count,
         'preview': preview,
     })
-
+        
 @login_required
 @transaction.atomic
 def shipment_expense_create(request, shipment_pk=None):
@@ -2410,11 +2391,10 @@ def shipment_invoice_print(request, pk):
         })
 
     grand_total_expenses = sum(r['total_amount'] for r in rows)
-    grand_total_commission = sum(r['total_commission'] for r in rows)
 
     fee_amount = _dec(shipment.fee_amount)
 
-    grand_grand_total = grand_total_expenses + grand_total_commission + fee_amount
+    grand_grand_total = grand_total_expenses  + fee_amount
 
     exchange_rate = _dec(shipment.exchange_rate)
     is_foreign_currency = shipment.currency != 'LYD'
@@ -2430,7 +2410,6 @@ def shipment_invoice_print(request, pk):
 
     fee_amount_foreign = to_foreign(fee_amount)
     grand_total_expenses_foreign = to_foreign(grand_total_expenses)
-    grand_total_commission_foreign = to_foreign(grand_total_commission)
     grand_grand_total_foreign = to_foreign(grand_grand_total)
 
     customer = shipment.customer
@@ -2444,7 +2423,6 @@ def shipment_invoice_print(request, pk):
         'shipment': shipment,
         'rows': rows,
         'grand_total_expenses': grand_total_expenses,
-        'grand_total_commission': grand_total_commission,
         'fee_amount': fee_amount,
         'grand_grand_total': grand_grand_total,
         'exchange_rate': exchange_rate,
@@ -2452,7 +2430,6 @@ def shipment_invoice_print(request, pk):
         'currency': shipment.currency,
         'fee_amount_foreign': fee_amount_foreign,
         'grand_total_expenses_foreign': grand_total_expenses_foreign,
-        'grand_total_commission_foreign': grand_total_commission_foreign,
         'grand_grand_total_foreign': grand_grand_total_foreign,
         'customer_debts': customer_debts,
         'notes': shipment.notes,

@@ -106,10 +106,12 @@
             <label class="form-label">سعر الصرف</label>
             {{ form.exchange_rate }}
             {% for e in form.exchange_rate.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+            <div class="form-hint" id="exchange_hint" style="display:none;">
+              سعر الصرف = كم دينار لكل 1 وحدة من العملة الأجنبية.
+              القيمة الأجنبية = القيمة بالدينار ÷ سعر الصرف.
+            </div>
           </div>
 
-
-          
           <div class="form-group">
             <label class="form-label">تاريخ الإغلاق</label>
             {{ form.closed_at }}
@@ -119,7 +121,6 @@
 
         <!-- ═══ المعاينة اللحظية ═══ -->
         <div class="preview-box" style="margin-top:24px;">
-          
           <div class="preview-grid">
             <div class="preview-item">
               <span class="preview-label">أساس النسبة (مصاريف شاملة العمولة)</span>
@@ -130,15 +131,15 @@
               <strong class="preview-value" id="pv_percentage_value">{{ preview.percentage_value|floatformat:2|intcomma }} د.ل</strong>
             </div>
             <div class="preview-item">
-              <span class="preview-label">الأتعاب قبل التحويل</span>
+              <span class="preview-label">الأتعاب (د.ل)</span>
               <strong class="preview-value" id="pv_base_fee">{{ preview.base_fee|floatformat:2|intcomma }} د.ل</strong>
             </div>
             <div class="preview-item highlight">
-              <span class="preview-label">الأتعاب النهائية</span>
+              <span class="preview-label">الأتعاب النهائية (د.ل)</span>
               <strong class="preview-value primary" id="pv_fee_amount">{{ preview.fee_amount|floatformat:2|intcomma }} د.ل</strong>
             </div>
             <div class="preview-item" id="pv_grand_total_item">
-              <span class="preview-label">إجمالي العملية (أتعاب + مصروفات)</span>
+              <span class="preview-label">إجمالي العملية (د.ل)</span>
               <strong class="preview-value" id="pv_grand_total">{{ preview.grand_total_converted|floatformat:2|intcomma }} د.ل</strong>
             </div>
             <div class="preview-item" id="pv_usd_item" style="display:none;">
@@ -298,15 +299,6 @@
     border-radius: 14px;
     padding: 20px;
   }
-  .preview-title {
-    margin: 0 0 16px;
-    color: #123D32;
-    font-size: 15px;
-    font-weight: 700;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
   .preview-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -420,6 +412,7 @@
   const fixedBox = document.getElementById('fixed_fee_box');
   const pctBox   = document.getElementById('fee_percentage_box');
   const rateBox  = document.getElementById('exchange_rate_box');
+  const rateHint = document.getElementById('exchange_hint');
 
   const pvPct   = document.getElementById('pv_percentage_value');
   const pvBase  = document.getElementById('pv_base_fee');
@@ -437,10 +430,12 @@
   function toggleFields(){
     const t = feeType?.value || 'fixed';
     const cur = currency?.value || 'LYD';
+    const isForeign = (cur === 'USD' || cur === 'EUR');
 
     if (fixedBox) fixedBox.style.display = (t === 'fixed' || t === 'both') ? '' : 'none';
     if (pctBox)   pctBox.style.display   = (t === 'percentage' || t === 'both') ? '' : 'none';
-    if (rateBox)  rateBox.style.display  = (cur === 'USD' || cur === 'EUR') ? '' : 'none';
+    if (rateBox)  rateBox.style.display  = isForeign ? '' : 'none';
+    if (rateHint) rateHint.style.display = isForeign ? '' : 'none';
     if (pvUsdItem) pvUsdItem.style.display = (cur === 'USD') ? '' : 'none';
     if (pvEurItem) pvEurItem.style.display = (cur === 'EUR') ? '' : 'none';
   }
@@ -452,36 +447,35 @@
     const cur = currency?.value || 'LYD';
     const rate = num(exchangeRate);
 
+    // ═══ قيمة النسبة ═══
     let pctVal = 0;
     if (t === 'percentage' || t === 'both') {
       pctVal = EXPENSES_BASE * (pct / 100);
     }
 
+    // ═══ الأتعاب بالدينار (ثابتة) ═══
     let baseFee = 0;
     if (t === 'fixed') baseFee = fixed;
     else if (t === 'percentage') baseFee = pctVal;
     else if (t === 'both') baseFee = fixed + pctVal;
 
+    // ═══ الإجمالي بالدينار (ثابت) ═══
     const grandTotalLyd = baseFee + EXPENSES_BASE;
-    let feeAmount = baseFee;
-    let grandTotal = grandTotalLyd;
+
+    // ═══ المكافئ الأجنبي = الدينار ÷ سعر الصرف ═══
     let usdTotal = 0;
     let eurTotal = 0;
-
     if (cur === 'USD' && rate > 0) {
-      feeAmount = baseFee * rate;
-      grandTotal = grandTotalLyd * rate;
-      usdTotal = grandTotalLyd;
+      usdTotal = grandTotalLyd / rate;
     } else if (cur === 'EUR' && rate > 0) {
-      feeAmount = baseFee * rate;
-      grandTotal = grandTotalLyd * rate;
-      eurTotal = grandTotalLyd;
+      eurTotal = grandTotalLyd / rate;
     }
 
+    // ═══ تحديث المعاينة ═══
     if (pvPct)   pvPct.textContent   = pctVal.toFixed(2);
     if (pvBase)  pvBase.textContent  = baseFee.toFixed(2);
-    if (pvFee)   pvFee.textContent   = feeAmount.toFixed(2);
-    if (pvGrand) pvGrand.textContent = grandTotal.toFixed(2);
+    if (pvFee)   pvFee.textContent   = baseFee.toFixed(2);
+    if (pvGrand) pvGrand.textContent = grandTotalLyd.toFixed(2);
     if (pvUsd)   pvUsd.textContent   = usdTotal.toFixed(2);
     if (pvEur)   pvEur.textContent   = eurTotal.toFixed(2);
   }
