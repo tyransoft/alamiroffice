@@ -32,19 +32,19 @@
 <div class="stats-grid">
     <div class="stat-card revenue">
       <div class="stat-icon"><i class="bi bi-cash-stack"></i></div>
-      <div class="stat-number">{{ total_revenue|floatformat:0|intcomma }}</div>
+      <div class="stat-number">{{ total_invoices_revenue|intcomma }}</div>
       <div class="stat-label">إجمالي الإيرادات</div>
     </div>
 
     <div class="stat-card expense">
       <div class="stat-icon"><i class="bi bi-wallet2"></i></div>
-      <div class="stat-number">{{ total_expenses|floatformat:0|intcomma }}</div>
+      <div class="stat-number">{{ total_expenses|intcomma }}</div>
       <div class="stat-label">إجمالي المصروفات</div>
     </div>
 
     <div class="stat-card profit {% if total_profit >= 0 %}positive{% else %}negative{% endif %}">
       <div class="stat-icon"><i class="bi bi-graph-up-arrow"></i></div>
-      <div class="stat-number">{{ total_profit|floatformat:0|intcomma }}</div>
+      <div class="stat-number">{{ total_profit|intcomma }}</div>
       <div class="stat-label">الأرباح</div>
     </div>
 
@@ -71,13 +71,13 @@
 
     <div class="stat-card success">
       <div class="stat-icon"><i class="bi bi-hand-thumbs-up"></i></div>
-      <div class="stat-number">{{ total_paid_customers|floatformat:0|intcomma }}</div>
+      <div class="stat-number">{{ total_paid_customers|intcomma }}</div>
       <div class="stat-label">تحصيلات العملاء</div>
     </div>
 
     <div class="stat-card warning">
       <div class="stat-icon"><i class="bi bi-truck"></i></div>
-      <div class="stat-number">{{ total_supplier_payments|floatformat:0|intcomma }}</div>
+      <div class="stat-number">{{ total_supplier_payments|intcomma }}</div>
       <div class="stat-label">تسديدات الموردين</div>
     </div>
   </div>
@@ -134,7 +134,7 @@
       <div class="list-row">
         <span class="rank">#{{ forloop.counter }}</span>
         <span class="list-name">{{ cat.name }}</span>
-        <span class="list-amount">{{ cat.total|floatformat:0|intcomma }} د.ل</span>
+        <span class="list-amount">{{ cat.total|intcomma }} د.ل</span>
       </div>
       {% empty %}
       <div class="empty-state"><p class="text-muted">لا توجد مصروفات في الفترة.</p></div>
@@ -168,9 +168,9 @@
             <td>{{ forloop.counter }}</td>
             <td><a href="{% url 'customer_detail' c.customer.pk %}" class="link">{{ c.customer.full_name }}</a></td>
             <td>{{ c.shipments_count }}</td>
-            <td>{{ c.revenue|floatformat:0|intcomma }}</td>
-            <td>{{ c.expenses|floatformat:0|intcomma }}</td>
-            <td class="{% if c.profit >= 0 %}green{% else %}red{% endif %}"><strong>{{ c.profit|floatformat:0|intcomma }}</strong></td>
+            <td>{{ c.revenue|intcomma }}</td>
+            <td>{{ c.expenses|intcomma }}</td>
+            <td class="{% if c.profit >= 0 %}green{% else %}red{% endif %}"><strong>{{ c.profit|intcomma }}</strong></td>
             <td>
               <span class="margin-badge {% if c.margin >= 0 %}positive{% else %}negative{% endif %}">
                 {{ c.margin|floatformat:1 }}%
@@ -212,9 +212,9 @@
             <td>{{ forloop.counter }}</td>
             <td><a href="{% url 'shipment_detail' s.shipment.pk %}" class="link">{{ s.shipment.file_number }}</a></td>
             <td>{{ s.shipment.customer.full_name }}</td>
-            <td>{{ s.revenue|floatformat:0|intcomma }}</td>
-            <td>{{ s.expenses|floatformat:0|intcomma }}</td>
-            <td class="{% if s.profit >= 0 %}green{% else %}red{% endif %}"><strong>{{ s.profit|floatformat:0|intcomma }}</strong></td>
+            <td>{{ s.revenue|intcomma }}</td>
+            <td>{{ s.expenses|intcomma }}</td>
+            <td class="{% if s.profit >= 0 %}green{% else %}red{% endif %}"><strong>{{ s.profit|intcomma }}</strong></td>
             <td>
               <span class="margin-badge {% if s.margin >= 0 %}positive{% else %}negative{% endif %}">
                 {{ s.margin|floatformat:1 }}%
@@ -506,7 +506,7 @@
   // ═══ رسم الفئات (Pie) ═══
   const catData = [
     {% for cat in top_categories %}
-      { name: "{{ cat.name|escapejs }}", value: {{ cat.total|floatformat:0 }} },
+      { name: "{{ cat.name|escapejs }}", value: {{ cat.total }} },
     {% endfor %}
   ];
 

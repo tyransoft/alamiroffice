@@ -48,7 +48,6 @@ def _parse_date(value):
         return None
 
 
-from decimal import Decimal
 
 @login_required
 def dashboard(request):
@@ -252,9 +251,6 @@ def dashboard(request):
     return render(request, 'dashboard.html', context)
 
 def _build_monthly_chart(start_date, end_date):
- 
-    from itertools import groupby
-
     shipments_rev = (
         ShipmentFile.objects
         .filter(created_at__date__gte=start_date, created_at__date__lte=end_date)
@@ -265,21 +261,12 @@ def _build_monthly_chart(start_date, end_date):
         .order_by('month')
     )
 
-    comm_rev = (
-        ShipmentExpense.objects
-        .filter(expense_date__gte=start_date, expense_date__lte=end_date)
-        .annotate(month=TruncMonth('expense_date'))
-        .values('month')
-        .annotate(total=Sum('commission'))
-        .order_by('month')
-    )
-
     ship_exp = (
         ShipmentExpense.objects
         .filter(expense_date__gte=start_date, expense_date__lte=end_date)
         .annotate(month=TruncMonth('expense_date'))
         .values('month')
-        .annotate(total=Sum('due_amount'))
+        .annotate(total=Sum('due_amount'))   # ← بدون عمولة
         .order_by('month')
     )
 
@@ -299,10 +286,6 @@ def _build_monthly_chart(start_date, end_date):
         month_map.setdefault(key, {'revenue': Decimal('0'), 'expenses': Decimal('0')})
         month_map[key]['revenue'] += _dec(row['total'])
 
-    for row in comm_rev:
-        key = row['month'].strftime('%Y-%m')
-        month_map.setdefault(key, {'revenue': Decimal('0'), 'expenses': Decimal('0')})
-        month_map[key]['revenue'] += _dec(row['total'])
 
     for row in ship_exp:
         key = row['month'].strftime('%Y-%m')
@@ -315,16 +298,11 @@ def _build_monthly_chart(start_date, end_date):
         month_map[key]['expenses'] += _dec(row['total'])
 
     months = sorted(month_map.keys())
-    labels = [m for m in months]
-    revenues = [float(month_map[m]['revenue']) for m in months]
-    expenses = [float(month_map[m]['expenses']) for m in months]
-
     return {
-        'labels': labels,
-        'revenues': revenues,
-        'expenses': expenses,
+        'labels': months,
+        'revenues': [float(month_map[m]['revenue']) for m in months],
+        'expenses': [float(month_map[m]['expenses']) for m in months],
     }
-
 
 @login_required
 def home(request):
