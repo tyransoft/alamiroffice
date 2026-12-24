@@ -49,79 +49,50 @@ def _parse_date(value):
 
 
 
+def _day_start(d):
+    """بداية اليوم كـ datetime، لتفادي فلتر __date (يرجع فارغاً في MySQL بدون جداول المناطق الزمنية)."""
+    value = datetime.combine(d, time.min)
+    return timezone.make_aware(value) if settings.USE_TZ else value
+
+
 @login_required
 def dashboard(request):
     today = timezone.localdate()
 
-    start_date = _parse_date(request.GET.get('start_date')) or today.replace(month=today.month, day=1)
-    end_date   = _parse_date(request.GET.get('end_date')) or today
+    # الافتراضي: من أول السنة إلى اليوم
+    start_date = _parse_date(request.GET.get('start_date')) or today.replace(month=1, day=1)
+    end_date = _parse_date(request.GET.get('end_date')) or today
+
+    start_dt = _day_start(start_date)
+    end_dt = _day_start(end_date + timedelta(days=1))
 
     shipments_qs = ShipmentFile.objects.filter(
-        created_at__date__gte=start_date,
-        created_at__date__lte=end_date,
+        created_at__gte=start_dt,
+        created_at__lt=end_dt,
     ).exclude(status=ShipmentFile.FileStatus.CANCELLED)
 
-    # ═══ الإيراد: من الشحنات فقط (يشمل العمولة) ═══
-    total_invoices_revenue = _dec(
-        shipments_qs.aggregate(s=Sum('total_invoice_amount'))['s']
-    )
-    total_revenue = total_invoices_revenue
+    shipments = list(shipments_qs.select_related('customer'))
 
-    # ═══ مصروفات الشحنات (بدون عمولة) ═══
-    expenses_ship_qs = ShipmentExpense.objects.filter(
-        expense_date__gte=start_date,
-        expense_date__lte=end_date,
-        shipment__in=shipments_qs,
-    )
+    # ═══ الإيرادات: من الشحنات ═══
+    total_revenue = sum((_dec(s.total_invoice_amount) for s in shipments), Decimal('0'))
 
-    # مجموع (total_amount - commission) لكل مصروف شحنة
-    ship_exp_no_comm = _dec(
-        expenses_ship_qs.aggregate(
-            s=Sum('total_amount') - Sum('commission')
-        )['s']
-    )
-    # ملاحظة: إذا كان total_amount لا يشمل العمولة، استخدم Sum('total_amount') فقط
-    # وإذا كان due_amount هو المصروف بدون عمولة، استخدم Sum('due_amount')
-
-    # ═══ المصروفات العامة فقط ═══
+    # ═══ المصروفات الإجمالية: العامة فقط ═══
     general_expenses_qs = Expense.objects.filter(
         expense_date__gte=start_date,
         expense_date__lte=end_date,
     ).exclude(is_shipment_expense=True)
 
-    total_general_expenses = _dec(
-        general_expenses_qs.aggregate(s=Sum('amount'))['s']
-    )
+    total_expenses = _dec(general_expenses_qs.aggregate(s=Sum('amount'))['s'])
 
-    # ═══ إجمالي المصروفات = مصروفات الشحنات (بدون عمولة) + المصروفات العامة ═══
-    total_expenses = ship_exp_no_comm + total_general_expenses
-
-    # ═══ الربح ═══
+    # ═══ الربح الإجمالي ═══
     total_profit = total_revenue - total_expenses
     profit_margin = Decimal('0')
     if total_revenue > 0:
-        profit_margin = (total_profit / total_revenue) * Decimal('100')
+        profit_margin = total_profit / total_revenue * 100
 
-    # ═══ التصنيفات ═══
-    ship_cat = (
-        expenses_ship_qs
-        .values('category__name')
-        .annotate(total=Sum('total_amount'))
-        .order_by('-total')
-    )
-    gen_cat = (
-        general_expenses_qs
-        .exclude(category__isnull=True)
-        .values('category__name')
-        .annotate(total=Sum('amount'))
-        .order_by('-total')
-    )
-
+    # ═══ التصنيفات: من المصروفات العامة فقط ═══
     cat_map = {}
-    for row in ship_cat:
-        name = row['category__name'] or 'غير مصنف'
-        cat_map[name] = cat_map.get(name, Decimal('0')) + _dec(row['total'])
-    for row in gen_cat:
+    for row in general_expenses_qs.values('category__name').annotate(total=Sum('amount')).order_by():
         name = row['category__name'] or 'غير مصنف'
         cat_map[name] = cat_map.get(name, Decimal('0')) + _dec(row['total'])
 
@@ -131,63 +102,54 @@ def dashboard(request):
         reverse=True,
     )[:10]
 
-    # ═══ إحصائيات العملاء ═══
-    customers = Customer.objects.all()
-    customer_stats = []
+    # ═══ مصاريف كل شحنة (بدون العمولة): لحساب ربح الشحنة فقط ═══
+    expense_rows = (
+        ShipmentExpense.objects
+        .filter(shipment__in=shipments_qs)
+        .values('shipment_id')
+        .annotate(total=Sum('total_amount'), comm=Sum('commission'))
+        .order_by()
+    )
+    expense_by_shipment = {
+        r['shipment_id']: _dec(r['total']) - _dec(r['comm'])
+        for r in expense_rows
+    }
 
-    for c in customers:
-        c_shipments = shipments_qs.filter(customer=c)
-        c_expenses = ShipmentExpense.objects.filter(
-            expense_date__gte=start_date,
-            expense_date__lte=end_date,
-            shipment__in=c_shipments,
-        )
-
-        c_invoice_rev = _dec(c_shipments.aggregate(s=Sum('total_invoice_amount'))['s'])
-        c_revenue = c_invoice_rev
-
-        # مصروفات العميل من الشحنات بدون عمولة
-        c_exp = _dec(
-            c_expenses.aggregate(s=Sum('total_amount') - Sum('commission'))['s']
-        )
-        c_profit = c_revenue - c_exp
-
-        margin = Decimal('0')
-        if c_revenue > 0:
-            margin = (c_profit / c_revenue) * Decimal('100')
-
-        customer_stats.append({
-            'customer': c,
-            'revenue': c_revenue,
-            'expenses': c_exp,
-            'profit': c_profit,
-            'margin': margin,
-            'shipments_count': c_shipments.count(),
-        })
-
-    customer_stats.sort(key=lambda x: x['margin'], reverse=True)
-
-    # ═══ إحصائيات الشحنات ═══
+    # ═══ ربح الشحنات وتجميعه حسب العميل ═══
     shipment_stats = []
-    for s in shipments_qs.select_related('customer')[:500]:
-        s_exp = ShipmentExpense.objects.filter(shipment=s)
-        s_rev = _dec(s.total_invoice_amount or 0)
+    customer_map = {}
 
-        # مصروف الشحنة بدون عمولة
-        s_exp_total = _dec(
-            s_exp.aggregate(s=Sum('total_amount') - Sum('commission'))['s']
-        )
-        s_profit = s_rev - s_exp_total
-        s_margin = Decimal('0')
-        if s_rev > 0:
-            s_margin = (s_profit / s_rev) * Decimal('100')
+    for s in shipments:
+        revenue = _dec(s.total_invoice_amount)
+        expenses = expense_by_shipment.get(s.pk, Decimal('0'))
+        profit = revenue - expenses
+
         shipment_stats.append({
             'shipment': s,
-            'revenue': s_rev,
-            'expenses': s_exp_total,
-            'profit': s_profit,
-            'margin': s_margin,
+            'revenue': revenue,
+            'expenses': expenses,
+            'profit': profit,
+            'margin': profit / revenue * 100 if revenue > 0 else Decimal('0'),
         })
+
+        if s.customer_id is None:
+            continue
+        row = customer_map.setdefault(s.customer_id, {
+            'customer': s.customer,
+            'revenue': Decimal('0'),
+            'expenses': Decimal('0'),
+            'profit': Decimal('0'),
+            'shipments_count': 0,
+        })
+        row['revenue'] += revenue
+        row['expenses'] += expenses
+        row['profit'] += profit
+        row['shipments_count'] += 1
+
+    customer_stats = list(customer_map.values())
+    for row in customer_stats:
+        row['margin'] = row['profit'] / row['revenue'] * 100 if row['revenue'] > 0 else Decimal('0')
+    customer_stats.sort(key=lambda x: x['margin'], reverse=True)
 
     shipment_stats.sort(key=lambda x: x['profit'], reverse=True)
     top_shipments = shipment_stats[:10]
@@ -202,20 +164,16 @@ def dashboard(request):
             treasury_by_currency.get(w.currency, Decimal('0')) + _dec(w.balance)
         )
 
-    monthly_data = _build_monthly_chart(start_date, end_date)
-
-    total_shipments_count = shipments_qs.count()
-    total_customers_count = Customer.objects.count()
     total_paid_customers = _dec(
         CustomerPayment.objects.filter(
-            payment_date__date__gte=start_date,
-            payment_date__date__lte=end_date,
+            payment_date__gte=start_dt,
+            payment_date__lt=end_dt,
         ).aggregate(s=Sum('amount'))['s']
     )
     total_supplier_payments = _dec(
         SupplierPayment.objects.filter(
-            payment_date__date__gte=start_date,
-            payment_date__date__lte=end_date,
+            payment_date__gte=start_dt,
+            payment_date__lt=end_dt,
         ).aggregate(s=Sum('amount'))['s']
     )
 
@@ -223,86 +181,54 @@ def dashboard(request):
         'start_date': start_date,
         'end_date': end_date,
 
-        'total_invoices_revenue': total_invoices_revenue,
+        'total_invoices_revenue': total_revenue,
         'total_revenue': total_revenue,
-
-        'total_shipment_expenses': ship_exp_no_comm,
-        'total_general_expenses': total_general_expenses,
+        'total_general_expenses': total_expenses,
         'total_expenses': total_expenses,
-
         'total_profit': total_profit,
         'profit_margin': profit_margin,
 
         'top_categories': top_categories,
-
         'customer_stats': customer_stats,
         'top_shipments': top_shipments,
 
         'total_treasury': total_treasury,
         'treasury_by_currency': treasury_by_currency,
 
-        'total_shipments_count': total_shipments_count,
-        'total_customers_count': total_customers_count,
+        'total_shipments_count': len(shipments),
+        'total_customers_count': Customer.objects.count(),
         'total_paid_customers': total_paid_customers,
         'total_supplier_payments': total_supplier_payments,
 
-        'monthly_chart': monthly_data,
+        'monthly_chart': _build_monthly_chart(shipments, general_expenses_qs),
     }
     return render(request, 'dashboard.html', context)
 
-def _build_monthly_chart(start_date, end_date):
-    shipments_rev = (
-        ShipmentFile.objects
-        .filter(created_at__date__gte=start_date, created_at__date__lte=end_date)
-        .exclude(status=ShipmentFile.FileStatus.CANCELLED)
-        .annotate(month=TruncMonth('created_at'))
-        .values('month')
-        .annotate(total=Sum('total_invoice_amount'))
-        .order_by('month')
-    )
 
-    ship_exp = (
-        ShipmentExpense.objects
-        .filter(expense_date__gte=start_date, expense_date__lte=end_date)
-        .annotate(month=TruncMonth('expense_date'))
-        .values('month')
-        .annotate(total=Sum('due_amount'))   # ← بدون عمولة
-        .order_by('month')
-    )
-
-    gen_exp = (
-        Expense.objects
-        .filter(expense_date__gte=start_date, expense_date__lte=end_date)
-        .exclude(is_shipment_expense=True)
-        .annotate(month=TruncMonth('expense_date'))
-        .values('month')
-        .annotate(total=Sum('amount'))
-        .order_by('month')
-    )
-
+def _build_monthly_chart(shipments, general_expenses_qs):
     month_map = {}
-    for row in shipments_rev:
-        key = row['month'].strftime('%Y-%m')
-        month_map.setdefault(key, {'revenue': Decimal('0'), 'expenses': Decimal('0')})
-        month_map[key]['revenue'] += _dec(row['total'])
 
+    def bucket(d):
+        return month_map.setdefault(
+            d.strftime('%Y-%m'), {'revenue': Decimal('0'), 'expenses': Decimal('0')}
+        )
 
-    for row in ship_exp:
-        key = row['month'].strftime('%Y-%m')
-        month_map.setdefault(key, {'revenue': Decimal('0'), 'expenses': Decimal('0')})
-        month_map[key]['expenses'] += _dec(row['total'])
+    for s in shipments:
+        created = s.created_at
+        if timezone.is_aware(created):
+            created = timezone.localtime(created)
+        bucket(created)['revenue'] += _dec(s.total_invoice_amount)
 
-    for row in gen_exp:
-        key = row['month'].strftime('%Y-%m')
-        month_map.setdefault(key, {'revenue': Decimal('0'), 'expenses': Decimal('0')})
-        month_map[key]['expenses'] += _dec(row['total'])
+    for expense_date, amount in general_expenses_qs.values_list('expense_date', 'amount'):
+        bucket(expense_date)['expenses'] += _dec(amount)
 
-    months = sorted(month_map.keys())
+    months = sorted(month_map)
     return {
         'labels': months,
         'revenues': [float(month_map[m]['revenue']) for m in months],
         'expenses': [float(month_map[m]['expenses']) for m in months],
     }
+
 
 @login_required
 def home(request):
