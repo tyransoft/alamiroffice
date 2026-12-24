@@ -50,7 +50,6 @@ def _parse_date(value):
 
 
 def _day_start(d):
-    """بداية اليوم كـ datetime، لتفادي فلتر __date (يرجع فارغاً في MySQL بدون جداول المناطق الزمنية)."""
     value = datetime.combine(d, time.min)
     return timezone.make_aware(value) if settings.USE_TZ else value
 
@@ -59,7 +58,6 @@ def _day_start(d):
 def dashboard(request):
     today = timezone.localdate()
 
-    # الافتراضي: من أول السنة إلى اليوم
     start_date = _parse_date(request.GET.get('start_date')) or today.replace(month=1, day=1)
     end_date = _parse_date(request.GET.get('end_date')) or today
 
@@ -73,24 +71,20 @@ def dashboard(request):
 
     shipments = list(shipments_qs.select_related('customer'))
 
-    # ═══ الإيرادات: من الشحنات ═══
     total_revenue = sum((_dec(s.total_invoice_amount) for s in shipments), Decimal('0'))
 
-    # ═══ المصروفات الإجمالية: العامة فقط ═══
     general_expenses_qs = Expense.objects.filter(
         expense_date__gte=start_date,
         expense_date__lte=end_date,
-    ).exclude(is_shipment_expense=True)
+    )
 
     total_expenses = _dec(general_expenses_qs.aggregate(s=Sum('amount'))['s'])
 
-    # ═══ الربح الإجمالي ═══
     total_profit = total_revenue - total_expenses
     profit_margin = Decimal('0')
     if total_revenue > 0:
         profit_margin = total_profit / total_revenue * 100
 
-    # ═══ التصنيفات: من المصروفات العامة فقط ═══
     cat_map = {}
     for row in general_expenses_qs.values('category__name').annotate(total=Sum('amount')).order_by():
         name = row['category__name'] or 'غير مصنف'
@@ -102,7 +96,6 @@ def dashboard(request):
         reverse=True,
     )[:10]
 
-    # ═══ مصاريف كل شحنة (بدون العمولة): لحساب ربح الشحنة فقط ═══
     expense_rows = (
         ShipmentExpense.objects
         .filter(shipment__in=shipments_qs)
@@ -115,7 +108,6 @@ def dashboard(request):
         for r in expense_rows
     }
 
-    # ═══ ربح الشحنات وتجميعه حسب العميل ═══
     shipment_stats = []
     customer_map = {}
 
@@ -154,7 +146,6 @@ def dashboard(request):
     shipment_stats.sort(key=lambda x: x['profit'], reverse=True)
     top_shipments = shipment_stats[:10]
 
-    # ═══ الخزينة ═══
     wallets = Wallets.objects.filter(is_active=True)
     total_treasury = _dec(wallets.aggregate(s=Sum('balance'))['s'])
 
