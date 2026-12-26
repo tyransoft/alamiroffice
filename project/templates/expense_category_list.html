@@ -6,111 +6,8 @@
 {% block page_title_breadcrumb %}فئات المصروفات{% endblock %}
 {% block nav_expenses %}active{% endblock %}
 
-{% block content %}
-<div class="categories-page">
 
-  <div class="page-header">
-    <div class="page-header-left">
-      <h2 class="page-title">فئات المصروفات</h2>
-    </div>
-    <div class="page-header-actions">
-      <a href="{% url 'expense_list' %}" class="btn btn-outline">
-        <i class="bi bi-arrow-right"></i>
-        <span class="btn-text">رجوع للمصروفات</span>
-      </a>
-      <a href="{% url 'expense_category_add' %}" class="btn btn-primary">
-        <i class="bi bi-plus-lg"></i>
-        <span class="btn-text">إضافة فئة</span>
-      </a>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="card-header">
-      <div class="card-header-left">
-        <span class="card-title">الفئات</span>
-        <span class="badge badge-primary">{{ categories|length }}</span>
-      </div>
-    </div>
-
-    <div class="card-body" style="padding:0;">
-
-      <div class="mobile-categories-view">
-        {% for cat in categories %}
-        <div class="category-card-mobile">
-          <div class="category-card-header">
-            <div class="category-card-info">
-              <div class="category-card-name">{{ cat.name }}</div>
-              {% if cat.description %}
-              <div class="category-card-desc">{{ cat.description }}</div>
-              {% endif %}
-            </div>
-            <div class="category-card-amount">{{ cat.total_expenses|floatformat:0 }} د.ل</div>
-          </div>
-          <div class="category-card-actions">
-            <a href="{% url 'expense_category_edit' pk=cat.pk %}" class="btn btn-outline btn-sm">
-              <i class="bi bi-pencil"></i> تعديل
-            </a>
-          </div>
-        </div>
-        {% empty %}
-        <div class="empty-state">
-          <div class="empty-icon"><i class="bi bi-tags"></i></div>
-          <h5>لا توجد فئات</h5>
-          <p class="text-muted" style="font-size:14px;">ابدأ بإضافة فئة جديدة</p>
-          <a href="{% url 'expense_category_add' %}" class="btn btn-primary mt-3">إضافة فئة</a>
-        </div>
-        {% endfor %}
-      </div>
-
-      <div class="desktop-categories-view categories-table-wrap">
-        <table class="erp-table">
-          <thead>
-            <tr>
-              <th>اسم الفئة</th>
-              <th>الوصف</th>
-              <th>إجمالي المصروفات</th>
-              <th>الإجراءات</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for cat in categories %}
-            <tr>
-              <td>
-                <div class="fw-bold">{{ cat.name }}</div>
-              </td>
-              <td>
-                <span class="text-muted">{{ cat.description|default:"—" }}</span>
-              </td>
-              <td>
-                <span class="amount-value">{{ cat.total_expenses|floatformat:0 }} د.ل</span>
-              </td>
-              <td>
-                <div class="action-buttons">
-                  <a href="{% url 'expense_category_edit' pk=cat.pk %}" class="btn btn-outline btn-sm">
-                    <i class="bi bi-pencil"></i> تعديل
-                  </a>
-                </div>
-              </td>
-            </tr>
-            {% empty %}
-            <tr>
-              <td colspan="4">
-                <div class="empty-state">
-                  <div class="empty-icon"><i class="bi bi-tags"></i></div>
-                  <h5>لا توجد فئات</h5>
-                  <p class="text-muted" style="font-size:14px;">ابدأ بإضافة فئة جديدة</p>
-                  <a href="{% url 'expense_category_add' %}" class="btn btn-primary mt-3">إضافة فئة</a>
-                </div>
-              </td>
-            </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-</div>
+{% block extra_css %}
 
 <style>
   .categories-page { width: 100%; }
@@ -333,4 +230,113 @@
     .mobile-categories-view { display: none !important; }
   }
 </style>
+{% endblock %}
+
+{% block content %}
+<div class="categories-page">
+
+  <div class="page-header">
+    <div class="page-header-left">
+      <h2 class="page-title">فئات المصروفات</h2>
+    </div>
+    <div class="page-header-actions">
+      <a href="{% url 'expense_list' %}" class="btn btn-outline">
+        <i class="bi bi-arrow-right"></i>
+        <span class="btn-text">رجوع للمصروفات</span>
+      </a>
+      <a href="{% url 'expense_category_add' %}" class="btn btn-primary">
+        <i class="bi bi-plus-lg"></i>
+        <span class="btn-text">إضافة فئة</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title">الفئات</span>
+        <span class="badge badge-primary">{{ categories|length }}</span>
+      </div>
+    </div>
+
+    <div class="card-body" style="padding:0;">
+
+      <div class="mobile-categories-view">
+        {% for cat in categories %}
+        <div class="category-card-mobile">
+          <div class="category-card-header">
+            <div class="category-card-info">
+              <div class="category-card-name">{{ cat.name }}</div>
+              {% if cat.description %}
+              <div class="category-card-desc">{{ cat.description }}</div>
+              {% endif %}
+            </div>
+            <div class="category-card-amount">{{ cat.total_expenses|floatformat:0 }} د.ل</div>
+          </div>
+          <div class="category-card-actions">
+            <a href="{% url 'expense_category_edit' pk=cat.pk %}" class="btn btn-outline btn-sm">
+              <i class="bi bi-pencil"></i> تعديل
+            </a>
+          </div>
+        </div>
+        {% empty %}
+        <div class="empty-state">
+          <div class="empty-icon"><i class="bi bi-tags"></i></div>
+          <h5>لا توجد فئات</h5>
+          <p class="text-muted" style="font-size:14px;">ابدأ بإضافة فئة جديدة</p>
+          <a href="{% url 'expense_category_add' %}" class="btn btn-primary mt-3">إضافة فئة</a>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="desktop-categories-view categories-table-wrap">
+        <table class="erp-table">
+          <thead>
+            <tr>
+              <th>اسم الفئة</th>
+              <th>الوصف</th>
+              <th>إجمالي المصروفات</th>
+              <th>الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for cat in categories %}
+            <tr>
+              <td>
+                <div class="fw-bold">{{ cat.name }}</div>
+              </td>
+              <td>
+                <span class="text-muted">{{ cat.description|default:"—" }}</span>
+              </td>
+              <td>
+                <span class="amount-value">{{ cat.total_expenses|floatformat:0 }} د.ل</span>
+              </td>
+              <td>
+                <div class="action-buttons">
+                  <a href="{% url 'expense_category_edit' pk=cat.pk %}" class="btn btn-outline btn-sm">
+                    <i class="bi bi-pencil"></i> تعديل
+                  </a>
+                </div>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="4">
+                <div class="empty-state">
+                  <div class="empty-icon"><i class="bi bi-tags"></i></div>
+                  <h5>لا توجد فئات</h5>
+                  <p class="text-muted" style="font-size:14px;">ابدأ بإضافة فئة جديدة</p>
+                  <a href="{% url 'expense_category_add' %}" class="btn btn-primary mt-3">إضافة فئة</a>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+
 {% endblock %}

@@ -15,7 +15,7 @@ from datetime import datetime, timedelta,time
 from django.utils import timezone
 
 
-from .utils import (_build_items_from_result, _create_financial_tx, _create_or_update_commercial_invoice, _extract_doc_and_pattern, _normalize_port_name, _reverse_payment_from_shipment_expenses, _run_bl_extraction_and_populate, _set_ocr_status, _to_decimal, _to_decimal,_translate_car_name, get_or_create_shipment_expense_category, 
+from .utils import (_build_items_from_result, _create_financial_tx, _create_or_update_commercial_invoice, _extract_doc_and_pattern, _normalize_port_name, _reverse_payment_from_shipment_expenses, _run_bl_extraction_and_populate, _set_ocr_status, _sync_supplier_payment, _to_decimal, _to_decimal,_translate_car_name, filter_by_date, get_or_create_shipment_expense_category, 
                     log,_load_tariffs, _translate_car_description
                      ,_sync_shipment_expense_to_expense,_first_n_words,
                     TESSERACT_CMD,_apply_payment_to_shipment_expenses,_adjust_supplier_debt
@@ -52,7 +52,6 @@ def _parse_date(value):
 def _day_start(d):
     value = datetime.combine(d, time.min)
     return timezone.make_aware(value) if settings.USE_TZ else value
-
 
 @login_required
 def dashboard(request):
@@ -143,30 +142,54 @@ def dashboard(request):
         row['margin'] = row['profit'] / row['revenue'] * 100 if row['revenue'] > 0 else Decimal('0')
     customer_stats.sort(key=lambda x: x['margin'], reverse=True)
 
-    shipment_stats.sort(key=lambda x: x['profit'], reverse=True)
-    top_shipments = shipment_stats[:10]
+    top_shipments = sorted(
+        shipment_stats,
+        key=lambda x: x['shipment'].created_at,
+        reverse=True,
+    )[:10]
 
     wallets = Wallets.objects.filter(is_active=True)
     total_treasury = _dec(wallets.aggregate(s=Sum('balance'))['s'])
 
     treasury_by_currency = {}
+    treasury_cash = Decimal('0')
+    treasury_bank = Decimal('0')
+    treasury_by_kind_currency = {}
+
     for w in wallets:
-        treasury_by_currency[w.currency] = (
-            treasury_by_currency.get(w.currency, Decimal('0')) + _dec(w.balance)
-        )
+        bal = _dec(w.balance)
+        treasury_by_currency[w.currency] = treasury_by_currency.get(w.currency, Decimal('0')) + bal
+
+        if w.kind == 'cash':
+            treasury_cash += bal
+        elif w.kind == 'bank':
+            treasury_bank += bal
+
+        if w.currency not in treasury_by_kind_currency:
+            treasury_by_kind_currency[w.currency] = {
+                'cash': Decimal('0'),
+                'bank': Decimal('0'),
+                'total': Decimal('0'),
+            }
+        treasury_by_kind_currency[w.currency][w.kind] += bal
+        treasury_by_kind_currency[w.currency]['total'] += bal
+
+    customer_payments_qs = CustomerPayment.objects.filter(
+        payment_date__gte=start_dt,
+        payment_date__lt=end_dt,
+    ).select_related('wallet')
 
     total_paid_customers = _dec(
-        CustomerPayment.objects.filter(
-            payment_date__gte=start_dt,
-            payment_date__lt=end_dt,
-        ).aggregate(s=Sum('amount'))['s']
+        customer_payments_qs.aggregate(s=Sum('amount'))['s']
     )
-    total_supplier_payments = _dec(
-        SupplierPayment.objects.filter(
-            payment_date__gte=start_dt,
-            payment_date__lt=end_dt,
-        ).aggregate(s=Sum('amount'))['s']
-    )
+
+    customer_payments_by_currency = {}
+    for p in customer_payments_qs:
+        cur = p.wallet.currency if p.wallet else 'LYD'
+        customer_payments_by_currency[cur] = (
+            customer_payments_by_currency.get(cur, Decimal('0')) + _dec(p.amount)
+        )
+
 
     context = {
         'start_date': start_date,
@@ -185,16 +208,18 @@ def dashboard(request):
 
         'total_treasury': total_treasury,
         'treasury_by_currency': treasury_by_currency,
+        'treasury_cash': treasury_cash,
+        'treasury_bank': treasury_bank,
+        'treasury_by_kind_currency': treasury_by_kind_currency,
 
         'total_shipments_count': len(shipments),
         'total_customers_count': Customer.objects.count(),
         'total_paid_customers': total_paid_customers,
-        'total_supplier_payments': total_supplier_payments,
+        'customer_payments_by_currency': customer_payments_by_currency,
 
         'monthly_chart': _build_monthly_chart(shipments, general_expenses_qs),
     }
     return render(request, 'dashboard.html', context)
-
 
 def _build_monthly_chart(shipments, general_expenses_qs):
     month_map = {}
@@ -611,10 +636,7 @@ def transactions_list(request):
             qs = qs.filter(transaction_type=t_type)
         if user:
             qs = qs.filter(created_by=user)
-        if date_from:
-            qs = qs.filter(created_at__date__gte=date_from)
-        if date_to:
-            qs = qs.filter(created_at__date__lte=date_to)
+        qs = filter_by_date(qs, "created_at", date_from, date_to)
 
     summary_qs = (
         qs.values('wallet__currency')
@@ -718,11 +740,7 @@ def customer_payment_list(request):
     if wallet_id:
         qs = qs.filter(wallet_id=wallet_id)
 
-    if date_from:
-        qs = qs.filter(payment_date__date__gte=date_from)
-
-    if date_to:
-        qs = qs.filter(payment_date__date__lte=date_to)
+    qs = filter_by_date(qs, "created_at", date_from, date_to)
 
     if q:
         qs = qs.filter(
@@ -1687,18 +1705,8 @@ def shipment_list_view(request):
         qs = qs.filter(shipment_type=shipment_type)
     if customer_id:
         qs = qs.filter(customer_id=customer_id)
-    if date_from:
-        try:
-            d = datetime.strptime(date_from, '%Y-%m-%d').date()
-            qs = qs.filter(created_at__date__gte=d)
-        except ValueError:
-            pass
-    if date_to:
-        try:
-            d = datetime.strptime(date_to, '%Y-%m-%d').date()
-            qs = qs.filter(created_at__date__lte=d)
-        except ValueError:
-            pass
+
+    qs = filter_by_date(qs, "created_at", date_from, date_to)
 
     all_qs = ShipmentFile.objects.all()
     stats = {
@@ -2129,7 +2137,6 @@ def shipment_finalize(request, pk):
         'expenses_count': expenses_count,
         'preview': preview,
     })
-        
 @login_required
 @transaction.atomic
 def shipment_expense_create(request, shipment_pk=None):
@@ -2142,10 +2149,11 @@ def shipment_expense_create(request, shipment_pk=None):
         if form.is_valid():
             try:
                 expense = form.save()
-                _sync_shipment_expense_to_expense(expense,0,None,request.user)
+                _sync_shipment_expense_to_expense(expense, 0, None, request.user)
                 expense.shipment.recalculate_total_expenses()
 
                 _adjust_supplier_debt(expense.supplier, expense.remaining_amount or Decimal('0'))
+                _sync_supplier_payment(expense, user=request.user)
 
                 paid = Decimal(expense.paid_from_due_amount or 0)
                 if paid > 0 and expense.wallet:
@@ -2176,7 +2184,6 @@ def shipment_expense_create(request, shipment_pk=None):
         'shipment': shipment,
     })
 
-
 @login_required
 @transaction.atomic
 def shipment_expense_update(request, pk):
@@ -2195,7 +2202,7 @@ def shipment_expense_update(request, pk):
             try:
                 expense = form.save()
                 _sync_shipment_expense_to_expense(
-                    expense, old_paid=old_paid, old_wallet=old_wallet,user=request.user
+                    expense, old_paid=old_paid, old_wallet=old_wallet, user=request.user
                 )
 
                 if old_supplier and expense.supplier and old_supplier.pk == expense.supplier.pk:
@@ -2206,6 +2213,8 @@ def shipment_expense_update(request, pk):
                         _adjust_supplier_debt(old_supplier, -old_remaining)
                     if expense.supplier:
                         _adjust_supplier_debt(expense.supplier, expense.remaining_amount or Decimal('0'))
+
+                _sync_supplier_payment(expense, user=request.user)
 
                 new_paid = Decimal(expense.paid_from_due_amount or 0)
                 new_wallet = expense.wallet
@@ -2280,6 +2289,7 @@ def shipment_expense_delete(request, pk):
         remaining = Decimal(expense.remaining_amount or 0)
         wallet = expense.wallet
         supplier = expense.supplier
+        linked_payment = expense.supplier_payment
 
         if wallet and paid > 0:
             wallet.balance = wallet.balance + paid
@@ -2295,6 +2305,9 @@ def shipment_expense_delete(request, pk):
 
         if supplier and remaining > 0:
             _adjust_supplier_debt(supplier, -remaining)
+
+        if linked_payment:
+            linked_payment.delete()
 
         log(request.user,
             f'حذف مصروف للشحنة :{expense.shipment.file_number} تحت تصنيف {expense.category} '
@@ -2459,6 +2472,92 @@ def shipment_invoice_print(request, pk):
     }
     return render(request, 'shipments/invoice_print.html', context)
 
+
+@login_required
+def shipment_jl_print(request, pk):
+    shipment = get_object_or_404(
+        ShipmentFile.objects.select_related('customer'),
+        pk=pk
+    )
+
+    bills = list(
+        shipment.bills_of_lading
+        .prefetch_related('containers')
+        .order_by('created_at')
+    )
+
+    containers = []
+    for bill in bills:
+        containers.extend(list(bill.containers.all()))
+
+    type_counts = {}
+    for c in containers:
+        label = (c.container_type or '').strip() or 'غير محدد'
+        type_counts[label] = type_counts.get(label, 0) + 1
+
+    containers_summary = '، '.join(
+        f'{count} حاوية {label}'
+        for label, count in type_counts.items()
+    )
+
+    total_packages = sum((b.total_packages or 0) for b in bills)
+
+    if containers_summary and total_packages > 0:
+        packages_summary = f'{containers_summary} ({total_packages} طرد)'
+    elif containers_summary:
+        packages_summary = containers_summary
+    elif total_packages > 0:
+        packages_summary = f'{total_packages} طرد'
+    else:
+        packages_summary = '—'
+
+    vessel_names = []
+    for b in bills:
+        if b.vessel_name and b.vessel_name not in vessel_names:
+            vessel_names.append(b.vessel_name)
+    vessel_text = '، '.join(vessel_names) if vessel_names else '—'
+
+    marks_list = []
+    for b in bills:
+        if b.bill_number and b.bill_number not in marks_list:
+            marks_list.append(b.bill_number)
+    marks_text = '، '.join(marks_list) if marks_list else '—'
+
+    descriptions = []
+    for b in bills:
+        if b.goods_description:
+            descriptions.append(b.goods_description.strip())
+        elif b.goods_kind:
+            descriptions.append(b.goods_kind.strip())
+
+    if not descriptions and shipment.notes:
+        descriptions.append(shipment.notes.strip())
+
+    description_lines = []
+    for desc in descriptions:
+        for line in desc.replace('،', '،\n').splitlines():
+            line = line.strip()
+            if line:
+                description_lines.append(line)
+
+    if not description_lines:
+        description_lines = ['—']
+
+    context = {
+        'shipment': shipment,
+        'customer': shipment.customer,
+        'bills': bills,
+        'vessel_text': vessel_text,
+        'packages_summary': packages_summary,
+        'marks_text': marks_text,
+        'description_lines': description_lines,
+        'customs_center': 'ميناء بنغازي البحري',
+        'print_date': timezone.localdate(),
+    }
+
+    return render(request, 'shipments/jl_print.html', context)
+
+
 @login_required
 def supplier_list(request):
     qs = Supplier.objects.all().order_by('name')
@@ -2573,10 +2672,9 @@ def supplier_payment_list(request):
         qs = qs.filter(supplier_id=supplier_id)
     if wallet_id:
         qs = qs.filter(wallet_id=wallet_id)
-    if date_from:
-        qs = qs.filter(payment_date__date__gte=date_from)
-    if date_to:
-        qs = qs.filter(payment_date__date__lte=date_to)
+
+    qs = filter_by_date(qs, "created_at", date_from, date_to)
+
     if q:
         qs = qs.filter(
             Q(supplier__name__icontains=q) |
@@ -3550,11 +3648,7 @@ def activity_log_list(request):
     if user_id:
         qs = qs.filter(created_by_id=user_id)
 
-    if date_from:
-        qs = qs.filter(created_at__date__gte=date_from)
-
-    if date_to:
-        qs = qs.filter(created_at__date__lte=date_to)
+    qs = filter_by_date(qs, "created_at", date_from, date_to)
 
     if q:
         qs = qs.filter(

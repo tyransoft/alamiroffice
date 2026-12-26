@@ -5,258 +5,7 @@
 {% block page_title %}الخزينة{% endblock %}
 {% block page_title_breadcrumb %}الخزينة{% endblock %}
 {% block nav_treasury %}active{% endblock %}
-
-{% block content %}
-<div class="treasury-page">
-
-  <div class="currency-summary">
-
-    <div class="currency-card count-card">
-      <div class="currency-card-head">
-        <span class="currency-flag"><i class="bi bi-wallet2"></i></span>
-        <span class="currency-name">المحافظ</span>
-      </div>
-      <div class="currency-total">{{ wallets.count }}</div>
-      <div class="currency-label">إجمالي المحافظ</div>
-    </div>
-
-    {% for row in currency_summary %}
-    <div class="currency-card">
-      <div class="currency-card-head">
-        <span class="currency-flag">{{ row.code }}</span>
-        <span class="currency-name">{{ row.label }}</span>
-      </div>
-
-      <div class="currency-total">{{ row.total|floatformat:2 }}</div>
-      <div class="currency-label">إجمالي الرصيد</div>
-
-      <div class="currency-split">
-        <div class="split-item cash">
-          <i class="bi bi-cash-stack"></i>
-          <div>
-            <div class="split-value">{{ row.cash|floatformat:2 }}</div>
-            <div class="split-label">نقدي</div>
-          </div>
-        </div>
-        <div class="split-item bank">
-          <i class="bi bi-bank"></i>
-          <div>
-            <div class="split-value">{{ row.bank|floatformat:2 }}</div>
-            <div class="split-label">بنكي</div>
-          </div>
-        </div>
-      </div>
-    </div>
-    {% endfor %}
-
-  </div>
-
-  <div class="card">
-    <div class="card-header">
-      <div class="card-header-left">
-        <span class="card-title">المحافظ</span>
-        <span class="badge badge-primary">{{ wallets.count }}</span>
-      </div>
-      <div class="card-header-right">
-        <a href="{% url 'transactions_list' %}" class="btn btn-outline">
-          <i class="bi bi-list-check"></i> الحركات المالية
-        </a>
-        <a href="{% url 'currency_exchange' %}" class="btn btn-outline">
-         <i class="bi bi-currency-exchange"></i>
-         <span class="btn-text">صرف عملة</span>
-        </a>
-        <a href="{% url 'wallet_transfer' %}" class="btn btn-outline">
-          <i class="bi bi-arrow-left-right"></i>
-          <span class="btn-text">نقل رصيد</span>
-        </a>
-        <a href="{% url 'wallet_create' %}" class="btn btn-primary">
-          <i class="bi bi-plus-lg"></i>
-          <span class="btn-text">محفظة جديدة</span>
-        </a>
-      </div>
-    </div>
-    <div class="card-body" style="padding:0;overflow:hidden;">
-
-      <div class="mobile-wallets-view">
-        {% for w in wallets %}
-        <div class="wallet-card-mobile">
-          <div class="wallet-card-header">
-            <div class="wallet-icon {% if w.kind == 'cash' %}cash{% else %}bank{% endif %}">
-              <i class="bi {% if w.kind == 'cash' %}bi-cash-stack{% else %}bi-bank{% endif %}"></i>
-            </div>
-            <div class="wallet-card-info">
-              <div class="wallet-card-name">{{ w.name }}</div>
-              <div class="wallet-card-kind">{{ w.get_kind_display }} · {{ w.get_currency_display }}</div>
-              <div class="wallet-card-kind">
-                {% if w.is_active %}
-                <span class="badge badge-success">مفعل</span>
-                {% else %}
-                <span class="badge badge-danger">معطل</span>
-                {% endif %}
-              </div>
-            </div>
-            <div class="wallet-card-balance">{{ w.balance|floatformat:2 }} {{ w.currency }}</div>
-          </div>
-          <div class="wallet-card-actions">
-            <a href="{% url 'wallet_transaction' w.id %}" class="btn btn-primary btn-sm">
-              <i class="bi bi-arrow-left-right"></i> حركة
-            </a>
-            <a href="{% url 'wallet_activate' w.id %}" class="btn btn-outline btn-sm" data-confirm="هل أنت متأكد من تفعيل/تعطيل المحفظة؟">
-              <i class="bi bi-power"></i> {{ w.is_active|yesno:"تعطيل,تفعيل" }}
-            </a>
-            <a href="{% url 'wallet_edit' w.pk %}" class="btn btn-outline btn-sm">
-              <i class="bi bi-pencil"></i> تعديل
-            </a>
-            <a href="{% url 'wallet_add_balance' w.pk %}" class="btn btn-primary btn-sm">
-              <i class="bi bi-plus-lg"></i> إضافة رصيد
-            </a>
-          </div>
-        </div>
-        {% empty %}
-        <div class="empty-state">
-          <div class="empty-icon"><i class="bi bi-wallet2"></i></div>
-          <h5>لا توجد محافظ بعد</h5>
-          <a href="{% url 'wallet_create' %}" class="btn btn-primary mt-3">إضافة محفظة</a>
-        </div>
-        {% endfor %}
-      </div>
-
-      <div class="table-responsive desktop-wallets-view">
-        <table class="erp-table">
-          <thead>
-            <tr>
-              <th>المحفظة</th>
-              <th>النوع</th>
-              <th>العملة</th>
-              <th>الرصيد</th>
-              <th>الحالة</th>
-              <th>الإجراءات</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for w in wallets %}
-            <tr>
-              <td>
-                <div class="wallet-cell">
-                  <div class="wallet-icon {% if w.kind == 'cash' %}cash{% else %}bank{% endif %}">
-                    <i class="bi {% if w.kind == 'cash' %}bi-cash-stack{% else %}bi-bank{% endif %}"></i>
-                  </div>
-                  <div class="fw-bold">{{ w.name }}</div>
-                </div>
-              </td>
-              <td>
-                <span class="badge {% if w.kind == 'cash' %}badge-primary{% else %}badge-info{% endif %}">
-                  {{ w.get_kind_display }}
-                </span>
-              </td>
-              <td>
-                <span class="badge badge-info">{{ w.get_currency_display }}</span>
-              </td>
-              <td>
-                <span class="balance-value">{{ w.balance|floatformat:2 }} {{ w.currency }}</span>
-              </td>
-              <td>
-                {% if w.is_active %}
-                <span class="badge badge-success">مفعل</span>
-                {% else %}
-                <span class="badge badge-danger">معطل</span>
-                {% endif %}
-              </td>
-              <td>
-                <div class="actions-dropdown">
-                  <button type="button" class="btn btn-outline btn-sm dropdown-toggle-btn" data-dropdown-toggle>
-                    <i class="bi bi-three-dots-vertical"></i>
-                  </button>
-                  <div class="dropdown-menu dropdown-menu-right">
-                    <a href="{% url 'wallet_transaction' w.id %}" class="dropdown-item">
-                      <i class="bi bi-arrow-left-right"></i> حركة مالية
-                    </a>
-                    <a href="{% url 'wallet_add_balance' w.pk %}" class="dropdown-item">
-                      <i class="bi bi-plus-lg"></i> إضافة رصيد
-                    </a>
-                    <a href="{% url 'wallet_edit' w.pk %}" class="dropdown-item">
-                      <i class="bi bi-pencil"></i> تعديل
-                    </a>
-                    <div class="dropdown-divider"></div>
-                    <a href="{% url 'wallet_activate' w.id %}" class="dropdown-item dropdown-item-danger"
-                       data-confirm="هل أنت متأكد من تفعيل/تعطيل المحفظة؟">
-                      <i class="bi bi-power"></i> {{ w.is_active|yesno:"تعطيل,تفعيل" }}
-                    </a>
-                  </div>
-                </div>
-              </td>
-            </tr>
-            {% empty %}
-            <tr>
-              <td colspan="6">
-                <div class="empty-state">
-                  <div class="empty-icon"><i class="bi bi-wallet2"></i></div>
-                  <h5>لا توجد محافظ بعد</h5>
-                  <p class="text-muted" style="font-size:14px;">ابدأ بإضافة محفظة جديدة</p>
-                  <a href="{% url 'wallet_create' %}" class="btn btn-primary mt-3">إضافة محفظة</a>
-                </div>
-              </td>
-            </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-
-  <div class="card" style="margin-top:24px;">
-    <div class="card-header">
-      <div class="card-header-left">
-        <span class="card-title">آخر العمليات المالية</span>
-      </div>
-    </div>
-    <div class="card-body" style="padding:0;overflow:hidden;">
-      <div class="table-responsive">
-        <table class="erp-table">
-          <thead>
-            <tr>
-              <th>التاريخ</th>
-              <th>المحفظة</th>
-              <th>النوع</th>
-              <th>المبلغ</th>
-              <th>الوصف</th>
-              <th>بواسطة</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for t in recent_transactions %}
-            <tr>
-              <td>{{ t.created_at|date:"Y-m-d H:i" }}</td>
-              <td>{{ t.wallet.name }}</td>
-              <td>
-                {% if t.transaction_type == 'income' %}
-                <span class="badge badge-success">إيراد</span>
-                {% else %}
-                <span class="badge badge-danger">مصروف</span>
-                {% endif %}
-              </td>
-              <td>
-                <span class="{% if t.transaction_type == 'income' %}text-income{% else %}text-expense{% endif %}">
-                  {% if t.transaction_type == 'income' %}+{% else %}-{% endif %}{{ t.amount|floatformat:2 }} {{ t.wallet.currency }}
-                </span>
-              </td>
-              <td>{{ t.description|default:"—" }}</td>
-              <td>{{ t.created_by.username|default:"—" }}</td>
-            </tr>
-            {% empty %}
-            <tr>
-              <td colspan="6" style="text-align:center;padding:30px;color:#8a9a93;">
-                لا توجد عمليات بعد
-              </td>
-            </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-
-</div>
+{% block extra_css %}
 
 <style>
   .treasury-page { width: 100%; }
@@ -613,6 +362,260 @@
     .mobile-wallets-view { display: none !important; }
   }
 </style>
+
+{% endblock %}
+{% block content %}
+<div class="treasury-page">
+
+  <div class="currency-summary">
+
+    <div class="currency-card count-card">
+      <div class="currency-card-head">
+        <span class="currency-flag"><i class="bi bi-wallet2"></i></span>
+        <span class="currency-name">المحافظ</span>
+      </div>
+      <div class="currency-total">{{ wallets.count }}</div>
+      <div class="currency-label">إجمالي المحافظ</div>
+    </div>
+
+    {% for row in currency_summary %}
+    <div class="currency-card">
+      <div class="currency-card-head">
+        <span class="currency-flag">{{ row.code }}</span>
+        <span class="currency-name">{{ row.label }}</span>
+      </div>
+
+      <div class="currency-total">{{ row.total|floatformat:2 }}</div>
+      <div class="currency-label">إجمالي الرصيد</div>
+
+      <div class="currency-split">
+        <div class="split-item cash">
+          <i class="bi bi-cash-stack"></i>
+          <div>
+            <div class="split-value">{{ row.cash|floatformat:2 }}</div>
+            <div class="split-label">نقدي</div>
+          </div>
+        </div>
+        <div class="split-item bank">
+          <i class="bi bi-bank"></i>
+          <div>
+            <div class="split-value">{{ row.bank|floatformat:2 }}</div>
+            <div class="split-label">بنكي</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title">المحافظ</span>
+        <span class="badge badge-primary">{{ wallets.count }}</span>
+      </div>
+      <div class="card-header-right">
+        <a href="{% url 'transactions_list' %}" class="btn btn-outline">
+          <i class="bi bi-list-check"></i> الحركات المالية
+        </a>
+        <a href="{% url 'currency_exchange' %}" class="btn btn-outline">
+         <i class="bi bi-currency-exchange"></i>
+         <span class="btn-text">صرف عملة</span>
+        </a>
+        <a href="{% url 'wallet_transfer' %}" class="btn btn-outline">
+          <i class="bi bi-arrow-left-right"></i>
+          <span class="btn-text">نقل رصيد</span>
+        </a>
+        <a href="{% url 'wallet_create' %}" class="btn btn-primary">
+          <i class="bi bi-plus-lg"></i>
+          <span class="btn-text">محفظة جديدة</span>
+        </a>
+      </div>
+    </div>
+    <div class="card-body" style="padding:0;overflow:hidden;">
+
+      <div class="mobile-wallets-view">
+        {% for w in wallets %}
+        <div class="wallet-card-mobile">
+          <div class="wallet-card-header">
+            <div class="wallet-icon {% if w.kind == 'cash' %}cash{% else %}bank{% endif %}">
+              <i class="bi {% if w.kind == 'cash' %}bi-cash-stack{% else %}bi-bank{% endif %}"></i>
+            </div>
+            <div class="wallet-card-info">
+              <div class="wallet-card-name">{{ w.name }}</div>
+              <div class="wallet-card-kind">{{ w.get_kind_display }} · {{ w.get_currency_display }}</div>
+              <div class="wallet-card-kind">
+                {% if w.is_active %}
+                <span class="badge badge-success">مفعل</span>
+                {% else %}
+                <span class="badge badge-danger">معطل</span>
+                {% endif %}
+              </div>
+            </div>
+            <div class="wallet-card-balance">{{ w.balance|floatformat:2 }} {{ w.currency }}</div>
+          </div>
+          <div class="wallet-card-actions">
+            <a href="{% url 'wallet_transaction' w.id %}" class="btn btn-primary btn-sm">
+              <i class="bi bi-arrow-left-right"></i> حركة
+            </a>
+            <a href="{% url 'wallet_activate' w.id %}" class="btn btn-outline btn-sm" data-confirm="هل أنت متأكد من تفعيل/تعطيل المحفظة؟">
+              <i class="bi bi-power"></i> {{ w.is_active|yesno:"تعطيل,تفعيل" }}
+            </a>
+            <a href="{% url 'wallet_edit' w.pk %}" class="btn btn-outline btn-sm">
+              <i class="bi bi-pencil"></i> تعديل
+            </a>
+            <a href="{% url 'wallet_add_balance' w.pk %}" class="btn btn-primary btn-sm">
+              <i class="bi bi-plus-lg"></i> إضافة رصيد
+            </a>
+          </div>
+        </div>
+        {% empty %}
+        <div class="empty-state">
+          <div class="empty-icon"><i class="bi bi-wallet2"></i></div>
+          <h5>لا توجد محافظ بعد</h5>
+          <a href="{% url 'wallet_create' %}" class="btn btn-primary mt-3">إضافة محفظة</a>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="table-responsive desktop-wallets-view">
+        <table class="erp-table">
+          <thead>
+            <tr>
+              <th>المحفظة</th>
+              <th>النوع</th>
+              <th>العملة</th>
+              <th>الرصيد</th>
+              <th>الحالة</th>
+              <th>الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for w in wallets %}
+            <tr>
+              <td>
+                <div class="wallet-cell">
+                  <div class="wallet-icon {% if w.kind == 'cash' %}cash{% else %}bank{% endif %}">
+                    <i class="bi {% if w.kind == 'cash' %}bi-cash-stack{% else %}bi-bank{% endif %}"></i>
+                  </div>
+                  <div class="fw-bold">{{ w.name }}</div>
+                </div>
+              </td>
+              <td>
+                <span class="badge {% if w.kind == 'cash' %}badge-primary{% else %}badge-info{% endif %}">
+                  {{ w.get_kind_display }}
+                </span>
+              </td>
+              <td>
+                <span class="badge badge-info">{{ w.get_currency_display }}</span>
+              </td>
+              <td>
+                <span class="balance-value">{{ w.balance|floatformat:2 }} {{ w.currency }}</span>
+              </td>
+              <td>
+                {% if w.is_active %}
+                <span class="badge badge-success">مفعل</span>
+                {% else %}
+                <span class="badge badge-danger">معطل</span>
+                {% endif %}
+              </td>
+              <td>
+                <div class="actions-dropdown">
+                  <button type="button" class="btn btn-outline btn-sm dropdown-toggle-btn" data-dropdown-toggle>
+                    <i class="bi bi-three-dots-vertical"></i>
+                  </button>
+                  <div class="dropdown-menu dropdown-menu-right">
+                    <a href="{% url 'wallet_transaction' w.id %}" class="dropdown-item">
+                      <i class="bi bi-arrow-left-right"></i> حركة مالية
+                    </a>
+                    <a href="{% url 'wallet_add_balance' w.pk %}" class="dropdown-item">
+                      <i class="bi bi-plus-lg"></i> إضافة رصيد
+                    </a>
+                    <a href="{% url 'wallet_edit' w.pk %}" class="dropdown-item">
+                      <i class="bi bi-pencil"></i> تعديل
+                    </a>
+                    <div class="dropdown-divider"></div>
+                    <a href="{% url 'wallet_activate' w.id %}" class="dropdown-item dropdown-item-danger"
+                       data-confirm="هل أنت متأكد من تفعيل/تعطيل المحفظة؟">
+                      <i class="bi bi-power"></i> {{ w.is_active|yesno:"تعطيل,تفعيل" }}
+                    </a>
+                  </div>
+                </div>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="6">
+                <div class="empty-state">
+                  <div class="empty-icon"><i class="bi bi-wallet2"></i></div>
+                  <h5>لا توجد محافظ بعد</h5>
+                  <p class="text-muted" style="font-size:14px;">ابدأ بإضافة محفظة جديدة</p>
+                  <a href="{% url 'wallet_create' %}" class="btn btn-primary mt-3">إضافة محفظة</a>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:24px;">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title">آخر العمليات المالية</span>
+      </div>
+    </div>
+    <div class="card-body" style="padding:0;overflow:hidden;">
+      <div class="table-responsive">
+        <table class="erp-table">
+          <thead>
+            <tr>
+              <th>التاريخ</th>
+              <th>المحفظة</th>
+              <th>النوع</th>
+              <th>المبلغ</th>
+              <th>الوصف</th>
+              <th>بواسطة</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for t in recent_transactions %}
+            <tr>
+              <td>{{ t.created_at|date:"Y-m-d H:i" }}</td>
+              <td>{{ t.wallet.name }}</td>
+              <td>
+                {% if t.transaction_type == 'income' %}
+                <span class="badge badge-success">إيراد</span>
+                {% else %}
+                <span class="badge badge-danger">مصروف</span>
+                {% endif %}
+              </td>
+              <td>
+                <span class="{% if t.transaction_type == 'income' %}text-income{% else %}text-expense{% endif %}">
+                  {% if t.transaction_type == 'income' %}+{% else %}-{% endif %}{{ t.amount|floatformat:2 }} {{ t.wallet.currency }}
+                </span>
+              </td>
+              <td>{{ t.description|default:"—" }}</td>
+              <td>{{ t.created_by.username|default:"—" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="6" style="text-align:center;padding:30px;color:#8a9a93;">
+                لا توجد عمليات بعد
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
 <script>
 (function () {
   document.addEventListener('click', function (e) {

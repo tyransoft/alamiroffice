@@ -3,6 +3,127 @@
 {% block title %}العميل {{ customer.full_name }}{% endblock %}
 {% block page_title %}العميل {{ customer.full_name }}{% endblock %}
 {% block nav_customers %}active{% endblock %}
+{% block extra_css %}
+
+<style>
+  .customer-detail-page { width:100%; }
+
+  /* Stats */
+  .stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:20px; }
+  .stat-card { background:#fff; border:1px solid #eaecf0; border-radius:12px; padding:16px 18px; text-align:center; transition:all .3s; }
+  .stat-card:hover { box-shadow:0 4px 16px rgba(0,0,0,.08); transform:translateY(-2px); }
+  .stat-card .stat-number { font-size:24px; font-weight:800; }
+  .stat-card .stat-label { font-size:12px; color:#6b7280; margin-top:4px; }
+  .stat-card .stat-sub { font-size:12px; font-weight:600; margin-top:2px; color:#9ca3af; }
+  .stat-card.danger .stat-number  { color:#dc2626; }
+  .stat-card.warning .stat-number { color:#f59e0b; }
+  .stat-card.info .stat-number    { color:#3b82f6; }
+  .stat-card.purple .stat-number  { color:#8b5cf6; }
+
+  /* Info grid */
+  .info-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+  @media(max-width:900px){ .info-grid { grid-template-columns:repeat(2,1fr); } }
+  @media(max-width:600px){ .info-grid { grid-template-columns:1fr; } .stats-grid { grid-template-columns:repeat(2,1fr); } }
+  .info-item { padding:12px 14px; background:#f7faf9; border:1px solid #eef2f0; border-radius:12px; display:flex; flex-direction:column; gap:6px; }
+  .info-label { font-size:12px; font-weight:600; color:#5e6e66; display:flex; align-items:center; gap:6px; }
+  .info-label i { color:#26966F; }
+  .info-value { font-size:14px; font-weight:700; color:#123D32; word-break:break-word; }
+
+  /* Financial grid */
+  .financial-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  @media(max-width:900px){ .financial-grid { grid-template-columns:repeat(2,1fr); } }
+  @media(max-width:600px){ .financial-grid { grid-template-columns:1fr; } }
+  .fin-box { padding:16px; border-radius:14px; border:1px solid #eef2f0; background:#f9fbfa; }
+  .fin-box.revenue    { background:#effaf3; border-color:#c8e9d9; }
+  .fin-box.expense    { background:#fdf3f2; border-color:#f5d6d2; }
+  .fin-box.commission { background:#fff8e1; border-color:#f5d76e; }
+  .fin-box.profit.positive, .fin-box.margin.positive { background:#e6f7ef; border-color:#9fd8c2; }
+  .fin-box.profit.negative, .fin-box.margin.negative { background:#fdecec; border-color:#f5c6cb; }
+  .fin-label { font-size:12px; font-weight:700; color:#5e6e66; margin-bottom:8px; display:flex; align-items:center; gap:6px; }
+  .fin-label i { font-size:14px; color:#26966F; }
+  .fin-value { font-size:22px; font-weight:800; color:#123D32; line-height:1.2; }
+  .fin-value small { font-size:12px; font-weight:600; color:#6b7280; }
+  .fin-sub { font-size:11px; color:#9ca3af; margin-top:4px; }
+
+  /* Table */
+  .erp-table { width:100%; border-collapse:collapse; }
+  .erp-table th { padding:12px 14px; text-align:right; background:#f1f4f2; font-size:12px; color:#5e6e66; border-bottom:1px solid #e0e6e3; }
+  .erp-table td { padding:12px 14px; font-size:13px; border-bottom:1px solid #f1f4f2; }
+  .erp-table tr:hover { background:#f0faf5; }
+  .green { color:#16a34a; }
+
+  .badge { display:inline-flex; align-items:center; justify-content:center; min-width:26px; height:24px; padding:0 10px; font-size:12px; font-weight:700; border-radius:999px; }
+  .badge-success { background:#e6f7ef; color:#1e6b4f; }
+  .badge-danger  { background:#fdecec; color:#c0392b; }
+
+  .btn-icon { display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; border-radius:8px; background:#f1f4f2; color:#5e6e66; text-decoration:none; }
+  .btn-icon:hover { background:#26966F; color:#fff; }
+  .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 20px;
+  font-family: 'Tajawal', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.btn-sm { height: 34px; padding: 0 14px; font-size: 13px; border-radius: 10px; }
+
+.btn-primary {
+  background: linear-gradient(135deg, #26966F 0%, #1e6b4f 100%);
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(38,150,111,0.28);
+}
+.btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(38,150,111,0.4);
+  color: #fff;
+}
+
+.btn-outline {
+  background: transparent;
+  color: #5e6e66;
+  border: 1.5px solid #e8eeeb;
+}
+.btn-outline:hover {
+  background: #f1f4f2;
+  color: #123D32;
+  border-color: #c8d2cd;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 20px 24px;
+  background: #fff;
+  border-bottom: 1px solid #eef2f0;
+}
+.card-header-left, .card-header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.card-title { font-size: 17px; font-weight: 700; color: #123D32; margin: 0; }
+
+@media (max-width: 768px) {
+  .card-header { flex-direction: column; align-items: stretch; gap: 12px; padding: 16px 18px; }
+  .card-header-right .btn { width: 100%; }
+}
+
+</style>
+{% endblock %}
 
 {% block content %}
 <div class="customer-detail-page">
@@ -221,122 +342,4 @@
 
 </div>
 
-<style>
-  .customer-detail-page { width:100%; }
-
-  /* Stats */
-  .stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:20px; }
-  .stat-card { background:#fff; border:1px solid #eaecf0; border-radius:12px; padding:16px 18px; text-align:center; transition:all .3s; }
-  .stat-card:hover { box-shadow:0 4px 16px rgba(0,0,0,.08); transform:translateY(-2px); }
-  .stat-card .stat-number { font-size:24px; font-weight:800; }
-  .stat-card .stat-label { font-size:12px; color:#6b7280; margin-top:4px; }
-  .stat-card .stat-sub { font-size:12px; font-weight:600; margin-top:2px; color:#9ca3af; }
-  .stat-card.danger .stat-number  { color:#dc2626; }
-  .stat-card.warning .stat-number { color:#f59e0b; }
-  .stat-card.info .stat-number    { color:#3b82f6; }
-  .stat-card.purple .stat-number  { color:#8b5cf6; }
-
-  /* Info grid */
-  .info-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
-  @media(max-width:900px){ .info-grid { grid-template-columns:repeat(2,1fr); } }
-  @media(max-width:600px){ .info-grid { grid-template-columns:1fr; } .stats-grid { grid-template-columns:repeat(2,1fr); } }
-  .info-item { padding:12px 14px; background:#f7faf9; border:1px solid #eef2f0; border-radius:12px; display:flex; flex-direction:column; gap:6px; }
-  .info-label { font-size:12px; font-weight:600; color:#5e6e66; display:flex; align-items:center; gap:6px; }
-  .info-label i { color:#26966F; }
-  .info-value { font-size:14px; font-weight:700; color:#123D32; word-break:break-word; }
-
-  /* Financial grid */
-  .financial-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
-  @media(max-width:900px){ .financial-grid { grid-template-columns:repeat(2,1fr); } }
-  @media(max-width:600px){ .financial-grid { grid-template-columns:1fr; } }
-  .fin-box { padding:16px; border-radius:14px; border:1px solid #eef2f0; background:#f9fbfa; }
-  .fin-box.revenue    { background:#effaf3; border-color:#c8e9d9; }
-  .fin-box.expense    { background:#fdf3f2; border-color:#f5d6d2; }
-  .fin-box.commission { background:#fff8e1; border-color:#f5d76e; }
-  .fin-box.profit.positive, .fin-box.margin.positive { background:#e6f7ef; border-color:#9fd8c2; }
-  .fin-box.profit.negative, .fin-box.margin.negative { background:#fdecec; border-color:#f5c6cb; }
-  .fin-label { font-size:12px; font-weight:700; color:#5e6e66; margin-bottom:8px; display:flex; align-items:center; gap:6px; }
-  .fin-label i { font-size:14px; color:#26966F; }
-  .fin-value { font-size:22px; font-weight:800; color:#123D32; line-height:1.2; }
-  .fin-value small { font-size:12px; font-weight:600; color:#6b7280; }
-  .fin-sub { font-size:11px; color:#9ca3af; margin-top:4px; }
-
-  /* Table */
-  .erp-table { width:100%; border-collapse:collapse; }
-  .erp-table th { padding:12px 14px; text-align:right; background:#f1f4f2; font-size:12px; color:#5e6e66; border-bottom:1px solid #e0e6e3; }
-  .erp-table td { padding:12px 14px; font-size:13px; border-bottom:1px solid #f1f4f2; }
-  .erp-table tr:hover { background:#f0faf5; }
-  .green { color:#16a34a; }
-
-  .badge { display:inline-flex; align-items:center; justify-content:center; min-width:26px; height:24px; padding:0 10px; font-size:12px; font-weight:700; border-radius:999px; }
-  .badge-success { background:#e6f7ef; color:#1e6b4f; }
-  .badge-danger  { background:#fdecec; color:#c0392b; }
-
-  .btn-icon { display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; border-radius:8px; background:#f1f4f2; color:#5e6e66; text-decoration:none; }
-  .btn-icon:hover { background:#26966F; color:#fff; }
-  .btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  height: 42px;
-  padding: 0 20px;
-  font-family: 'Tajawal', sans-serif;
-  font-size: 14px;
-  font-weight: 700;
-  border-radius: 12px;
-  border: none;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  text-decoration: none;
-  white-space: nowrap;
-}
-.btn-sm { height: 34px; padding: 0 14px; font-size: 13px; border-radius: 10px; }
-
-.btn-primary {
-  background: linear-gradient(135deg, #26966F 0%, #1e6b4f 100%);
-  color: #fff;
-  box-shadow: 0 4px 14px rgba(38,150,111,0.28);
-}
-.btn-primary:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 6px 18px rgba(38,150,111,0.4);
-  color: #fff;
-}
-
-.btn-outline {
-  background: transparent;
-  color: #5e6e66;
-  border: 1.5px solid #e8eeeb;
-}
-.btn-outline:hover {
-  background: #f1f4f2;
-  color: #123D32;
-  border-color: #c8d2cd;
-}
-
-.card-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 16px;
-  padding: 20px 24px;
-  background: #fff;
-  border-bottom: 1px solid #eef2f0;
-}
-.card-header-left, .card-header-right {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-.card-title { font-size: 17px; font-weight: 700; color: #123D32; margin: 0; }
-
-@media (max-width: 768px) {
-  .card-header { flex-direction: column; align-items: stretch; gap: 12px; padding: 16px 18px; }
-  .card-header-right .btn { width: 100%; }
-}
-
-</style>
 {% endblock %}

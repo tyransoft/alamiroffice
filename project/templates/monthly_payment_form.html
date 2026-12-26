@@ -5,114 +5,7 @@
 {% block page_title %}تسديد راتب {{ employee.full_name }}{% endblock %}
 {% block page_title_breadcrumb %}تسديد راتب{% endblock %}
 {% block nav_hr %}active{% endblock %}
-
-{% block content %}
-<div class="form-page">
-  <div class="card" style="max-width:800px;">
-    <div class="card-header">
-      <div class="card-header-left">
-        <span class="card-title">تسديد راتب الموظف</span>
-      </div>
-      <div class="card-header-right">
-        <a href="{% url 'monthly_salary_statement' employee.pk %}" class="btn btn-outline">
-          <i class="bi bi-arrow-right"></i> رجوع
-        </a>
-      </div>
-    </div>
-
-    <div class="card-body" style="padding:24px;">
-      <div class="info-box">
-        <div class="info-name">{{ employee.full_name }}</div>
-
-        <div class="info-row">
-          <span class="label">إجمالي المستحقات المتراكمة ({{ ledger.months_count }} أشهر)</span>
-          <span class="value success">{{ ledger.total_net_entitlements|floatformat:0 }} د.ل</span>
-        </div>
-        <div class="info-row">
-          <span class="label">إجمالي المدفوع</span>
-          <span class="value">{{ ledger.total_paid_all|floatformat:0 }} د.ل</span>
-        </div>
-        <div class="info-row">
-          <span class="label">رصيد السلفة المرحّل</span>
-          <span class="value danger">{{ ledger.advance_balance|floatformat:0 }} د.ل</span>
-        </div>
-        {% if ledger.current_month_row %}
-        <div class="info-row">
-          <span class="label">الراتب الشهري الحالي</span>
-          <span class="value primary">{{ employee.monthly_salary|floatformat:0 }} د.ل</span>
-        </div>
-        <div class="info-row">
-          <span class="label">خصومات الشهر الحالي ({{ ledger.current_month_row.month_label }})</span>
-          <span class="value danger">{{ ledger.current_month_row.deductions|floatformat:0 }} د.ل</span>
-        </div>
-        <div class="info-row">
-          <span class="label">مكافآت الشهر الحالي ({{ ledger.current_month_row.month_label }})</span>
-          <span class="value success">{{ ledger.current_month_row.bonuses|floatformat:0 }} د.ل</span>
-        </div>
-        <div class="info-row">
-          <span class="label">سلفة مخصومة من الشهر الحالي</span>
-          <span class="value danger">{{ ledger.current_month_row.advance_deducted|floatformat:0 }} د.ل</span>
-        </div>
-        <div class="info-row">
-          <span class="label">المتبقي من الرواتب</span>
-          <span class="value warning">{{ ledger.total_remaining_due|floatformat:0 }} د.ل</span>
-        </div>
-        {% endif %}
-      </div>
-
-      {% if messages %}
-        {% for message in messages %}
-        <div class="alert alert-{% if message.tags == 'error' %}danger{% elif message.tags == 'success' %}success{% else %}info{% endif %}">
-          {{ message }}
-        </div>
-        {% endfor %}
-      {% endif %}
-
-      <form method="post" novalidate>
-        {% csrf_token %}
-
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label">المبلغ المدفوع <span class="req">*</span></label>
-            <input type="number" name="amount" class="form-control" placeholder="ادخل المبلغ" min="1" step="0.01" required>
-          </div>
-          <div class="form-group">
-            <label class="form-label">تاريخ الدفع <span class="req">*</span></label>
-            <input type="date" name="payment_date" class="form-control" value="{% now 'Y-m-d' %}" required>
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label class="form-label">المحفظة (دينار ليبي) <span class="req">*</span></label>
-          <select name="wallet" class="form-control" required>
-            <option value="">— اختر المحفظة —</option>
-            {% for w in wallets %}
-            <option value="{{ w.pk }}">
-              {{ w.name }} — الرصيد: {{ w.balance|floatformat:2 }} د.ل
-            </option>
-            {% endfor %}
-          </select>
-          {% if not wallets %}
-          <p class="form-error">لا توجد محافظ دينار ليبي نشطة. أضف محفظة أولاً.</p>
-          {% endif %}
-        </div>
-
-        <div class="form-group">
-          <label class="form-label">ملاحظات</label>
-          <textarea name="notes" class="form-control" rows="2" placeholder="أضف ملاحظات إضافية..."></textarea>
-        </div>
-
-        <div class="form-actions">
-          <button type="submit" class="btn btn-primary" {% if not wallets %}disabled{% endif %}>
-            <i class="bi bi-check2-circle"></i> تسديد
-          </button>
-          <a href="{% url 'monthly_salary_statement' employee.pk %}" class="btn btn-outline">إلغاء</a>
-        </div>
-      </form>
-    </div>
-  </div>
-</div>
-
+{% block extra_css %}
 <style>
   .form-page { width: 100%; }
   .card {
@@ -227,5 +120,115 @@
     .info-row { flex-direction: column; align-items: flex-start; }
   }
 </style>
+
+{% endblock %}
+{% block content %}
+<div class="form-page">
+  <div class="card" style="max-width:800px;">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title">تسديد راتب الموظف</span>
+      </div>
+      <div class="card-header-right">
+        <a href="{% url 'monthly_salary_statement' employee.pk %}" class="btn btn-outline">
+          <i class="bi bi-arrow-right"></i> رجوع
+        </a>
+      </div>
+    </div>
+
+    <div class="card-body" style="padding:24px;">
+      <div class="info-box">
+        <div class="info-name">{{ employee.full_name }}</div>
+
+        <div class="info-row">
+          <span class="label">إجمالي المستحقات المتراكمة ({{ ledger.months_count }} أشهر)</span>
+          <span class="value success">{{ ledger.total_net_entitlements|floatformat:0 }} د.ل</span>
+        </div>
+        <div class="info-row">
+          <span class="label">إجمالي المدفوع</span>
+          <span class="value">{{ ledger.total_paid_all|floatformat:0 }} د.ل</span>
+        </div>
+        <div class="info-row">
+          <span class="label">رصيد السلفة المرحّل</span>
+          <span class="value danger">{{ ledger.advance_balance|floatformat:0 }} د.ل</span>
+        </div>
+        {% if ledger.current_month_row %}
+        <div class="info-row">
+          <span class="label">الراتب الشهري الحالي</span>
+          <span class="value primary">{{ employee.monthly_salary|floatformat:0 }} د.ل</span>
+        </div>
+        <div class="info-row">
+          <span class="label">خصومات الشهر الحالي ({{ ledger.current_month_row.month_label }})</span>
+          <span class="value danger">{{ ledger.current_month_row.deductions|floatformat:0 }} د.ل</span>
+        </div>
+        <div class="info-row">
+          <span class="label">مكافآت الشهر الحالي ({{ ledger.current_month_row.month_label }})</span>
+          <span class="value success">{{ ledger.current_month_row.bonuses|floatformat:0 }} د.ل</span>
+        </div>
+        <div class="info-row">
+          <span class="label">سلفة مخصومة من الشهر الحالي</span>
+          <span class="value danger">{{ ledger.current_month_row.advance_deducted|floatformat:0 }} د.ل</span>
+        </div>
+        <div class="info-row">
+          <span class="label">المتبقي من الرواتب</span>
+          <span class="value warning">{{ ledger.total_remaining_due|floatformat:0 }} د.ل</span>
+        </div>
+        {% endif %}
+      </div>
+
+      {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-{% if message.tags == 'error' %}danger{% elif message.tags == 'success' %}success{% else %}info{% endif %}">
+          {{ message }}
+        </div>
+        {% endfor %}
+      {% endif %}
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">المبلغ المدفوع <span class="req">*</span></label>
+            <input type="number" name="amount" class="form-control" placeholder="ادخل المبلغ" min="1" step="0.01" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">تاريخ الدفع <span class="req">*</span></label>
+            <input type="date" name="payment_date" class="form-control" value="{% now 'Y-m-d' %}" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">المحفظة (دينار ليبي) <span class="req">*</span></label>
+          <select name="wallet" class="form-control" required>
+            <option value="">— اختر المحفظة —</option>
+            {% for w in wallets %}
+            <option value="{{ w.pk }}">
+              {{ w.name }} — الرصيد: {{ w.balance|floatformat:2 }} د.ل
+            </option>
+            {% endfor %}
+          </select>
+          {% if not wallets %}
+          <p class="form-error">لا توجد محافظ دينار ليبي نشطة. أضف محفظة أولاً.</p>
+          {% endif %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">ملاحظات</label>
+          <textarea name="notes" class="form-control" rows="2" placeholder="أضف ملاحظات إضافية..."></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" {% if not wallets %}disabled{% endif %}>
+            <i class="bi bi-check2-circle"></i> تسديد
+          </button>
+          <a href="{% url 'monthly_salary_statement' employee.pk %}" class="btn btn-outline">إلغاء</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+
 
 {% endblock %}

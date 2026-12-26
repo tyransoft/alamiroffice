@@ -5,111 +5,7 @@
 {% block page_title %}{{ title }}{% endblock %}
 {% block page_title_breadcrumb %}إضافة رصيد{% endblock %}
 {% block nav_treasury %}active{% endblock %}
-
-{% block content %}
-<div class="form-page">
-  <div class="card" style="max-width:640px;">
-    <div class="card-header">
-      <div class="card-header-left">
-        <span class="card-title">{{ title }}</span>
-      </div>
-    </div>
-    <div class="card-body">
-
-      {% if messages %}
-        {% for message in messages %}
-        <div class="alert alert-{% if message.tags == 'error' %}danger{% elif message.tags == 'success' %}success{% else %}info{% endif %}">
-          {{ message }}
-        </div>
-        {% endfor %}
-      {% endif %}
-
-      {# ── معلومات المحفظة (للقراءة فقط) ── #}
-      <div class="wallet-info">
-        <div class="wallet-info-row">
-          <span class="wallet-info-label">المحفظة</span>
-          <span class="wallet-info-value">{{ wallet.name }}</span>
-        </div>
-        <div class="wallet-info-row">
-          <span class="wallet-info-label">النوع</span>
-          <span class="wallet-info-value">{{ wallet.get_kind_display }}</span>
-        </div>
-        <div class="wallet-info-row">
-          <span class="wallet-info-label">العملة</span>
-          <span class="wallet-info-value">{{ wallet.get_currency_display }}</span>
-        </div>
-        <div class="wallet-info-row">
-          <span class="wallet-info-label">الرصيد الحالي</span>
-          <span class="wallet-info-value wallet-balance">{{ wallet.balance }}</span>
-        </div>
-      </div>
-
-      <form method="post" id="addBalanceForm" novalidate>
-        {% csrf_token %}
-
-        <div class="form-group">
-          <label class="form-label">المبلغ *</label>
-          <input type="number"
-                 name="amount"
-                 id="amountInput"
-                 class="form-control"
-                 placeholder="0.00"
-                 step="0.01"
-                 min="0.01"
-                 required>
-        </div>
-
-        
-        <div class="form-group">
-          <label class="form-label">الوصف </label>
-          <input type="text"
-                 name="description"
-                 id="descriptionInput"
-                 class="form-control"
-                 placeholder=" ">
-        </div>
-
-        <div class="form-actions">
-          <button type="button" class="btn btn-primary" id="openConfirmBtn">
-            <i class="bi bi-check-lg"></i> حفظ
-          </button>
-          <a href="{% url 'treasury_overview' %}" class="btn btn-outline">إلغاء</a>
-        </div>
-      </form>
-    </div>
-  </div>
-</div>
-
-<div class="modal-overlay" id="confirmModal" aria-hidden="true">
-  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
-    <div class="modal-header">
-      
-    </div>
-    <div class="modal-body">
-      <p>هل أنت متأكد من إضافة المبلغ التالي إلى المحفظة؟</p>
-      <div class="confirm-summary">
-        <div class="confirm-row">
-          <span>المحفظة</span>
-          <strong>{{ wallet.name }}</strong>
-        </div>
-        <div class="confirm-row">
-          <span>المبلغ</span>
-          <strong id="confirmAmount">0.00</strong>
-        </div>
-        <div class="confirm-row">
-          <span>الرصيد بعد الإضافة</span>
-          <strong id="confirmNewBalance">0.00</strong>
-        </div>
-      </div>
-    </div>
-    <div class="modal-footer">
-      <button type="button" class="btn btn-outline" id="cancelConfirmBtn">إلغاء</button>
-      <button type="button" class="btn btn-primary" id="confirmSubmitBtn">
-        <i class="bi bi-check-lg"></i> تأكيد الحفظ
-      </button>
-    </div>
-  </div>
-</div>
+{% block extra_css %}
 
 <style>
   .form-page { width: 100%; }
@@ -124,7 +20,6 @@
   .card-title { font-size: 17px; font-weight: 700; color: #123D32; }
   .card-body { padding: 24px; }
 
-  /* ── معلومات المحفظة ── */
   .wallet-info {
     background: #f7faf9;
     border: 1px solid #e8eeeb;
@@ -277,6 +172,112 @@
     .modal-footer .btn { width: 100%; }
   }
 </style>
+{% endblock %}
+{% block content %}
+<div class="form-page">
+  <div class="card" style="max-width:640px;">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title">{{ title }}</span>
+      </div>
+    </div>
+    <div class="card-body">
+
+      {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-{% if message.tags == 'error' %}danger{% elif message.tags == 'success' %}success{% else %}info{% endif %}">
+          {{ message }}
+        </div>
+        {% endfor %}
+      {% endif %}
+
+      {# ── معلومات المحفظة (للقراءة فقط) ── #}
+      <div class="wallet-info">
+        <div class="wallet-info-row">
+          <span class="wallet-info-label">المحفظة</span>
+          <span class="wallet-info-value">{{ wallet.name }}</span>
+        </div>
+        <div class="wallet-info-row">
+          <span class="wallet-info-label">النوع</span>
+          <span class="wallet-info-value">{{ wallet.get_kind_display }}</span>
+        </div>
+        <div class="wallet-info-row">
+          <span class="wallet-info-label">العملة</span>
+          <span class="wallet-info-value">{{ wallet.get_currency_display }}</span>
+        </div>
+        <div class="wallet-info-row">
+          <span class="wallet-info-label">الرصيد الحالي</span>
+          <span class="wallet-info-value wallet-balance">{{ wallet.balance }}</span>
+        </div>
+      </div>
+
+      <form method="post" id="addBalanceForm" novalidate>
+        {% csrf_token %}
+
+        <div class="form-group">
+          <label class="form-label">المبلغ *</label>
+          <input type="number"
+                 name="amount"
+                 id="amountInput"
+                 class="form-control"
+                 placeholder="0.00"
+                 step="0.01"
+                 min="0.01"
+                 required>
+        </div>
+
+        
+        <div class="form-group">
+          <label class="form-label">الوصف </label>
+          <input type="text"
+                 name="description"
+                 id="descriptionInput"
+                 class="form-control"
+                 placeholder=" ">
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-primary" id="openConfirmBtn">
+            <i class="bi bi-check-lg"></i> حفظ
+          </button>
+          <a href="{% url 'treasury_overview' %}" class="btn btn-outline">إلغاء</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="confirmModal" aria-hidden="true">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-header">
+      
+    </div>
+    <div class="modal-body">
+      <p>هل أنت متأكد من إضافة المبلغ التالي إلى المحفظة؟</p>
+      <div class="confirm-summary">
+        <div class="confirm-row">
+          <span>المحفظة</span>
+          <strong>{{ wallet.name }}</strong>
+        </div>
+        <div class="confirm-row">
+          <span>المبلغ</span>
+          <strong id="confirmAmount">0.00</strong>
+        </div>
+        <div class="confirm-row">
+          <span>الرصيد بعد الإضافة</span>
+          <strong id="confirmNewBalance">0.00</strong>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline" id="cancelConfirmBtn">إلغاء</button>
+      <button type="button" class="btn btn-primary" id="confirmSubmitBtn">
+        <i class="bi bi-check-lg"></i> تأكيد الحفظ
+      </button>
+    </div>
+  </div>
+</div>
+
 
 <script>
 (function () {

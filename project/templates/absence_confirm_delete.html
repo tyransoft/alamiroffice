@@ -5,57 +5,7 @@
 {% block page_title %}حذف غياب{% endblock %}
 {% block page_title_breadcrumb %}حذف غياب{% endblock %}
 {% block nav_hr %}active{% endblock %}
-
-{% block content %}
-<div class="delete-page">
-  <div class="card" style="max-width:560px;">
-    <div class="card-header">
-   
-    </div>
-
-    <div class="card-body" style="padding:28px 24px;text-align:center;">
-
-      <div class="delete-icon">
-        <i class="bi bi-exclamation-triangle"></i>
-      </div>
-
-      <h3 class="delete-title">هل أنت متأكد من حذف تسجيل الغياب؟</h3>
-
-      <div class="info-box">
-        <div class="info-row">
-          <span class="info-label">الموظف</span>
-          <span class="info-value">{{ absence.employee.full_name }}</span>
-        </div>
-        <div class="info-row">
-          <span class="info-label">التاريخ</span>
-          <span class="info-value" dir="ltr">{{ absence.absence_date|date:"Y-m-d" }}</span>
-        </div>
-        <div class="info-row">
-          <span class="info-label">قيمة الخصم</span>
-          <span class="info-value amount-red">{{ absence.deduction_amount|floatformat:0 }} د.ل</span>
-        </div>
-        {% if absence.reason %}
-        <div class="info-row">
-          <span class="info-label">السبب</span>
-          <span class="info-value">{{ absence.reason }}</span>
-        </div>
-        {% endif %}
-      </div>
-
-      
-      <form method="post" class="delete-actions">
-        {% csrf_token %}
-        <a href="{% url 'absence_list' %}" class="btn btn-outline">
-          <i class="bi bi-arrow-right"></i> إلغاء
-        </a>
-        <button type="submit" class="btn btn-danger">
-          <i class="bi bi-trash"></i> نعم
-        </button>
-      </form>
-
-    </div>
-  </div>
-</div>
+{% block extra_css %}
 
 <style>
   .delete-page { width: 100%; }
@@ -169,4 +119,57 @@
     .info-row { flex-direction: column; align-items: flex-start; gap: 4px; }
   }
 </style>
+
+{% endblock %}
+{% block content %}
+<div class="delete-page">
+  <div class="card" style="max-width:560px;">
+    <div class="card-header">
+   
+    </div>
+
+    <div class="card-body" style="padding:28px 24px;text-align:center;">
+
+      <div class="delete-icon">
+        <i class="bi bi-exclamation-triangle"></i>
+      </div>
+
+      <h3 class="delete-title">هل أنت متأكد من حذف تسجيل الغياب؟</h3>
+
+      <div class="info-box">
+        <div class="info-row">
+          <span class="info-label">الموظف</span>
+          <span class="info-value">{{ absence.employee.full_name }}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">التاريخ</span>
+          <span class="info-value" dir="ltr">{{ absence.absence_date|date:"Y-m-d" }}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">قيمة الخصم</span>
+          <span class="info-value amount-red">{{ absence.deduction_amount|floatformat:0 }} د.ل</span>
+        </div>
+        {% if absence.reason %}
+        <div class="info-row">
+          <span class="info-label">السبب</span>
+          <span class="info-value">{{ absence.reason }}</span>
+        </div>
+        {% endif %}
+      </div>
+
+      
+      <form method="post" class="delete-actions">
+        {% csrf_token %}
+        <a href="{% url 'absence_list' %}" class="btn btn-outline">
+          <i class="bi bi-arrow-right"></i> إلغاء
+        </a>
+        <button type="submit" class="btn btn-danger">
+          <i class="bi bi-trash"></i> نعم
+        </button>
+      </form>
+
+    </div>
+  </div>
+</div>
+
 {% endblock %}

@@ -5,169 +5,7 @@
 {% block page_title %}تصنيفات مصاريف الشحنات{% endblock %}
 {% block page_title_breadcrumb %}تصنيفات مصاريف الشحنات{% endblock %}
 {% block nav_shipment_expenses %}active{% endblock %}
-
-{% block content %}
-<div class="categories-page">
-
-  <div class="page-header">
-    <div class="page-header-left">
-      <h2 class="page-title">تصنيفات مصاريف الشحنات</h2>
-    </div>
-    <div class="page-header-actions">
-      <a href="{% url 'shipment_expense_list' %}" class="btn btn-outline">
-        <i class="bi bi-arrow-right"></i>
-        <span class="btn-text">رجوع للمصاريف</span>
-      </a>
-      <a href="{% url 'shipment_expense_category_create' %}" class="btn btn-primary">
-        <i class="bi bi-plus-lg"></i>
-        <span class="btn-text">إضافة تصنيف</span>
-      </a>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="card-header">
-      <div class="card-header-left">
-        <span class="card-title">التصنيفات</span>
-        <span class="badge badge-primary">{{ page_obj.paginator.count }}</span>
-      </div>
-    </div>
-
-    <div class="card-body" style="padding:0;">
-
-      <div class="mobile-categories-view">
-        {% for c in page_obj %}
-        <div class="category-card-mobile">
-          <div class="category-card-header">
-            <div class="category-card-info">
-              <div class="category-card-name">{{ c.name }}</div>
-              <div class="category-card-meta">
-                {% if c.is_active %}
-                  <span class="badge badge-success">نشط</span>
-                {% else %}
-                  <span class="badge badge-danger">غير نشط</span>
-                {% endif %}
-                {% if c.expenses_count > 0 %}
-                  <span class="badge badge-info">{{ c.expenses_count }} مصروف</span>
-                {% endif %}
-              </div>
-            </div>
-          </div>
-          
-          <div class="category-card-actions">
-            <a href="{% url 'shipment_expense_category_update' c.pk %}" class="btn btn-outline btn-sm">
-              <i class="bi bi-pencil"></i> تعديل
-            </a>
-            <a href="{% url 'shipment_expense_category_delete' c.pk %}" class="btn btn-outline btn-sm btn-danger-outline"
-               data-confirm="هل أنت متأكد من حذف هذا التصنيف؟">
-              <i class="bi bi-trash"></i> حذف
-            </a>
-          </div>
-        </div>
-        {% empty %}
-        <div class="empty-state">
-          <div class="empty-icon"><i class="bi bi-tags"></i></div>
-          <h5>لا توجد تصنيفات</h5>
-          <p class="text-muted" style="font-size:14px;">ابدأ بإضافة تصنيف جديد</p>
-          <a href="{% url 'shipment_expense_category_create' %}" class="btn btn-primary mt-3">إضافة تصنيف</a>
-        </div>
-        {% endfor %}
-      </div>
-
-      <div class="desktop-categories-view categories-table-wrap">
-        <table class="erp-table">
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>اسم التصنيف</th>
-              <th>عدد المصاريف المرتبطة</th>
-              <th>الحالة</th>
-              <th>الإجراءات</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for c in page_obj %}
-            <tr>
-              <td>{{ forloop.counter0|add:page_obj.start_index }}</td>
-              <td>
-                <div class="fw-bold">{{ c.name }}</div>
-              </td>
-              <td>
-                {% if c.expenses_count > 0 %}
-                  <span class="badge badge-info">{{ c.expenses_count }}</span>
-                {% else %}
-                  <span class="text-muted">—</span>
-                {% endif %}
-              </td>
-              <td>
-                {% if c.is_active %}
-                  <span class="badge badge-success">نشط</span>
-                {% else %}
-                  <span class="badge badge-danger">غير نشط</span>
-                {% endif %}
-              </td>
-              <td>
-                <div class="action-buttons">
-                  <a href="{% url 'shipment_expense_category_update' c.pk %}" class="btn btn-outline btn-sm">
-                    <i class="bi bi-pencil"></i> تعديل
-                  </a>
-                  <a href="{% url 'shipment_expense_category_delete' c.pk %}" class="btn btn-outline btn-sm btn-danger-outline"
-                     data-confirm="هل أنت متأكد من حذف هذا التصنيف؟">
-                    <i class="bi bi-trash"></i> حذف
-                  </a>
-                </div>
-              </td>
-            </tr>
-            {% empty %}
-            <tr>
-              <td colspan="5">
-                <div class="empty-state">
-                  <div class="empty-icon"><i class="bi bi-tags"></i></div>
-                  <h5>لا توجد تصنيفات</h5>
-                  <p class="text-muted" style="font-size:14px;">ابدأ بإضافة تصنيف جديد</p>
-                  <a href="{% url 'shipment_expense_category_create' %}" class="btn btn-primary mt-3">إضافة تصنيف</a>
-                </div>
-              </td>
-            </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-
-    </div>
-
-    {% if page_obj.has_other_pages %}
-    <div class="pagination-container">
-      <nav>
-        <ul class="pagination">
-          {% if page_obj.has_previous %}
-          <li class="page-item">
-            <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if q %}&q={{ q }}{% endif %}{% if status %}&status={{ status }}{% endif %}">السابق</a>
-          </li>
-          {% else %}
-          <li class="page-item disabled">
-            <span class="page-link">السابق</span>
-          </li>
-          {% endif %}
-          <li class="page-item active">
-            <span class="page-link">{{ page_obj.number }}</span>
-          </li>
-          {% if page_obj.has_next %}
-          <li class="page-item">
-            <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if q %}&q={{ q }}{% endif %}{% if status %}&status={{ status }}{% endif %}">التالي</a>
-          </li>
-          {% else %}
-          <li class="page-item disabled">
-            <span class="page-link">التالي</span>
-          </li>
-          {% endif %}
-        </ul>
-      </nav>
-    </div>
-    {% endif %}
-
-  </div>
-</div>
+{% block extra_css %}
 
 <style>
   .categories-page { width: 100%; }
@@ -452,6 +290,171 @@
     .mobile-categories-view { display: none !important; }
   }
 </style>
+
+
+{% endblock %}
+{% block content %}
+<div class="categories-page">
+
+  <div class="page-header">
+    <div class="page-header-left">
+      <h2 class="page-title">تصنيفات مصاريف الشحنات</h2>
+    </div>
+    <div class="page-header-actions">
+      <a href="{% url 'shipment_expense_list' %}" class="btn btn-outline">
+        <i class="bi bi-arrow-right"></i>
+        <span class="btn-text">رجوع للمصاريف</span>
+      </a>
+      <a href="{% url 'shipment_expense_category_create' %}" class="btn btn-primary">
+        <i class="bi bi-plus-lg"></i>
+        <span class="btn-text">إضافة تصنيف</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title">التصنيفات</span>
+        <span class="badge badge-primary">{{ page_obj.paginator.count }}</span>
+      </div>
+    </div>
+
+    <div class="card-body" style="padding:0;">
+
+      <div class="mobile-categories-view">
+        {% for c in page_obj %}
+        <div class="category-card-mobile">
+          <div class="category-card-header">
+            <div class="category-card-info">
+              <div class="category-card-name">{{ c.name }}</div>
+              <div class="category-card-meta">
+                {% if c.is_active %}
+                  <span class="badge badge-success">نشط</span>
+                {% else %}
+                  <span class="badge badge-danger">غير نشط</span>
+                {% endif %}
+                {% if c.expenses_count > 0 %}
+                  <span class="badge badge-info">{{ c.expenses_count }} مصروف</span>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+          
+          <div class="category-card-actions">
+            <a href="{% url 'shipment_expense_category_update' c.pk %}" class="btn btn-outline btn-sm">
+              <i class="bi bi-pencil"></i> تعديل
+            </a>
+            <a href="{% url 'shipment_expense_category_delete' c.pk %}" class="btn btn-outline btn-sm btn-danger-outline"
+               data-confirm="هل أنت متأكد من حذف هذا التصنيف؟">
+              <i class="bi bi-trash"></i> حذف
+            </a>
+          </div>
+        </div>
+        {% empty %}
+        <div class="empty-state">
+          <div class="empty-icon"><i class="bi bi-tags"></i></div>
+          <h5>لا توجد تصنيفات</h5>
+          <p class="text-muted" style="font-size:14px;">ابدأ بإضافة تصنيف جديد</p>
+          <a href="{% url 'shipment_expense_category_create' %}" class="btn btn-primary mt-3">إضافة تصنيف</a>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="desktop-categories-view categories-table-wrap">
+        <table class="erp-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>اسم التصنيف</th>
+              <th>عدد المصاريف المرتبطة</th>
+              <th>الحالة</th>
+              <th>الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for c in page_obj %}
+            <tr>
+              <td>{{ forloop.counter0|add:page_obj.start_index }}</td>
+              <td>
+                <div class="fw-bold">{{ c.name }}</div>
+              </td>
+              <td>
+                {% if c.expenses_count > 0 %}
+                  <span class="badge badge-info">{{ c.expenses_count }}</span>
+                {% else %}
+                  <span class="text-muted">—</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if c.is_active %}
+                  <span class="badge badge-success">نشط</span>
+                {% else %}
+                  <span class="badge badge-danger">غير نشط</span>
+                {% endif %}
+              </td>
+              <td>
+                <div class="action-buttons">
+                  <a href="{% url 'shipment_expense_category_update' c.pk %}" class="btn btn-outline btn-sm">
+                    <i class="bi bi-pencil"></i> تعديل
+                  </a>
+                  <a href="{% url 'shipment_expense_category_delete' c.pk %}" class="btn btn-outline btn-sm btn-danger-outline"
+                     data-confirm="هل أنت متأكد من حذف هذا التصنيف؟">
+                    <i class="bi bi-trash"></i> حذف
+                  </a>
+                </div>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="5">
+                <div class="empty-state">
+                  <div class="empty-icon"><i class="bi bi-tags"></i></div>
+                  <h5>لا توجد تصنيفات</h5>
+                  <p class="text-muted" style="font-size:14px;">ابدأ بإضافة تصنيف جديد</p>
+                  <a href="{% url 'shipment_expense_category_create' %}" class="btn btn-primary mt-3">إضافة تصنيف</a>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+
+    {% if page_obj.has_other_pages %}
+    <div class="pagination-container">
+      <nav>
+        <ul class="pagination">
+          {% if page_obj.has_previous %}
+          <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if q %}&q={{ q }}{% endif %}{% if status %}&status={{ status }}{% endif %}">السابق</a>
+          </li>
+          {% else %}
+          <li class="page-item disabled">
+            <span class="page-link">السابق</span>
+          </li>
+          {% endif %}
+          <li class="page-item active">
+            <span class="page-link">{{ page_obj.number }}</span>
+          </li>
+          {% if page_obj.has_next %}
+          <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if q %}&q={{ q }}{% endif %}{% if status %}&status={{ status }}{% endif %}">التالي</a>
+          </li>
+          {% else %}
+          <li class="page-item disabled">
+            <span class="page-link">التالي</span>
+          </li>
+          {% endif %}
+        </ul>
+      </nav>
+    </div>
+    {% endif %}
+
+  </div>
+</div>
 
 <script>
 (function () {

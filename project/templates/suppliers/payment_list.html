@@ -6,212 +6,7 @@
 {% block page_title %}تسديدات الموردين{% endblock %}
 {% block page_title_breadcrumb %}تسديدات الموردين{% endblock %}
 {% block nav_suppliers %}active{% endblock %}
-
-{% block content %}
-<div class="payments-page">
-
-  
-  <div class="page-header">
-    <div class="page-header-left">
-      <h2 class="page-title">تسديدات الموردين</h2>
-    </div>
-    <div class="page-header-actions">
-      <a href="{% url 'supplier_list' %}" class="btn btn-outline">
-        <i class="bi bi-truck"></i>
-        <span class="btn-text">الموردون</span>
-      </a>
-      <a href="{% url 'supplier_payment_create' %}" class="btn btn-primary">
-        <i class="bi bi-plus-lg"></i>
-        <span class="btn-text">تسديد جديد</span>
-      </a>
-    </div>
-  </div>
-
-  <div class="filter-card">
-    <form method="get" class="filter-form">
-      <div class="form-group">
-        <label class="form-label">البحث</label>
-        <input type="text" name="q" value="{{ filters.q }}" placeholder="بحث..." class="form-control">
-      </div>
-      <div class="form-group">
-        <label class="form-label">المورد</label>
-        <select name="supplier" class="form-control">
-          <option value="">كل الموردين</option>
-          {% for s in suppliers %}
-          <option value="{{ s.id }}" {% if filters.supplier == s.id|stringformat:"s" %}selected{% endif %}>{{ s.name }}</option>
-          {% endfor %}
-        </select>
-      </div>
-      <div class="form-group">
-        <label class="form-label">المحفظة</label>
-        <select name="wallet" class="form-control">
-          <option value="">كل المحافظ</option>
-          {% for w in wallets %}
-          <option value="{{ w.id }}" {% if filters.wallet == w.id|stringformat:"s" %}selected{% endif %}>{{ w.name }}</option>
-          {% endfor %}
-        </select>
-      </div>
-      <div class="form-group">
-        <label class="form-label">من تاريخ</label>
-        <input type="date" name="date_from" value="{{ filters.date_from }}" class="form-control">
-      </div>
-      <div class="form-group">
-        <label class="form-label">إلى تاريخ</label>
-        <input type="date" name="date_to" value="{{ filters.date_to }}" class="form-control">
-      </div>
-      <div class="filter-actions">
-        <button class="btn btn-primary" type="submit">
-          <i class="bi bi-funnel"></i> تصفية
-        </button>
-        <a href="{% url 'supplier_payment_list' %}" class="btn btn-outline">
-          <i class="bi bi-arrow-counterclockwise"></i> إعادة تعيين
-        </a>
-      </div>
-    </form>
-  </div>
-
-  <div class="card">
-    <div class="card-header">
-      <div class="card-header-left">
-        <span class="card-title">كل التسديدات</span>
-        <span class="badge badge-primary">{{ page_obj.paginator.count }}</span>
-      </div>
-      <div class="card-header-right">
-        <span class="total-inline">
-          <span class="total-inline-label">إجمالي المسدد:</span>
-          <span class="total-inline-value">{{ totals.total_paid|default:0|floatformat:2|intcomma }} د.ل</span>
-        </span>
-      </div>
-    </div>
-
-    <div class="card-body" style="padding:0;">
-
-      <div class="mobile-payments-view">
-        {% for p in page_obj %}
-        <div class="payment-card-mobile">
-          <div class="payment-card-header">
-            <div class="payment-card-info">
-              <div class="payment-card-receipt">{{ p.receipt_number }}</div>
-              <div class="payment-card-supplier">{{ p.supplier.name }}</div>
-              <div class="payment-card-meta">
-                <span class="payment-card-date" dir="ltr">{{ p.payment_date|date:"Y-m-d H:i" }}</span>
-                {% if p.wallet %}<span class="badge badge-info">{{ p.wallet.name }}</span>{% endif %}
-              </div>
-            </div>
-            <div class="payment-card-amount">{{ p.amount|floatformat:2|intcomma }} د.ل</div>
-          </div>
-          <div class="payment-card-actions">
-            <a href="{% url 'supplier_payment_delete' p.pk %}" class="btn btn-outline btn-sm btn-danger-outline"
-               data-confirm="هل أنت متأكد من حذف هذا التسديد؟">
-              <i class="bi bi-trash"></i> حذف
-            </a>
-          </div>
-        </div>
-        {% empty %}
-        <div class="empty-state">
-          <div class="empty-icon"><i class="bi bi-cash-stack"></i></div>
-          <h5>لا توجد تسديدات</h5>
-          <p class="text-muted" style="font-size:14px;">ابدأ بتسديد جديد</p>
-          <a href="{% url 'supplier_payment_create' %}" class="btn btn-primary mt-3">تسديد جديد</a>
-        </div>
-        {% endfor %}
-      </div>
-
-      <div class="desktop-payments-view payments-table-wrap">
-        <table class="erp-table">
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>رقم الإيصال</th>
-              <th>المورد</th>
-              <th>التاريخ</th>
-              <th>المبلغ</th>
-              <th>المحفظة</th>
-              <th>بواسطة</th>
-              <th>الإجراءات</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for p in page_obj %}
-            <tr>
-              <td>{{ forloop.counter0|add:page_obj.start_index }}</td>
-              <td>
-                <div class="fw-bold">{{ p.receipt_number }}</div>
-              </td>
-              <td>
-                <a href="{% url 'supplier_detail' p.supplier.pk %}" class="link">{{ p.supplier.name }}</a>
-              </td>
-              <td>
-                <span class="date-value" dir="ltr">{{ p.payment_date|date:"Y-m-d H:i" }}</span>
-              </td>
-              <td>
-                <span class="amount-value">{{ p.amount|floatformat:2|intcomma }} د.ل</span>
-              </td>
-              <td>
-                {% if p.wallet %}
-                <span class="badge badge-info">{{ p.wallet.name }}</span>
-                {% else %}
-                <span class="text-muted">—</span>
-                {% endif %}
-              </td>
-              <td>
-                <span class="user-cell">
-                  <i class="bi bi-person-circle"></i>
-                  {{ p.created_by.get_full_name|default:p.created_by.username|default:"—" }}
-                </span>
-              </td>
-              <td>
-                <div class="action-buttons">
-                  <a href="{% url 'supplier_payment_delete' p.pk %}" class="btn btn-outline btn-sm btn-danger-outline"
-                     data-confirm="هل أنت متأكد من حذف هذا التسديد؟">
-                    <i class="bi bi-trash"></i> حذف
-                  </a>
-                </div>
-              </td>
-            </tr>
-            {% empty %}
-            <tr>
-              <td colspan="8">
-                <div class="empty-state">
-                  <div class="empty-icon"><i class="bi bi-cash-stack"></i></div>
-                  <h5>لا توجد تسديدات</h5>
-                  <p class="text-muted" style="font-size:14px;">ابدأ بتسديد جديد</p>
-                  <a href="{% url 'supplier_payment_create' %}" class="btn btn-primary mt-3">تسديد جديد</a>
-                </div>
-              </td>
-            </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    {% if page_obj.has_other_pages %}
-    <div class="pagination-container">
-      <nav>
-        <ul class="pagination">
-          {% if page_obj.has_previous %}
-          <li class="page-item">
-            <a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ filters.q }}&supplier={{ filters.supplier }}&wallet={{ filters.wallet }}&date_from={{ filters.date_from }}&date_to={{ filters.date_to }}">السابق</a>
-          </li>
-          {% else %}
-          <li class="page-item disabled"><span class="page-link">السابق</span></li>
-          {% endif %}
-          <li class="page-item active"><span class="page-link">{{ page_obj.number }}</span></li>
-          {% if page_obj.has_next %}
-          <li class="page-item">
-            <a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ filters.q }}&supplier={{ filters.supplier }}&wallet={{ filters.wallet }}&date_from={{ filters.date_from }}&date_to={{ filters.date_to }}">التالي</a>
-          </li>
-          {% else %}
-          <li class="page-item disabled"><span class="page-link">التالي</span></li>
-          {% endif %}
-        </ul>
-      </nav>
-    </div>
-    {% endif %}
-
-  </div>
-</div>
+{% block extra_css %}
 
 <style>
   .payments-page { width: 100%; }
@@ -524,6 +319,214 @@
     .mobile-payments-view { display: none !important; }
   }
 </style>
+
+{% endblock %}
+{% block content %}
+<div class="payments-page">
+
+  
+  <div class="page-header">
+    <div class="page-header-left">
+      <h2 class="page-title">تسديدات الموردين</h2>
+    </div>
+    <div class="page-header-actions">
+      <a href="{% url 'supplier_list' %}" class="btn btn-outline">
+        <i class="bi bi-truck"></i>
+        <span class="btn-text">الموردون</span>
+      </a>
+      <a href="{% url 'supplier_payment_create' %}" class="btn btn-primary">
+        <i class="bi bi-plus-lg"></i>
+        <span class="btn-text">تسديد جديد</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="filter-card">
+    <form method="get" class="filter-form">
+      <div class="form-group">
+        <label class="form-label">البحث</label>
+        <input type="text" name="q" value="{{ filters.q }}" placeholder="بحث..." class="form-control">
+      </div>
+      <div class="form-group">
+        <label class="form-label">المورد</label>
+        <select name="supplier" class="form-control">
+          <option value="">كل الموردين</option>
+          {% for s in suppliers %}
+          <option value="{{ s.id }}" {% if filters.supplier == s.id|stringformat:"s" %}selected{% endif %}>{{ s.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">المحفظة</label>
+        <select name="wallet" class="form-control">
+          <option value="">كل المحافظ</option>
+          {% for w in wallets %}
+          <option value="{{ w.id }}" {% if filters.wallet == w.id|stringformat:"s" %}selected{% endif %}>{{ w.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">من تاريخ</label>
+        <input type="date" name="date_from" value="{{ filters.date_from }}" class="form-control">
+      </div>
+      <div class="form-group">
+        <label class="form-label">إلى تاريخ</label>
+        <input type="date" name="date_to" value="{{ filters.date_to }}" class="form-control">
+      </div>
+      <div class="filter-actions">
+        <button class="btn btn-primary" type="submit">
+          <i class="bi bi-funnel"></i> تصفية
+        </button>
+        <a href="{% url 'supplier_payment_list' %}" class="btn btn-outline">
+          <i class="bi bi-arrow-counterclockwise"></i> إعادة تعيين
+        </a>
+      </div>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title">كل التسديدات</span>
+        <span class="badge badge-primary">{{ page_obj.paginator.count }}</span>
+      </div>
+      <div class="card-header-right">
+        <span class="total-inline">
+          <span class="total-inline-label">إجمالي المسدد:</span>
+          <span class="total-inline-value">{{ totals.total_paid|default:0|floatformat:2|intcomma }} د.ل</span>
+        </span>
+      </div>
+    </div>
+
+    <div class="card-body" style="padding:0;">
+
+      <div class="mobile-payments-view">
+        {% for p in page_obj %}
+        <div class="payment-card-mobile">
+          <div class="payment-card-header">
+            <div class="payment-card-info">
+              <div class="payment-card-receipt">{{ p.receipt_number }}</div>
+              <div class="payment-card-supplier">{{ p.supplier.name }}</div>
+              <div class="payment-card-meta">
+                <span class="payment-card-date" dir="ltr">{{ p.payment_date|date:"Y-m-d H:i" }}</span>
+                {% if p.wallet %}<span class="badge badge-info">{{ p.wallet.name }}</span>{% endif %}
+              </div>
+            </div>
+            <div class="payment-card-amount">{{ p.amount|floatformat:2|intcomma }} د.ل</div>
+          </div>
+          <div class="payment-card-actions">
+            <a href="{% url 'supplier_payment_delete' p.pk %}" class="btn btn-outline btn-sm btn-danger-outline"
+               data-confirm="هل أنت متأكد من حذف هذا التسديد؟">
+              <i class="bi bi-trash"></i> حذف
+            </a>
+          </div>
+        </div>
+        {% empty %}
+        <div class="empty-state">
+          <div class="empty-icon"><i class="bi bi-cash-stack"></i></div>
+          <h5>لا توجد تسديدات</h5>
+          <p class="text-muted" style="font-size:14px;">ابدأ بتسديد جديد</p>
+          <a href="{% url 'supplier_payment_create' %}" class="btn btn-primary mt-3">تسديد جديد</a>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="desktop-payments-view payments-table-wrap">
+        <table class="erp-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>رقم الإيصال</th>
+              <th>المورد</th>
+              <th>التاريخ</th>
+              <th>المبلغ</th>
+              <th>المحفظة</th>
+              <th>بواسطة</th>
+              <th>الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in page_obj %}
+            <tr>
+              <td>{{ forloop.counter0|add:page_obj.start_index }}</td>
+              <td>
+                <div class="fw-bold">{{ p.receipt_number }}</div>
+              </td>
+              <td>
+                <a href="{% url 'supplier_detail' p.supplier.pk %}" class="link">{{ p.supplier.name }}</a>
+              </td>
+              <td>
+                <span class="date-value" dir="ltr">{{ p.payment_date|date:"Y-m-d H:i" }}</span>
+              </td>
+              <td>
+                <span class="amount-value">{{ p.amount|floatformat:2|intcomma }} د.ل</span>
+              </td>
+              <td>
+                {% if p.wallet %}
+                <span class="badge badge-info">{{ p.wallet.name }}</span>
+                {% else %}
+                <span class="text-muted">—</span>
+                {% endif %}
+              </td>
+              <td>
+                <span class="user-cell">
+                  <i class="bi bi-person-circle"></i>
+                  {{ p.created_by.get_full_name|default:p.created_by.username|default:"—" }}
+                </span>
+              </td>
+              <td>
+                <div class="action-buttons">
+                  <a href="{% url 'supplier_payment_delete' p.pk %}" class="btn btn-outline btn-sm btn-danger-outline"
+                     data-confirm="هل أنت متأكد من حذف هذا التسديد؟">
+                    <i class="bi bi-trash"></i> حذف
+                  </a>
+                </div>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="8">
+                <div class="empty-state">
+                  <div class="empty-icon"><i class="bi bi-cash-stack"></i></div>
+                  <h5>لا توجد تسديدات</h5>
+                  <p class="text-muted" style="font-size:14px;">ابدأ بتسديد جديد</p>
+                  <a href="{% url 'supplier_payment_create' %}" class="btn btn-primary mt-3">تسديد جديد</a>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    {% if page_obj.has_other_pages %}
+    <div class="pagination-container">
+      <nav>
+        <ul class="pagination">
+          {% if page_obj.has_previous %}
+          <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ filters.q }}&supplier={{ filters.supplier }}&wallet={{ filters.wallet }}&date_from={{ filters.date_from }}&date_to={{ filters.date_to }}">السابق</a>
+          </li>
+          {% else %}
+          <li class="page-item disabled"><span class="page-link">السابق</span></li>
+          {% endif %}
+          <li class="page-item active"><span class="page-link">{{ page_obj.number }}</span></li>
+          {% if page_obj.has_next %}
+          <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ filters.q }}&supplier={{ filters.supplier }}&wallet={{ filters.wallet }}&date_from={{ filters.date_from }}&date_to={{ filters.date_to }}">التالي</a>
+          </li>
+          {% else %}
+          <li class="page-item disabled"><span class="page-link">التالي</span></li>
+          {% endif %}
+        </ul>
+      </nav>
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+
 
 <script>
 (function () {

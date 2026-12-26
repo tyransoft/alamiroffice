@@ -1077,7 +1077,7 @@ class EmployeeForm(forms.ModelForm):
     class Meta:
         model = Employee
         fields = '__all__'
-        exclude = ['employee_number', 'created_at']
+        exclude = ['created_at']
      
     
     def clean(self):

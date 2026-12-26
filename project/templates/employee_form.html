@@ -5,82 +5,7 @@
 {% block page_title %}{{ title }}{% endblock %}
 {% block page_title_breadcrumb %}{{ title }}{% endblock %}
 {% block nav_hr %}active{% endblock %}
-
-{% block content %}
-<div class="form-page">
-  <div class="card" style="max-width:800px;">
-    <div class="card-header">
-      <div class="card-header-left">
-        <span class="card-title">
-          <i class="bi bi-person-badge" style="color:#26966F;"></i>
-          {{ title }}
-        </span>
-      </div>
-      <div class="card-header-right">
-        <a href="{% url 'employee_list' %}" class="btn btn-outline">
-          <i class="bi bi-arrow-right"></i> رجوع
-        </a>
-      </div>
-    </div>
-
-    <div class="card-body" style="padding:24px;">
-      <form method="post" novalidate>
-        {% csrf_token %}
-
-        {% if form.non_field_errors %}
-        <div class="alert alert-danger">
-          {% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}
-        </div>
-        {% endif %}
-
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label">الاسم الكامل <span class="req">*</span></label>
-            <input type="text" name="full_name" class="form-control" value="{{ employee.full_name|default:'' }}" required>
-            {% for e in form.full_name.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
-          </div>
-          <div class="form-group">
-            <label class="form-label">الوظيفة <span class="req">*</span></label>
-            <input type="text" name="position" class="form-control" value="{{ employee.position|default:'' }}" required>
-            {% for e in form.position.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
-          </div>
-        </div>
-
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label">رقم الهاتف</label>
-            <input type="text" name="phone" class="form-control" value="{{ employee.phone|default:'' }}">
-            {% for e in form.phone.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
-          </div>
-          <div class="form-group">
-            <label class="form-label">الراتب الشهري</label>
-            <input type="number" name="monthly_salary" class="form-control" value="{{ employee.monthly_salary|default:0 }}">
-            {% for e in form.monthly_salary.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
-          </div>
-        </div>
-
-        {% if employee %}
-        <div class="form-group">
-          <label class="form-label">الحالة</label>
-          <select name="status" class="form-control">
-            <option value="active" {% if employee.status == 'active' %}selected{% endif %}>نشط</option>
-            <option value="inactive" {% if employee.status == 'inactive' %}selected{% endif %}>غير نشط</option>
-            <option value="on_leave" {% if employee.status == 'on_leave' %}selected{% endif %}>في إجازة</option>
-          </select>
-          {% for e in form.status.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
-        </div>
-        {% endif %}
-
-        <div class="form-actions">
-          <button type="submit" class="btn btn-primary">
-            <i class="bi bi-check2-circle"></i> حفظ
-          </button>
-          <a href="{% url 'employee_list' %}" class="btn btn-outline">إلغاء</a>
-        </div>
-      </form>
-    </div>
-  </div>
-</div>
+{% block extra_css %}
 
 <style>
   .form-page { width: 100%; }
@@ -161,5 +86,80 @@
     .form-actions .btn { width: 100%; }
   }
 </style>
+{% endblock %}
+{% block content %}
+<div class="form-page">
+  <div class="card" style="max-width:800px;">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title">
+          {{ title }}
+        </span>
+      </div>
+      <div class="card-header-right">
+        <a href="{% url 'employee_list' %}" class="btn btn-outline">
+          <i class="bi bi-arrow-right"></i> رجوع
+        </a>
+      </div>
+    </div>
+
+    <div class="card-body" style="padding:24px;">
+      <form method="post" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+        <div class="alert alert-danger">
+          {% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">الاسم الكامل <span class="req">*</span></label>
+            <input type="text" name="full_name" class="form-control" value="{{ employee.full_name|default:'' }}" required>
+            {% for e in form.full_name.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+          </div>
+          <div class="form-group">
+            <label class="form-label">الوظيفة <span class="req">*</span></label>
+            <input type="text" name="position" class="form-control" value="{{ employee.position|default:'' }}" required>
+            {% for e in form.position.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">رقم الهاتف</label>
+            <input type="text" name="phone" class="form-control" value="{{ employee.phone|default:'' }}">
+            {% for e in form.phone.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+          </div>
+          <div class="form-group">
+            <label class="form-label">الراتب الشهري</label>
+            <input type="number" name="monthly_salary" class="form-control" value="{{ employee.monthly_salary|default:0 }}">
+            {% for e in form.monthly_salary.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+          </div>
+        </div>
+
+       
+        <div class="form-group">
+          <label class="form-label">الحالة</label>
+          <select name="status" class="form-control">
+            <option value="active" {% if employee.status == 'active' %}selected{% endif %}>نشط</option>
+            <option value="inactive" {% if employee.status == 'inactive' %}selected{% endif %}>غير نشط</option>
+          </select>
+          {% for e in form.status.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-check2-circle"></i> حفظ
+          </button>
+          <a href="{% url 'employee_list' %}" class="btn btn-outline">إلغاء</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+
 
 {% endblock %}

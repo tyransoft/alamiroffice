@@ -5,58 +5,7 @@
 {% block page_title %}{% if object %}تعديل المصروف{% else %}إضافة المصروف{% endif %}{% endblock %}
 {% block page_title_breadcrumb %}{% if object %}تعديل مصروف{% else %}إضافة مصروف{% endif %}{% endblock %}
 {% block  nav_expenses%}active{% endblock %}
-
-{% block content %}
-<div class="form-page">
-  <div class="card" style="max-width:640px;">
-    <div class="card-header">
-      <div class="card-header-left">
-        <span class="card-title">{% if object %}تعديل المصروف{% else %}إضافة مصروف جديد{% endif %}</span>
-      </div>
-    </div>
-    <div class="card-body">
-
-      {% if messages %}
-        {% for message in messages %}
-        <div class="alert alert-{% if message.tags == 'error' %}danger{% elif message.tags == 'success' %}success{% else %}info{% endif %}">
-          {{ message }}
-        </div>
-        {% endfor %}
-      {% endif %}
-
-      
-      <form method="post" enctype="multipart/form-data" novalidate>
-        {% csrf_token %}
-
-        {% for field in form %}
-        <div class="form-group">
-          <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
-          {{ field }}
-          {% if field.errors %}
-            {% for e in field.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
-          {% endif %}
-          {% if field.help_text %}
-            <p class="form-hint">{{ field.help_text }}</p>
-          {% endif %}
-        </div>
-        {% endfor %}
-
-        {% if form.non_field_errors %}
-        <div class="alert alert-danger">
-          {% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}
-        </div>
-        {% endif %}
-
-        <div class="form-actions">
-          <button type="submit" class="btn btn-primary">
-            <i class="bi bi-check-lg"></i> حفظ
-          </button>
-          <a href="{% url 'expense_list' %}" class="btn btn-outline">إلغاء</a>
-        </div>
-      </form>
-    </div>
-  </div>
-</div>
+{% block extra_css %}
 
 <style>
   .form-page { width: 100%; }
@@ -143,4 +92,58 @@
     .form-actions .btn { width: 100%; }
   }
 </style>
+{% endblock %}
+{% block content %}
+<div class="form-page">
+  <div class="card" style="max-width:640px;">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title">{% if object %}تعديل المصروف{% else %}إضافة مصروف جديد{% endif %}</span>
+      </div>
+    </div>
+    <div class="card-body">
+
+      {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-{% if message.tags == 'error' %}danger{% elif message.tags == 'success' %}success{% else %}info{% endif %}">
+          {{ message }}
+        </div>
+        {% endfor %}
+      {% endif %}
+
+      
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+
+        {% for field in form %}
+        <div class="form-group">
+          <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}
+            {% for e in field.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+          {% endif %}
+          {% if field.help_text %}
+            <p class="form-hint">{{ field.help_text }}</p>
+          {% endif %}
+        </div>
+        {% endfor %}
+
+        {% if form.non_field_errors %}
+        <div class="alert alert-danger">
+          {% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-check-lg"></i> حفظ
+          </button>
+          <a href="{% url 'expense_list' %}" class="btn btn-outline">إلغاء</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+
 {% endblock %}

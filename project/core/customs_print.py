@@ -166,7 +166,7 @@ def build_header(s):
         '4': s.copeis_count,
         '5': s.customs_computer_number,
        '6': len(bills),
-        '7': pick(i, 'customer_name'),
+        '7': pick(s, 'customer.name'),
         '8': pick(i, 'supplier_name') or pick(b, 'shipper'),
         '9': pick(s, 'customer.address' ,default='بنغازي') ,
         '10': pick(i, 'origin_country') or pick(b, 'created_country'),

@@ -25,7 +25,7 @@
 <script>
 (function () {
   var box = document.getElementById('ld-overlay');
-  document.body.appendChild(box);                       // يخرجه من أي حاوية فيها overflow/transform
+  document.body.appendChild(box);                      
   var fill = document.getElementById('ld-fill'),
       pct  = document.getElementById('ld-pct'),
       msg  = document.getElementById('ld-msg'),
@@ -36,11 +36,10 @@
   document.addEventListener('submit', function (e) {
     var form = e.target;
     if (!form.hasAttribute || !form.hasAttribute('data-loader') || started) return;
-    var only = form.getAttribute('data-loader');         // "" أو "retry"
+    var only = form.getAttribute('data-loader');         
     if (only && (!e.submitter || e.submitter.value !== only)) return;
     var f = form.querySelector('input[type=file]');
-    if (!only && !(f && f.files && f.files.length)) return;   // بدون ملف = بدون شريط
-
+    if (!only && !(f && f.files && f.files.length)) return;   
     started = true;
     box.style.display = 'flex';
     var p = 0;

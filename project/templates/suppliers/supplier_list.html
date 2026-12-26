@@ -6,159 +6,7 @@
 {% block page_title %}الموردون{% endblock %}
 {% block page_title_breadcrumb %}الموردون{% endblock %}
 {% block nav_suppliers %}active{% endblock %}
-
-{% block content %}
-<div class="suppliers-page">
-
-  <div class="page-header">
-    <div class="page-header-left">
-      <h2 class="page-title">قائمة الموردين</h2>
-    </div>
-    <div class="page-header-actions">
-      <a href="{% url 'supplier_payment_list' %}" class="btn btn-outline">
-        <i class="bi bi-cash-stack"></i>
-        <span class="btn-text">كل التسديدات</span>
-      </a>
-      <a href="{% url 'supplier_create' %}" class="btn btn-primary">
-        <i class="bi bi-plus-lg"></i>
-        <span class="btn-text">إضافة مورد</span>
-      </a>
-    </div>
-  </div>
-
-  <div class="filter-card">
-    <form method="get" class="filter-form">
-      <div class="form-group" style="flex: 1; max-width: 400px;">
-        <label class="form-label">البحث</label>
-        <input type="text" name="q" value="{{ q }}" placeholder="بحث بالاسم..." class="form-control">
-      </div>
-      <div class="filter-actions">
-        <button class="btn btn-primary" type="submit">
-          <i class="bi bi-search"></i> بحث
-        </button>
-        <a href="{% url 'supplier_list' %}" class="btn btn-outline">
-          <i class="bi bi-arrow-counterclockwise"></i> إعادة تعيين
-        </a>
-      </div>
-    </form>
-  </div>
-
-  <div class="card">
-    <div class="card-header">
-      <div class="card-header-left">
-        <span class="card-title">الموردون</span>
-        <span class="badge badge-primary">{{ page_obj.paginator.count }}</span>
-      </div>
-      <div class="card-header-right">
-        <span class="total-inline total-inline-red">
-          <span class="total-inline-label">إجمالي ديون الموردين:</span>
-          <span class="total-inline-value">{{ totals.total_debt|default:0|floatformat:2|intcomma }} د.ل</span>
-        </span>
-      </div>
-    </div>
-
-    <div class="card-body" style="padding:0;">
-
-      <div class="mobile-suppliers-view">
-        {% for s in page_obj %}
-        <div class="supplier-card-mobile">
-          <div class="supplier-card-header">
-            <div class="supplier-card-info">
-              <div class="supplier-card-name">{{ s.name }}</div>
-              <div class="supplier-card-meta">
-                <span class="badge badge-info">{{ s.payments.count }} تسديد</span>
-              </div>
-            </div>
-            <div class="supplier-card-debt">{{ s.debt|floatformat:2|intcomma }} د.ل</div>
-          </div>
-          <div class="supplier-card-actions">
-            <a href="{% url 'supplier_detail' s.pk %}" class="btn btn-outline btn-sm">
-              <i class="bi bi-eye"></i> تفاصيل
-            </a>
-            <a href="{% url 'supplier_payment_create_for_supplier' s.pk %}" class="btn btn-primary btn-sm">
-              <i class="bi bi-cash"></i> تسديد
-            </a>
-            <a href="{% url 'supplier_update' s.pk %}" class="btn btn-outline btn-sm">
-              <i class="bi bi-pencil"></i> تعديل
-            </a>
-            <a href="{% url 'supplier_delete' s.pk %}" class="btn btn-outline btn-sm btn-danger-outline"
-               data-confirm="هل أنت متأكد من حذف هذا المورد؟">
-              <i class="bi bi-trash"></i> حذف
-            </a>
-          </div>
-        </div>
-        {% empty %}
-        <div class="empty-state">
-          <div class="empty-icon"><i class="bi bi-truck"></i></div>
-          <h5>لا يوجد موردون</h5>
-          <p class="text-muted" style="font-size:14px;">ابدأ بإضافة مورد جديد</p>
-          <a href="{% url 'supplier_create' %}" class="btn btn-primary mt-3">إضافة مورد</a>
-        </div>
-        {% endfor %}
-      </div>
-
-      <div class="desktop-suppliers-view suppliers-table-wrap">
-        <table class="erp-table">
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>اسم المورد</th>
-              <th>الدين الحالي</th>
-              <th>عدد التسديدات</th>
-              <th>الإجراءات</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for s in page_obj %}
-            <tr>
-              <td>{{ forloop.counter0|add:page_obj.start_index }}</td>
-              <td>
-                <a href="{% url 'supplier_detail' s.pk %}" class="link">{{ s.name }}</a>
-              </td>
-              <td>
-                <span class="amount-value-red">{{ s.debt|floatformat:2|intcomma }} د.ل</span>
-              </td>
-              <td>
-                <span class="badge badge-info">{{ s.payments.count }}</span>
-              </td>
-              <td>
-                <div class="action-buttons">
-                  <a href="{% url 'supplier_detail' s.pk %}" class="btn btn-outline btn-sm">
-                    <i class="bi bi-eye"></i> تفاصيل
-                  </a>
-                  <a href="{% url 'supplier_payment_create_for_supplier' s.pk %}" class="btn btn-primary btn-sm">
-                    <i class="bi bi-cash"></i> تسديد
-                  </a>
-                  <a href="{% url 'supplier_update' s.pk %}" class="btn btn-outline btn-sm">
-                    <i class="bi bi-pencil"></i> تعديل
-                  </a>
-                  <a href="{% url 'supplier_delete' s.pk %}" class="btn btn-outline btn-sm btn-danger-outline"
-                     data-confirm="هل أنت متأكد من حذف هذا المورد؟">
-                    <i class="bi bi-trash"></i> حذف
-                  </a>
-                </div>
-              </td>
-            </tr>
-            {% empty %}
-            <tr>
-              <td colspan="5">
-                <div class="empty-state">
-                  <div class="empty-icon"><i class="bi bi-truck"></i></div>
-                  <h5>لا يوجد موردون</h5>
-                  <p class="text-muted" style="font-size:14px;">ابدأ بإضافة مورد جديد</p>
-                  <a href="{% url 'supplier_create' %}" class="btn btn-primary mt-3">إضافة مورد</a>
-                </div>
-              </td>
-            </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-
-    </div>
-  </div>
-</div>
-
+{% block extra_css %}
 <style>
   .suppliers-page { width: 100%; }
 
@@ -415,6 +263,160 @@
     .mobile-suppliers-view { display: none !important; }
   }
 </style>
+{% endblock %}
+{% block content %}
+<div class="suppliers-page">
+
+  <div class="page-header">
+    <div class="page-header-left">
+      <h2 class="page-title">قائمة الموردين</h2>
+    </div>
+    <div class="page-header-actions">
+      <a href="{% url 'supplier_payment_list' %}" class="btn btn-outline">
+        <i class="bi bi-cash-stack"></i>
+        <span class="btn-text">كل التسديدات</span>
+      </a>
+      <a href="{% url 'supplier_create' %}" class="btn btn-primary">
+        <i class="bi bi-plus-lg"></i>
+        <span class="btn-text">إضافة مورد</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="filter-card">
+    <form method="get" class="filter-form">
+      <div class="form-group" style="flex: 1; max-width: 400px;">
+        <label class="form-label">البحث</label>
+        <input type="text" name="q" value="{{ q }}" placeholder="بحث بالاسم..." class="form-control">
+      </div>
+      <div class="filter-actions">
+        <button class="btn btn-primary" type="submit">
+          <i class="bi bi-search"></i> بحث
+        </button>
+        <a href="{% url 'supplier_list' %}" class="btn btn-outline">
+          <i class="bi bi-arrow-counterclockwise"></i> إعادة تعيين
+        </a>
+      </div>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title">الموردون</span>
+        <span class="badge badge-primary">{{ page_obj.paginator.count }}</span>
+      </div>
+      <div class="card-header-right">
+        <span class="total-inline total-inline-red">
+          <span class="total-inline-label">إجمالي ديون الموردين:</span>
+          <span class="total-inline-value">{{ totals.total_debt|default:0|floatformat:2|intcomma }} د.ل</span>
+        </span>
+      </div>
+    </div>
+
+    <div class="card-body" style="padding:0;">
+
+      <div class="mobile-suppliers-view">
+        {% for s in page_obj %}
+        <div class="supplier-card-mobile">
+          <div class="supplier-card-header">
+            <div class="supplier-card-info">
+              <div class="supplier-card-name">{{ s.name }}</div>
+              <div class="supplier-card-meta">
+                <span class="badge badge-info">{{ s.total_paid_lyd_display }} </span>
+              </div>
+            </div>
+            <div class="supplier-card-debt">{{ s.debt|floatformat:2|intcomma }} د.ل</div>
+          </div>
+          <div class="supplier-card-actions">
+            <a href="{% url 'supplier_detail' s.pk %}" class="btn btn-outline btn-sm">
+              <i class="bi bi-eye"></i> تفاصيل
+            </a>
+            <a href="{% url 'supplier_payment_create_for_supplier' s.pk %}" class="btn btn-primary btn-sm">
+              <i class="bi bi-cash"></i> تسديد
+            </a>
+            <a href="{% url 'supplier_update' s.pk %}" class="btn btn-outline btn-sm">
+              <i class="bi bi-pencil"></i> تعديل
+            </a>
+            <a href="{% url 'supplier_delete' s.pk %}" class="btn btn-outline btn-sm btn-danger-outline"
+               data-confirm="هل أنت متأكد من حذف هذا المورد؟">
+              <i class="bi bi-trash"></i> حذف
+            </a>
+          </div>
+        </div>
+        {% empty %}
+        <div class="empty-state">
+          <div class="empty-icon"><i class="bi bi-truck"></i></div>
+          <h5>لا يوجد موردون</h5>
+          <p class="text-muted" style="font-size:14px;">ابدأ بإضافة مورد جديد</p>
+          <a href="{% url 'supplier_create' %}" class="btn btn-primary mt-3">إضافة مورد</a>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="desktop-suppliers-view suppliers-table-wrap">
+        <table class="erp-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>اسم المورد</th>
+              <th>الدين الحالي</th>
+              <th> التسديدات</th>
+              <th>الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in page_obj %}
+            <tr>
+              <td>{{ forloop.counter0|add:page_obj.start_index }}</td>
+              <td>
+                <a href="{% url 'supplier_detail' s.pk %}" class="link">{{ s.name }}</a>
+              </td>
+              <td>
+                <span class="amount-value-red">{{ s.debt|floatformat:2|intcomma }} د.ل</span>
+              </td>
+              <td>
+                <span class="badge badge-info">{{ s.total_paid_lyd_display  }}</span>
+              </td>
+              <td>
+                <div class="action-buttons">
+                  <a href="{% url 'supplier_detail' s.pk %}" class="btn btn-outline btn-sm">
+                    <i class="bi bi-eye"></i> تفاصيل
+                  </a>
+                  <a href="{% url 'supplier_payment_create_for_supplier' s.pk %}" class="btn btn-primary btn-sm">
+                    <i class="bi bi-cash"></i> تسديد
+                  </a>
+                  <a href="{% url 'supplier_update' s.pk %}" class="btn btn-outline btn-sm">
+                    <i class="bi bi-pencil"></i> تعديل
+                  </a>
+                  <a href="{% url 'supplier_delete' s.pk %}" class="btn btn-outline btn-sm btn-danger-outline"
+                     data-confirm="هل أنت متأكد من حذف هذا المورد؟">
+                    <i class="bi bi-trash"></i> حذف
+                  </a>
+                </div>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="5">
+                <div class="empty-state">
+                  <div class="empty-icon"><i class="bi bi-truck"></i></div>
+                  <h5>لا يوجد موردون</h5>
+                  <p class="text-muted" style="font-size:14px;">ابدأ بإضافة مورد جديد</p>
+                  <a href="{% url 'supplier_create' %}" class="btn btn-primary mt-3">إضافة مورد</a>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
 
 <script>
   

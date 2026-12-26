@@ -5,57 +5,8 @@
 {% block page_title %}حذف تصنيف{% endblock %}
 {% block page_title_breadcrumb %}حذف تصنيف{% endblock %}
 {% block nav_shipment_expenses %}active{% endblock %}
+{% block extra_css %}
 
-{% block content %}
-<div class="delete-page">
-  <div class="card" style="max-width:560px;">
-    <div class="card-header">
-      <div class="card-header-left">
-        <span class="card-title">
-          <i class="bi bi-exclamation-triangle" style="color:#c0392b;"></i>
-          تأكيد الحذف
-        </span>
-      </div>
-    </div>
-    
-
-    <div class="card-body" style="padding:28px 24px;text-align:center;">
-
-      <div class="delete-icon">
-        <i class="bi bi-exclamation-triangle"></i>
-      </div>
-
-      <h3 class="delete-title">هل أنت متأكد من حذف التصنيف؟</h3>
-      <p class="delete-desc">
-        سيتم حذف التصنيف <strong>{{ category.name }}</strong> نهائياً ولا يمكن التراجع.
-      </p>
-
-      {% if expenses_count > 0 %}
-      <div class="alert-block">
-        <i class="bi bi-exclamation-circle"></i>
-        <div>
-          <strong>لا يمكن الحذف:</strong> هذا التصنيف مرتبط بـ
-          <strong>{{ expenses_count }}</strong> مصروف شحنة.
-          <br>
-          يجب إعادة ربط هذه المصاريف أو حذفها أولاً.
-        </div>
-      </div>
-      {% endif %}
-
-      <form method="post" class="delete-actions">
-        {% csrf_token %}
-        <a href="{% url 'shipment_expense_category_list' %}" class="btn btn-outline">
-          <i class="bi bi-arrow-right"></i> إلغاء
-        </a>
-        <button type="submit" class="btn btn-danger"
-                {% if expenses_count > 0 %}disabled{% endif %}>
-          <i class="bi bi-trash"></i> نعم، احذف
-        </button>
-      </form>
-
-    </div>
-  </div>
-</div>
 
 <style>
   .delete-page { width: 100%; }
@@ -180,4 +131,54 @@
     .delete-actions .btn { width: 100%; }
   }
 </style>
+
+{% endblock %}
+{% block content %}
+<div class="delete-page">
+  <div class="card" style="max-width:560px;">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title">
+          <i class="bi bi-exclamation-triangle" style="color:#c0392b;"></i>
+          تأكيد الحذف
+        </span>
+      </div>
+    </div>
+    
+
+    <div class="card-body" style="padding:28px 24px;text-align:center;">
+
+      <div class="delete-icon">
+        <i class="bi bi-exclamation-triangle"></i>
+      </div>
+
+      <h3 class="delete-title">هل أنت متأكد من حذف التصنيف؟</h3>
+      <p class="delete-desc">
+        سيتم حذف التصنيف <strong>{{ category.name }}</strong> نهائياً ولا يمكن التراجع.
+      </p>
+
+      {% if expenses_count > 0 %}
+      <div class="alert-block">
+        <i class="bi bi-exclamation-circle"></i>
+        <div>
+          <strong>لا يمكن الحذف:</strong> هذا التصنيف مرتبط بـ
+          <strong>{{ expenses_count }}</strong> مصروف شحنة.
+        </div>
+      </div>
+      {% endif %}
+
+      <form method="post" class="delete-actions">
+        {% csrf_token %}
+        <a href="{% url 'shipment_expense_category_list' %}" class="btn btn-outline">
+          <i class="bi bi-arrow-right"></i> إلغاء
+        </a>
+        <button type="submit" class="btn btn-danger"
+                {% if expenses_count > 0 %}disabled{% endif %}>
+          <i class="bi bi-trash"></i> نعم
+        </button>
+      </form>
+
+    </div>
+  </div>
+</div>
 {% endblock %}

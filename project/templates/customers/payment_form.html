@@ -5,95 +5,7 @@
 {% block page_title %}{{ title }}{% endblock %}
 {% block page_title_breadcrumb %}{{ customer.full_name }}{% endblock %}
 {% block nav_clients %}active{% endblock %}
-
-{% block content %}
-<div class="form-page">
-  <div class="card" style="max-width:680px;">
-
-    <div class="customer-strip">
-      
-      <div class="customer-strip-info">
-        <div class="customer-strip-name">{{ customer.full_name }}</div>
-        <div class="customer-strip-meta">
-          {% if customer.phone %}<span> {{ customer.phone }}</span>{% endif %}
-        </div>
-      </div>
-<div class="customer-strip-debt">
-  <div class="debt-label">الدين المتبقي</div>
-  <div class="debt-value {% if customer.lyd_debt_balance > 0 %}has-debt{% endif %}">
-    {{ customer.lyd_debt_balance|floatformat:2 }} LYD
-  </div>
-  <div class="debt-value {% if customer.usd_debt_balance > 0 %}has-debt{% endif %}">
-    {{ customer.usd_debt_balance|floatformat:2 }} USD
-  </div>
-    <div class="debt-value {% if customer.eur_debt_balance > 0 %}has-debt{% endif %}">
-    {{ customer.eur_debt_balance|floatformat:2 }} EUR
-  </div>
-</div>
-    </div>
-
-    
-    <div class="card-header">
-      <div class="card-header-left">
-        <span class="card-title">
-          {% if payment %}تعديل دفعة{% else %}إضافة دفعة جديدة{% endif %}
-        </span>
-      </div>
-    </div>
-
-    <div class="card-body">
-      <form method="post" novalidate>
-        {% csrf_token %}
-
-        <div class="form-row-2">
-          <div class="form-group">
-            <label class="form-label">المبلغ *</label>
-            {{ form.amount }}
-            {% for e in form.amount.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
-          </div>
-
-          <div class="form-group">
-            <label class="form-label">تاريخ التسديد *</label>
-            {{ form.payment_date }}
-            {% for e in form.payment_date.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
-          </div>
-        </div>
-
-<div class="form-group">
-  <label class="form-label">العملة *</label>
-  {{ form.currency }}
-  {% for e in form.currency.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
-</div>
-
-<div class="form-group">
-  <label class="form-label">المحفظة *</label>
-  {{ form.wallet }}
-  {% for e in form.wallet.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
- 
-</div>
-        <div class="form-group">
-          <label class="form-label">ملاحظات</label>
-          {{ form.notes }}
-          {% for e in form.notes.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
-        </div>
-
-        {% if form.non_field_errors %}
-        <div class="alert alert-danger">
-          {% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}
-        </div>
-        {% endif %}
-
-
-        <div class="form-actions">
-          <button type="submit" class="btn btn-primary">
-            <i class="bi bi-check-lg"></i> حفظ
-          </button>
-          <a href="{% url 'customer_payments' customer.pk %}" class="btn btn-outline">إلغاء</a>
-        </div>
-      </form>
-    </div>
-  </div>
-</div>
+{% block extra_css %}
 
 <style>
   .form-page { width: 100%; }
@@ -229,6 +141,98 @@
     .form-actions .btn { width: 100%; }
   }
 </style>
+
+{% endblock %}
+
+{% block content %}
+<div class="form-page">
+  <div class="card" style="max-width:680px;">
+
+    <div class="customer-strip">
+      
+      <div class="customer-strip-info">
+        <div class="customer-strip-name">{{ customer.full_name }}</div>
+        <div class="customer-strip-meta">
+          {% if customer.phone %}<span> {{ customer.phone }}</span>{% endif %}
+        </div>
+      </div>
+<div class="customer-strip-debt">
+  <div class="debt-label">الدين المتبقي</div>
+  <div class="debt-value {% if customer.lyd_debt_balance > 0 %}has-debt{% endif %}">
+    {{ customer.lyd_debt_balance|floatformat:2 }} LYD
+  </div>
+  <div class="debt-value {% if customer.usd_debt_balance > 0 %}has-debt{% endif %}">
+    {{ customer.usd_debt_balance|floatformat:2 }} USD
+  </div>
+    <div class="debt-value {% if customer.eur_debt_balance > 0 %}has-debt{% endif %}">
+    {{ customer.eur_debt_balance|floatformat:2 }} EUR
+  </div>
+</div>
+    </div>
+
+    
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title">
+          {% if payment %}تعديل دفعة{% else %}إضافة دفعة جديدة{% endif %}
+        </span>
+      </div>
+    </div>
+
+    <div class="card-body">
+      <form method="post" novalidate>
+        {% csrf_token %}
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label">المبلغ *</label>
+            {{ form.amount }}
+            {% for e in form.amount.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">تاريخ التسديد *</label>
+            {{ form.payment_date }}
+            {% for e in form.payment_date.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+          </div>
+        </div>
+
+<div class="form-group">
+  <label class="form-label">العملة *</label>
+  {{ form.currency }}
+  {% for e in form.currency.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+</div>
+
+<div class="form-group">
+  <label class="form-label">المحفظة *</label>
+  {{ form.wallet }}
+  {% for e in form.wallet.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+ 
+</div>
+        <div class="form-group">
+          <label class="form-label">ملاحظات</label>
+          {{ form.notes }}
+          {% for e in form.notes.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+        </div>
+
+        {% if form.non_field_errors %}
+        <div class="alert alert-danger">
+          {% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}
+        </div>
+        {% endif %}
+
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-check-lg"></i> حفظ
+          </button>
+          <a href="{% url 'customer_payments' customer.pk %}" class="btn btn-outline">إلغاء</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
 <script>
 (function () {
   'use strict';

@@ -5,237 +5,13 @@
 {% block page_title_breadcrumb %}الإحصائيات{% endblock %}
 {% block nav_dashboard %}active{% endblock %}
 
-{% block content %}
-<div class="dashboard-page">
 
-<div class="filter-card">
-  <form method="get" class="filter-form">
-    <div class="form-group">
-      <label class="form-label"> من تاريخ</label>
-      <input type="date" name="start_date" value="{{ start_date|date:'Y-m-d' }}" class="form-control">
-    </div>
-    <div class="form-group">
-      <label class="form-label"> إلى تاريخ</label>
-      <input type="date" name="end_date" value="{{ end_date|date:'Y-m-d' }}" class="form-control">
-    </div>
-    <div class="filter-actions">
-      <button type="submit" class="btn btn-primary">
-        <i class="bi bi-funnel"></i> تصفية
-      </button>
-      <a href="{% url 'dashboard' %}" class="btn btn-outline">
-        <i class="bi bi-arrow-counterclockwise"></i> إعادة تعيين
-      </a>
-    </div>
-  </form>
-</div>
+{% block extra_css %}
 
-<div class="stats-grid">
-    <div class="stat-card revenue">
-      <div class="stat-icon"><i class="bi bi-cash-stack"></i></div>
-      <div class="stat-number">{{ total_invoices_revenue|intcomma }}</div>
-      <div class="stat-label">إجمالي الإيرادات</div>
-    </div>
-
-    <div class="stat-card expense">
-      <div class="stat-icon"><i class="bi bi-wallet2"></i></div>
-      <div class="stat-number">{{ total_expenses|intcomma }}</div>
-      <div class="stat-label">إجمالي المصروفات</div>
-    </div>
-
-    <div class="stat-card profit {% if total_profit >= 0 %}positive{% else %}negative{% endif %}">
-      <div class="stat-icon"><i class="bi bi-graph-up-arrow"></i></div>
-      <div class="stat-number">{{ total_profit|intcomma }}</div>
-      <div class="stat-label">الأرباح</div>
-    </div>
-
-    <div class="stat-card margin {% if profit_margin >= 0 %}positive{% else %}negative{% endif %}">
-      <div class="stat-icon"><i class="bi bi-speedometer2"></i></div>
-      <div class="stat-number">{{ profit_margin|floatformat:1 }}%</div>
-      <div class="stat-label">نسبة الربحية</div>
-    </div>
-  </div>
-
-  <!-- ═══ بطاقات ثانوية ═══ -->
-  <div class="stats-grid">
-    <div class="stat-card info">
-      <div class="stat-icon"><i class="bi bi-box-seam"></i></div>
-      <div class="stat-number">{{ total_shipments_count }}</div>
-      <div class="stat-label">عدد الشحنات</div>
-    </div>
-
-    <div class="stat-card purple">
-      <div class="stat-icon"><i class="bi bi-people"></i></div>
-      <div class="stat-number">{{ total_customers_count }}</div>
-      <div class="stat-label">إجمالي العملاء</div>
-    </div>
-
-    <div class="stat-card success">
-      <div class="stat-icon"><i class="bi bi-hand-thumbs-up"></i></div>
-      <div class="stat-number">{{ total_paid_customers|intcomma }}</div>
-      <div class="stat-label">تحصيلات العملاء</div>
-    </div>
-
-    <div class="stat-card warning">
-      <div class="stat-icon"><i class="bi bi-truck"></i></div>
-      <div class="stat-number">{{ total_supplier_payments|intcomma }}</div>
-      <div class="stat-label">تسديدات الموردين</div>
-    </div>
-  </div>
-
-  <!-- ═══ الخزينة الحالية ═══ -->
-  <div class="treasury-box">
-    <div class="treasury-main">
-      <div class="treasury-info">
-        <h1>إجمالي الخزينة </h1>
-      </div>
-    </div>
-    <div class="treasury-currencies">
-      {% for currency, balance in treasury_by_currency.items %}
-      <div class="currency-badge">
-        <span class="currency-code">{{ currency }}</span>
-        <strong>{{ balance|floatformat:2|intcomma }}</strong>
-      </div>
-      {% empty %}
-      <span class="text-muted">لا توجد محافظ نشطة</span>
-      {% endfor %}
-    </div>
-  </div>
-
-  <!-- ═══ الرسوم البيانية ═══ -->
-  <div class="charts-grid">
-    <div class="chart-card">
-      <h3 class="chart-title"> الإيرادات والمصروفات الشهرية</h3>
-      <div class="chart-wrapper">
-        <canvas id="monthlyChart"></canvas>
-      </div>
-    </div>
-
-    <div class="chart-card">
-      <h3 class="chart-title"> أكثر الفئات صرفاً</h3>
-      {% if top_categories %}
-      <div class="chart-wrapper">
-        <canvas id="categoriesChart"></canvas>
-      </div>
-      {% else %}
-      <div class="empty-state"><p class="text-muted">لا توجد مصروفات في الفترة.</p></div>
-      {% endif %}
-    </div>
-  </div>
-
-  <!-- ═══ أكثر الفئات صرفاً — قائمة ═══ -->
-  <div class="card" style="margin-top:20px;">
-    <div class="card-header">
-      <div class="card-header-left">
-        <span class="card-title"> أكثر الفئات صرفاً</span>
-      </div>
-    </div>
-    <div class="card-body" style="padding:12px;">
-      {% for cat in top_categories %}
-      <div class="list-row">
-        <span class="rank">#{{ forloop.counter }}</span>
-        <span class="list-name">{{ cat.name }}</span>
-        <span class="list-amount">{{ cat.total|intcomma }} د.ل</span>
-      </div>
-      {% empty %}
-      <div class="empty-state"><p class="text-muted">لا توجد مصروفات في الفترة.</p></div>
-      {% endfor %}
-    </div>
-  </div>
-
-  <!-- ═══ العملاء مرتبين بنسبة الربحية ═══ -->
-  <div class="card" style="margin-top:20px;">
-    <div class="card-header">
-      <div class="card-header-left">
-        <span class="card-title"> العملاء   </span>
-      </div>
-    </div>
-    <div class="table-responsive">
-      <table class="erp-table">
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>العميل</th>
-            <th>عدد الشحنات</th>
-            <th>الإيرادات</th>
-            <th>المصروفات</th>
-            <th>الربح</th>
-            <th>نسبة الربحية</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for c in customer_stats %}
-          <tr>
-            <td>{{ forloop.counter }}</td>
-            <td><a href="{% url 'customer_detail' c.customer.pk %}" class="link">{{ c.customer.full_name }}</a></td>
-            <td>{{ c.shipments_count }}</td>
-            <td>{{ c.revenue|intcomma }}</td>
-            <td>{{ c.expenses|intcomma }}</td>
-            <td class="{% if c.profit >= 0 %}green{% else %}red{% endif %}"><strong>{{ c.profit|intcomma }}</strong></td>
-            <td>
-              <span class="margin-badge {% if c.margin >= 0 %}positive{% else %}negative{% endif %}">
-                {{ c.margin|floatformat:1 }}%
-              </span>
-            </td>
-          </tr>
-          {% empty %}
-          <tr><td colspan="7" style="text-align:center;padding:40px;color:#5e6e66;">لا توجد بيانات.</td></tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-  </div>
-
-  
-  <!-- ═══ أعلى الشحنات ربحاً ═══ -->
-  <div class="card" style="margin-top:20px;">
-    <div class="card-header">
-      <div class="card-header-left">
-        <span class="card-title"> أعلى الشحنات </span>
-      </div>
-    </div>
-    <div class="table-responsive">
-      <table class="erp-table">
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>رقم الشحنة</th>
-            <th>العميل</th>
-            <th>الإيرادات</th>
-            <th>المصروفات</th>
-            <th>الربح</th>
-            <th>نسبة الربحية</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for s in top_shipments %}
-          <tr>
-            <td>{{ forloop.counter }}</td>
-            <td><a href="{% url 'shipment_detail' s.shipment.pk %}" class="link">{{ s.shipment.file_number }}</a></td>
-            <td>{{ s.shipment.customer.full_name }}</td>
-            <td>{{ s.revenue|intcomma }}</td>
-            <td>{{ s.expenses|intcomma }}</td>
-            <td class="{% if s.profit >= 0 %}green{% else %}red{% endif %}"><strong>{{ s.profit|intcomma }}</strong></td>
-            <td>
-              <span class="margin-badge {% if s.margin >= 0 %}positive{% else %}negative{% endif %}">
-                {{ s.margin|floatformat:1 }}%
-              </span>
-            </td>
-          </tr>
-          {% empty %}
-          <tr><td colspan="7" style="text-align:center;padding:40px;color:#5e6e66;">لا توجد شحنات في الفترة.</td></tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-  </div>
-
-</div>
 
 <style>
   .dashboard-page { width:100%; }
 
-  
-  /* Stats */
   .stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:20px; }
   .stat-card {
     background:#fff; border:1px solid #eaecf0; border-radius:14px;
@@ -273,7 +49,16 @@
   .stat-card.warning .stat-icon { background:#fff8e1; color:#8a6d1a; }
   .stat-card.warning .stat-number { color:#f59e0b; }
 
-  /* Treasury */
+  .currency-breakdown {
+    display:flex; flex-wrap:wrap; gap:4px;
+    justify-content:center; margin-top:8px;
+  }
+  .currency-chip {
+    font-size:10px; font-weight:700;
+    padding:2px 6px; border-radius:6px;
+    background:#f1f4f2; color:#5e6e66;
+  }
+
   .treasury-box {
     background:linear-gradient(135deg, #26966F 0%, #1e6b4f 100%);
     color:#fff; border-radius:16px; padding:24px;
@@ -289,16 +74,16 @@
   }
   .treasury-info span { font-size:12px; opacity:.9; display:block; }
   .treasury-info strong { font-size:28px; font-weight:800; display:block; }
-  .treasury-info small { font-size:11px; opacity:.8; display:block; margin-top:4px; }
+  .treasury-info small { font-size:11px; opacity:.85; display:block; margin-top:4px; }
   .treasury-currencies { display:flex; gap:10px; flex-wrap:wrap; }
   .currency-badge {
     background:rgba(255,255,255,.18); padding:10px 16px; border-radius:10px;
-    display:flex; flex-direction:column; align-items:center; min-width:100px;
+    display:flex; flex-direction:column; align-items:center; min-width:120px;
   }
   .currency-code { font-size:11px; opacity:.85; font-weight:700; }
   .currency-badge strong { font-size:16px; font-weight:800; }
+  .currency-split { font-size:10px; opacity:.85; margin-top:2px; }
 
-  /* Charts */
   .charts-grid { display:grid; grid-template-columns:2fr 1fr; gap:20px; margin-bottom:20px; }
   .chart-card {
     background:#fff; border:1px solid #e8eeeb; border-radius:14px;
@@ -310,16 +95,6 @@
   }
   .chart-wrapper { position:relative; height:280px; }
 
-  /* List row */
-  .list-row {
-    display:flex; align-items:center; gap:12px;
-    padding:10px 14px; border-radius:10px; background:#f7faf9; margin-bottom:8px;
-  }
-  .list-row .rank { font-weight:800; color:#D4AF37; width:30px; }
-  .list-row .list-name { flex:1; font-weight:700; color:#123D32; font-size:14px; }
-  .list-row .list-amount { font-weight:800; color:#c0392b; }
-
-  /* Table */
   .erp-table { width:100%; border-collapse:collapse; }
   .erp-table thead th {
     text-align:right; padding:12px 16px; background:#f1f4f2;
@@ -346,22 +121,7 @@
 
   .empty-state { text-align:center; padding:30px 20px; }
 
-  /* Responsive */
-  @media(max-width:1024px){
-    .stats-grid { grid-template-columns:repeat(2,1fr); }
-    .charts-grid { grid-template-columns:1fr; }
-  }
-  @media(max-width:600px){
-    .stats-grid { grid-template-columns:1fr; }
-    .treasury-box { flex-direction:column; text-align:center; }
-    .treasury-main { flex-direction:column; }
-    .chart-wrapper { height:220px; }
-    .erp-table thead { display:none; }
-    .erp-table tbody tr { display:block; border:1px solid #e8eeeb; border-radius:10px; margin:8px; padding:10px; }
-    .erp-table tbody td { display:flex; justify-content:space-between; border:none; padding:4px 0; }
-    .erp-table tbody td::before { content: attr(data-label); font-weight:700; color:#5e6e66; }
-}  
-.filter-card {
+  .filter-card {
     background: #fff;
     border: 1px solid #e8eeeb;
     border-radius: 16px;
@@ -439,12 +199,6 @@
     color: #123D32;
     border-color: #c8d2cd;
   }
-  @media (max-width: 768px) {
-    .filter-form { flex-direction: column; align-items: stretch; }
-    .filter-form .form-group { min-width: unset; }
-    .filter-actions { flex-direction: column; align-items: stretch; }
-    .filter-actions .btn { width: 100%; }
-  }
   .btn {
     display: inline-flex;
     align-items: center;
@@ -462,13 +216,231 @@
     text-decoration: none;
     white-space: nowrap;
   }
-</style>
 
-<!-- Chart.js -->
+  @media(max-width:1024px){
+    .stats-grid { grid-template-columns:repeat(2,1fr); }
+    .charts-grid { grid-template-columns:1fr; }
+  }
+  @media(max-width:768px){
+    .filter-form { flex-direction: column; align-items: stretch; }
+    .filter-form .form-group { min-width: unset; }
+    .filter-actions { flex-direction: column; align-items: stretch; }
+    .filter-actions .btn { width: 100%; }
+  }
+  @media(max-width:600px){
+    .stats-grid { grid-template-columns:1fr; }
+    .treasury-box { flex-direction:column; text-align:center; }
+    .treasury-main { flex-direction:column; }
+    .chart-wrapper { height:220px; }
+    .erp-table thead { display:none; }
+    .erp-table tbody tr { display:block; border:1px solid #e8eeeb; border-radius:10px; margin:8px; padding:10px; }
+    .erp-table tbody td { display:flex; justify-content:space-between; border:none; padding:4px 0; }
+    .erp-table tbody td::before { content: attr(data-label); font-weight:700; color:#5e6e66; }
+  }
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="dashboard-page">
+
+  <div class="filter-card">
+    <form method="get" class="filter-form">
+      <div class="form-group">
+        <label class="form-label">من تاريخ</label>
+        <input type="date" name="start_date" value="{{ start_date|date:'Y-m-d' }}" class="form-control">
+      </div>
+      <div class="form-group">
+        <label class="form-label">إلى تاريخ</label>
+        <input type="date" name="end_date" value="{{ end_date|date:'Y-m-d' }}" class="form-control">
+      </div>
+      <div class="filter-actions">
+        <button type="submit" class="btn btn-primary">
+          <i class="bi bi-funnel"></i> تصفية
+        </button>
+        <a href="{% url 'dashboard' %}" class="btn btn-outline">
+          <i class="bi bi-arrow-counterclockwise"></i> إعادة تعيين
+        </a>
+      </div>
+    </form>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card revenue">
+      <div class="stat-icon"><i class="bi bi-cash-stack"></i></div>
+      <div class="stat-number">{{ total_invoices_revenue|intcomma }}</div>
+      <div class="stat-label">إجمالي الإيرادات</div>
+    </div>
+
+    <div class="stat-card expense">
+      <div class="stat-icon"><i class="bi bi-wallet2"></i></div>
+      <div class="stat-number">{{ total_expenses|intcomma }}</div>
+      <div class="stat-label">إجمالي المصروفات</div>
+    </div>
+
+    <div class="stat-card profit {% if total_profit >= 0 %}positive{% else %}negative{% endif %}">
+      <div class="stat-icon"><i class="bi bi-graph-up-arrow"></i></div>
+      <div class="stat-number">{{ total_profit|intcomma }}</div>
+      <div class="stat-label">الأرباح</div>
+    </div>
+
+    <div class="stat-card margin {% if profit_margin >= 0 %}positive{% else %}negative{% endif %}">
+      <div class="stat-icon"><i class="bi bi-speedometer2"></i></div>
+      <div class="stat-number">{{ profit_margin|floatformat:1 }}%</div>
+      <div class="stat-label">نسبة الربحية</div>
+    </div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card info">
+      <div class="stat-icon"><i class="bi bi-box-seam"></i></div>
+      <div class="stat-number">{{ total_shipments_count }}</div>
+      <div class="stat-label">عدد الشحنات</div>
+    </div>
+
+    <div class="stat-card purple">
+      <div class="stat-icon"><i class="bi bi-people"></i></div>
+      <div class="stat-number">{{ total_customers_count }}</div>
+      <div class="stat-label">إجمالي العملاء</div>
+    </div>
+
+    <div class="stat-card success">
+      <div class="stat-icon"><i class="bi bi-hand-thumbs-up"></i></div>
+      <div class="stat-number">{{ total_paid_customers|intcomma }}</div>
+      <div class="stat-label">تحصيلات العملاء</div>
+      {% if customer_payments_by_currency %}
+      <div class="currency-breakdown">
+        {% for cur, amt in customer_payments_by_currency.items %}
+        <span class="currency-chip">{{ cur }}: {{ amt|floatformat:2|intcomma }}</span>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+
+
+  </div>
+
+  <div class="treasury-box">
+    <div class="treasury-main">
+      <div class="treasury-icon"><i class="bi bi-safe2"></i></div>
+      <div class="treasury-info">
+        <span>إجمالي الخزينة</span>
+        <strong>{{ total_treasury|floatformat:2|intcomma }}</strong>
+      </div>
+    </div>
+    <div class="treasury-currencies">
+      {% for currency, breakdown in treasury_by_kind_currency.items %}
+      <div class="currency-badge">
+        <span class="currency-code">{{ currency }}</span>
+        <strong>{{ breakdown.total|floatformat:2|intcomma }}</strong>
+        <span class="currency-split">نقدي {{ breakdown.cash|floatformat:2 }} · بنكي {{ breakdown.bank|floatformat:2 }}</span>
+      </div>
+      {% empty %}
+      <span class="text-muted">لا توجد محافظ نشطة</span>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="charts-grid">
+    <div class="chart-card">
+      <h3 class="chart-title">الإيرادات والمصروفات الشهرية</h3>
+      <div class="chart-wrapper">
+        <canvas id="monthlyChart"></canvas>
+      </div>
+    </div>
+
+
+  </div>
+
+  <div class="card" style="margin-top:20px;">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title">العملاء</span>
+      </div>
+    </div>
+    <div class="table-responsive">
+      <table class="erp-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>العميل</th>
+            <th>عدد الشحنات</th>
+            <th>الإيرادات</th>
+            <th>المصروفات</th>
+            <th>الربح</th>
+            <th>نسبة الربحية</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in customer_stats %}
+          <tr>
+            <td data-label="#">{{ forloop.counter }}</td>
+            <td data-label="العميل"><a href="{% url 'customer_detail' c.customer.pk %}" class="link">{{ c.customer.full_name }}</a></td>
+            <td data-label="عدد الشحنات">{{ c.shipments_count }}</td>
+            <td data-label="الإيرادات">{{ c.revenue|intcomma }}</td>
+            <td data-label="المصروفات">{{ c.expenses|intcomma }}</td>
+            <td data-label="الربح" class="{% if c.profit >= 0 %}green{% else %}red{% endif %}"><strong>{{ c.profit|intcomma }}</strong></td>
+            <td data-label="نسبة الربحية">
+              <span class="margin-badge {% if c.margin >= 0 %}positive{% else %}negative{% endif %}">
+                {{ c.margin|floatformat:1 }}%
+              </span>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="7" style="text-align:center;padding:40px;color:#5e6e66;">لا توجد بيانات.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:20px;">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title">آخر 10 شحنات (الأحدث أولاً)</span>
+      </div>
+    </div>
+    <div class="table-responsive">
+      <table class="erp-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>رقم الشحنة</th>
+            <th>العميل</th>
+            <th>الإيرادات</th>
+            <th>المصروفات</th>
+            <th>الربح</th>
+            <th>نسبة الربحية</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in top_shipments %}
+          <tr>
+            <td data-label="#">{{ forloop.counter }}</td>
+            <td data-label="رقم الشحنة"><a href="{% url 'shipment_detail' s.shipment.pk %}" class="link">{{ s.shipment.file_number }}</a></td>
+            <td data-label="العميل">{{ s.shipment.customer.full_name }}</td>
+            <td data-label="الإيرادات">{{ s.revenue|intcomma }}</td>
+            <td data-label="المصروفات">{{ s.expenses|intcomma }}</td>
+            <td data-label="الربح" class="{% if s.profit >= 0 %}green{% else %}red{% endif %}"><strong>{{ s.profit|intcomma }}</strong></td>
+            <td data-label="نسبة الربحية">
+              <span class="margin-badge {% if s.margin >= 0 %}positive{% else %}negative{% endif %}">
+                {{ s.margin|floatformat:1 }}%
+              </span>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="7" style="text-align:center;padding:40px;color:#5e6e66;">لا توجد شحنات في الفترة.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script>
 (function(){
-  // ═══ الرسم البياني الشهري ═══
   const monthlyLabels = {{ monthly_chart.labels|safe }};
   const monthlyRevenues = {{ monthly_chart.revenues|safe }};
   const monthlyExpenses = {{ monthly_chart.expenses|safe }};
@@ -503,41 +475,8 @@
     });
   }
 
-  // ═══ رسم الفئات (Pie) ═══
-  const catData = [
-    {% for cat in top_categories %}
-      { name: "{{ cat.name|escapejs }}", value: {{ cat.total }} },
-    {% endfor %}
-  ];
-
-  const ctx2 = document.getElementById('categoriesChart');
-  if (ctx2 && catData.length > 0) {
-    const colors = ['#26966F','#D4AF37','#3b82f6','#8b5cf6','#f59e0b','#ef4444','#14b8a6','#ec4899','#6366f1','#84cc16'];
-    new Chart(ctx2, {
-      type: 'doughnut',
-      data: {
-        labels: catData.map(c => c.name),
-        datasets: [{
-          data: catData.map(c => c.value),
-          backgroundColor: colors.slice(0, catData.length),
-          borderWidth: 2,
-          borderColor: '#fff'
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: { position: 'bottom', labels: { font: { family: 'Tajawal', size: 11 }, boxWidth: 12 } },
-          tooltip: {
-            callbacks: {
-              label: (ctx) => `${ctx.label}: ${ctx.parsed.toLocaleString()} د.ل`
-            }
-          }
-        }
-      }
-    });
-  }
+  
+    
 })();
 </script>
 {% endblock %}

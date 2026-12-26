@@ -4,78 +4,7 @@
 {% block page_title %}{{ title }}{% endblock %}
 {% block page_title_breadcrumb %}{{ title }}{% endblock %}
 {% block nav_shipments %}active{% endblock %}
-
-{% block content %}
-<div class="shipment-create-page">
-  <div class="card">
-    <div class="card-header">
-      <div class="card-header-left">
-        <span class="card-title">تقديم الإقرار الجمركي</span>
-        <small class="card-subtitle">
-          رقم الملف: {{ shipment_file.file_number }}
-          — الحالة الحالية: {{ shipment_file.get_current_stage_display }}
-        </small>
-      </div>
-      <div class="card-header-right">
-        <a href="{% url 'shipment_list' %}" class="btn btn-outline">
-          <i class="bi bi-arrow-right"></i>
-          <span class="btn-text">العودة للقائمة</span>
-        </a>
-      </div>
-    </div>
-
-
-    
-    <div class="card-body" style="padding:24px;">
-      <form method="post" class="create-form">
-        {% csrf_token %}
-
-        {% if messages %}
-          {% for message in messages %}
-            <div class="alert-err">{{ message }}</div>
-          {% endfor %}
-        {% endif %}
-
-        <div class="grid-2">
-          <div class="form-group">
-            <label for="id_declared_at" class="form-label">
-              تاريخ تقديم الإقرار الجمركي <span class="req">*</span>
-            </label>
-            <input type="date"
-                   id="id_declared_at"
-                   name="declared_at"
-                   class="form-control"
-                   value="{{ declared_at|date:'Y-m-d' }}">
-            {% if errors.declared_at %}
-              <div class="field-error">{{ errors.declared_at }}</div>
-            {% endif %}
-          </div>
-        </div>
-
-        <div class="form-group" style="margin-top:16px;">
-          <label class="form-label">بيانات الشحنة</label>
-          <div class="info-box">
-            <div><strong>العميل:</strong> {{ shipment_file.customer }}</div>
-            <div><strong>طريقة الشحن:</strong> {{ shipment_file.get_transport_type_display }}</div>
-            <div><strong>رقم أمر التسليم:</strong> {{ shipment_file.delivery_order|default:"—" }}</div>
-            <div><strong>تاريخ أمر التسليم:</strong> {{ shipment_file.delivery_order_date|date:"Y-m-d"|default:"—" }}</div>
-          </div>
-        </div>
-
-        <div class="form-actions">
-          <a href="{% url 'shipment_list' %}" class="btn btn-outline">
-            <i class="bi bi-x-circle"></i>
-            <span class="btn-text">إلغاء</span>
-          </a>
-          <button type="submit" class="btn btn-primary">
-            <i class="bi bi-check2-circle"></i>
-            <span class="btn-text">تقديم الإقرار</span>
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-</div>
+{% block extra_css %}
 
 <style>
   .shipment-create-page { width: 100%; }
@@ -182,4 +111,77 @@
   }
   .btn-outline:hover { background: #f1f4f2; }
 </style>
+{% endblock %}
+{% block content %}
+<div class="shipment-create-page">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title">تقديم الإقرار الجمركي</span>
+        <small class="card-subtitle">
+          رقم الملف: {{ shipment_file.file_number }}
+          — الحالة الحالية: {{ shipment_file.get_current_stage_display }}
+        </small>
+      </div>
+      <div class="card-header-right">
+        <a href="{% url 'shipment_list' %}" class="btn btn-outline">
+          <i class="bi bi-arrow-right"></i>
+          <span class="btn-text">العودة للقائمة</span>
+        </a>
+      </div>
+    </div>
+
+
+    
+    <div class="card-body" style="padding:24px;">
+      <form method="post" class="create-form">
+        {% csrf_token %}
+
+        {% if messages %}
+          {% for message in messages %}
+            <div class="alert-err">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="id_declared_at" class="form-label">
+              تاريخ تقديم الإقرار الجمركي <span class="req">*</span>
+            </label>
+            <input type="date"
+                   id="id_declared_at"
+                   name="declared_at"
+                   class="form-control"
+                   value="{{ declared_at|date:'Y-m-d' }}">
+            {% if errors.declared_at %}
+              <div class="field-error">{{ errors.declared_at }}</div>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-top:16px;">
+          <label class="form-label">بيانات الشحنة</label>
+          <div class="info-box">
+            <div><strong>العميل:</strong> {{ shipment_file.customer }}</div>
+            <div><strong>طريقة الشحن:</strong> {{ shipment_file.get_transport_type_display }}</div>
+            <div><strong>رقم أمر التسليم:</strong> {{ shipment_file.delivery_order|default:"—" }}</div>
+            <div><strong>تاريخ أمر التسليم:</strong> {{ shipment_file.delivery_order_date|date:"Y-m-d"|default:"—" }}</div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <a href="{% url 'shipment_list' %}" class="btn btn-outline">
+            <i class="bi bi-x-circle"></i>
+            <span class="btn-text">إلغاء</span>
+          </a>
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-check2-circle"></i>
+            <span class="btn-text">تقديم الإقرار</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
 {% endblock %}

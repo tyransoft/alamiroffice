@@ -5,268 +5,7 @@
 {% block page_title %}الشحنات{% endblock %}
 {% block page_title_breadcrumb %}الشحنات{% endblock %}
 {% block nav_shipments %}active{% endblock %}
-
-{% block content %}
-<div class="shipments-page">
-
- 
-    <div class="control-bar">
-    <button type="button" class="btn btn-outline" id="toggleStatsBtn" aria-expanded="false">
-      <i class="bi bi-chevron-down" id="toggleStatsIcon"></i>
-      <span id="toggleStatsText">إظهار </span>
-    </button>
-
-    <div class="control-bar-right">
-      <a href="{% url 'shipment_upcoming' %}" class="upcoming-btn" title="الشحنات القريبة">
-        <i class="bi bi-calendar-event"></i>
-        {% if upcoming_count > 0 %}
-        <span class="upcoming-badge">{{ upcoming_count }}</span>
-        {% endif %}
-      </a>
-      <a href="{% url 'shipment_create' %}" class="btn btn-primary">
-        <i class="bi bi-plus-lg"></i>
-        <span class="btn-text">فتح شحنة جديدة</span>
-      </a>
-    </div>
-  </div>
-
-  <div id="statsPanel" class="stats-panel collapsed">
-
-    <!-- بطاقات إحصائية -->
-    <div class="stats-summary">
-      <div class="stat-card">
-        <div class="stat-card-head">
-          <span class="stat-name">إجمالي الملفات</span>
-        </div>
-        <div class="stat-total">{{ stats.total }}</div>
-      </div>
-
-      <div class="stat-card">
-        <div class="stat-card-head">
-          <span class="stat-name">ملفات مفتوحة</span>
-        </div>
-        <div class="stat-total">{{ stats.open }}</div>
-      </div>
-
-      <div class="stat-card">
-        <div class="stat-card-head">
-          <span class="stat-name">بانتظار البوليصة</span>
-        </div>
-        <div class="stat-total">{{ stats.waiting_bl }}</div>
-      </div>
-
-      <div class="stat-card">
-        <div class="stat-card-head">
-          <span class="stat-name">قيد الإجراء</span>
-        </div>
-        <div class="stat-total">{{ stats.in_progress }}</div>
-      </div>
-
-      <div class="stat-card">
-        <div class="stat-card-head">
-          <span class="stat-name">مكتملة</span>
-        </div>
-        <div class="stat-total">{{ stats.completed }}</div>
-      </div>
-    </div>
-
-    <!-- فلاتر -->
-    <div class="filter-card">
-      <form method="get" class="filter-form">
-        <div class="form-group">
-          <label class="form-label">بحث برقم الملف / العميل</label>
-          <input type="text" name="q" value="{{ filters.q }}" placeholder="بحث..." class="form-control">
-        </div>
-        <div class="form-group">
-          <label class="form-label">الحالة</label>
-          <select name="status" class="form-control">
-            <option value="">كل الحالات</option>
-            {% for val, label in status_choices %}
-            <option value="{{ val }}" {% if filters.status == val %}selected{% endif %}>{{ label }}</option>
-            {% endfor %}
-          </select>
-        </div>
-        <div class="form-group">
-          <label class="form-label">نوع العملية</label>
-          <select name="shipment_type" class="form-control">
-            <option value="">كل الأنواع</option>
-            {% for val, label in type_choices %}
-            <option value="{{ val }}" {% if filters.shipment_type == val %}selected{% endif %}>{{ label }}</option>
-            {% endfor %}
-          </select>
-        </div>
-        <div class="form-group">
-          <label class="form-label">العميل</label>
-          <select name="customer" class="form-control">
-            <option value="">كل العملاء</option>
-            {% for c in customers %}
-            <option value="{{ c.pk }}" {% if filters.customer == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.full_name }}</option>
-            {% endfor %}
-          </select>
-        </div>
-        <div class="form-group">
-          <label class="form-label">من تاريخ</label>
-          <input type="date" name="date_from" value="{{ filters.date_from }}" class="form-control">
-        </div>
-        <div class="form-group">
-          <label class="form-label">إلى تاريخ</label>
-          <input type="date" name="date_to" value="{{ filters.date_to }}" class="form-control">
-        </div>
-        <div class="filter-actions">
-          <button type="submit" class="btn btn-primary">
-            <i class="bi bi-funnel"></i> تصفية
-          </button>
-          <a href="{% url 'shipment_list' %}" class="btn btn-outline">
-            <i class="bi bi-arrow-counterclockwise"></i> إعادة تعيين
-          </a>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ═══ جدول الشحنات ═══ -->
-  <div class="card">
-    <div class="card-header">
-      <div class="card-header-left">
-        <span class="card-title">ملفات الشحنات</span>
-        <span class="badge badge-primary">{{ shipments|length }}</span>
-        {% if has_filters %}
-        <span class="filter-badge">نتائج مفلترة</span>
-        {% endif %}
-      </div>
-    </div>
-
-    <div class="card-body" style="padding:0;overflow:hidden;">
-
-
-      
-      <div class="mobile-shipments-view">
-        {% for s in shipments %}
-        <div class="shipment-card-mobile">
-          <div class="shipment-card-header">
-           
-            <div class="shipment-card-info">
-              <div class="shipment-card-number">{{ s.file_number }}</div>
-              <div class="shipment-card-customer">{{ s.customer.full_name }}</div>
-              <div class="shipment-card-meta">
-                {{ s.get_shipment_type_display }} · {{ s.get_transport_type_display }}
-              </div>
-            </div>
-            <div class="shipment-card-status">
-              <span class="badge {% if s.status == 'open' %}badge-success{% else %}badge-danger{% endif %}">
-                {{ s.get_status_display }}
-              </span>
-            </div>
-          </div>
-          <div class="shipment-card-stage">
-            <i class="bi bi-signpost-split"></i>
-            {{ s.get_current_stage_display }}
-          </div>
-          <div class="shipment-card-actions">
-            <a href="{% url 'shipment_detail' s.pk %}" class="btn btn-primary btn-sm">
-              <i class="bi bi-eye"></i> التفاصيل
-            </a>
-          </div>
-        </div>
-        {% empty %}
-        <div class="empty-state">
-          <div class="empty-icon"><i class="bi bi-box-seam"></i></div>
-          <h5>لا توجد ملفات شحنات</h5>
-          <p class="text-muted" style="font-size:14px;">{% if has_filters %}لا توجد نتائج مطابقة للفلاتر{% else %}ابدأ بفتح شحنة جديدة{% endif %}</p>
-          {% if not has_filters %}
-          <a href="{% url 'shipment_create' %}" class="btn btn-primary mt-3">فتح شحنة جديدة</a>
-          {% endif %}
-        </div>
-        {% endfor %}
-      </div>
-
-      <!-- عرض سطح المكتب -->
-      <div class="table-responsive desktop-shipments-view">
-        <table class="erp-table">
-          <thead>
-            <tr>
-              <th>رقم الملف</th>
-              <th>العميل</th>
-              <th>نوع العملية</th>
-              <th>نوع النقل</th>
-              <th>المرحلة</th>
-              <th>الحالة</th>
-              <th>تاريخ الإنشاء</th>
-              <th>الإجراءات</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for s in shipments %}
-            <tr>
-              <td>
-                <div class="file-cell">
-                  <div class="fw-bold">{{ s.file_number }}</div>
-                </div>
-              </td>
-              <td>{{ s.customer.full_name }}</td>
-              <td>
-                <span class="badge {% if s.shipment_type == 'import' %}badge-primary{% else %}badge-info{% endif %}">
-                  {{ s.get_shipment_type_display }}
-                </span>
-              </td>
-              <td>
-                <span class="badge badge-info">{{ s.get_transport_type_display }}</span>
-              </td>
-              <td>{{ s.get_current_stage_display }}</td>
-              <td>
-                {% if s.status == 'open' %}
-                <span class="badge badge-success">مفتوح</span>
-                {% elif s.status == 'closed' %}
-                <span class="badge badge-danger">مغلق</span>
-                {% else %}
-                <span class="badge badge-danger">ملغي</span>
-                {% endif %}
-              </td>
-              <td>{{ s.created_at|date:"Y-m-d H:i" }}</td>
-              <td>
-                <div class="action-buttons">
-                  <a href="{% url 'shipment_detail' s.pk %}" class="btn btn-outline btn-sm" title="تفاصيل">
-                    <i class="bi bi-eye"></i> تفاصيل
-                  </a>
-                  {% if s.current_stage == "waiting_bl" %}
-                      <a href="{% url 'shipment_to_declaration' s.pk %}"
-                           class="btn btn-outline btn-sm" title="تأكيد استلام أمر التسليم">
-                                    <i class="bi bi-arrow-left-circle"></i>أمر التسليم 
-                      </a>
-                  {% endif %}
-                  {% if s.current_stage == "preparing_declaration" %}
-                     <a href="{% url 'shipment_file_submit_declaration' s.pk %}"
-                       class="btn btn-outline btn-sm" title="تقديم الإقرار الجمركي">
-                       <i class="bi bi-file-earmark-check"></i> تقديم الإقرار
-                     </a>
-                  {% endif %}
-                  <a href="{% url 'shipment_file_update' s.pk %}" class="btn btn-outline btn-sm" title="تعديل">
-                   <i class="bi bi-pencil-square"></i> تعديل
-                  </a>
-                </div>
-              </td>
-            </tr>
-            {% empty %}
-            <tr>
-              <td colspan="8">
-                <div class="empty-state">
-                  <div class="empty-icon"><i class="bi bi-box-seam"></i></div>
-                  <h5>لا توجد ملفات شحنات</h5>
-                  <p class="text-muted" style="font-size:14px;">{% if has_filters %}لا توجد نتائج مطابقة للفلاتر{% else %}ابدأ بفتح شحنة جديدة{% endif %}</p>
-                  {% if not has_filters %}
-                  <a href="{% url 'shipment_create' %}" class="btn btn-primary mt-3">فتح شحنة جديدة</a>
-                  {% endif %}
-                </div>
-              </td>
-            </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-
-    </div>
-  </div>
-</div>
+{% block extra_css %}
 
 <style>
   .shipments-page { width: 100%; }
@@ -654,6 +393,269 @@
   50% { transform: scale(1.15); }
 }  
 </style>
+
+{% endblock %}
+{% block content %}
+<div class="shipments-page">
+
+ 
+    <div class="control-bar">
+    <button type="button" class="btn btn-outline" id="toggleStatsBtn" aria-expanded="false">
+      <i class="bi bi-chevron-down" id="toggleStatsIcon"></i>
+      <span id="toggleStatsText">إظهار </span>
+    </button>
+
+    <div class="control-bar-right">
+      <a href="{% url 'shipment_upcoming' %}" class="upcoming-btn" title="الشحنات القريبة">
+        <i class="bi bi-calendar-event"></i>
+        {% if upcoming_count > 0 %}
+        <span class="upcoming-badge">{{ upcoming_count }}</span>
+        {% endif %}
+      </a>
+      <a href="{% url 'shipment_create' %}" class="btn btn-primary">
+        <i class="bi bi-plus-lg"></i>
+        <span class="btn-text">فتح شحنة جديدة</span>
+      </a>
+    </div>
+  </div>
+
+  <div id="statsPanel" class="stats-panel collapsed">
+
+    <!-- بطاقات إحصائية -->
+    <div class="stats-summary">
+      <div class="stat-card">
+        <div class="stat-card-head">
+          <span class="stat-name">إجمالي الملفات</span>
+        </div>
+        <div class="stat-total">{{ stats.total }}</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-card-head">
+          <span class="stat-name">ملفات مفتوحة</span>
+        </div>
+        <div class="stat-total">{{ stats.open }}</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-card-head">
+          <span class="stat-name">بانتظار البوليصة</span>
+        </div>
+        <div class="stat-total">{{ stats.waiting_bl }}</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-card-head">
+          <span class="stat-name">قيد الإجراء</span>
+        </div>
+        <div class="stat-total">{{ stats.in_progress }}</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-card-head">
+          <span class="stat-name">مكتملة</span>
+        </div>
+        <div class="stat-total">{{ stats.completed }}</div>
+      </div>
+    </div>
+
+    <!-- فلاتر -->
+    <div class="filter-card">
+      <form method="get" class="filter-form">
+        <div class="form-group">
+          <label class="form-label">بحث برقم الملف / العميل</label>
+          <input type="text" name="q" value="{{ filters.q }}" placeholder="بحث..." class="form-control">
+        </div>
+        <div class="form-group">
+          <label class="form-label">الحالة</label>
+          <select name="status" class="form-control">
+            <option value="">كل الحالات</option>
+            {% for val, label in status_choices %}
+            <option value="{{ val }}" {% if filters.status == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">نوع العملية</label>
+          <select name="shipment_type" class="form-control">
+            <option value="">كل الأنواع</option>
+            {% for val, label in type_choices %}
+            <option value="{{ val }}" {% if filters.shipment_type == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">العميل</label>
+          <select name="customer" class="form-control">
+            <option value="">كل العملاء</option>
+            {% for c in customers %}
+            <option value="{{ c.pk }}" {% if filters.customer == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.full_name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">من تاريخ</label>
+          <input type="date" name="date_from" value="{{ filters.date_from }}" class="form-control">
+        </div>
+        <div class="form-group">
+          <label class="form-label">إلى تاريخ</label>
+          <input type="date" name="date_to" value="{{ filters.date_to }}" class="form-control">
+        </div>
+        <div class="filter-actions">
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-funnel"></i> تصفية
+          </button>
+          <a href="{% url 'shipment_list' %}" class="btn btn-outline">
+            <i class="bi bi-arrow-counterclockwise"></i> إعادة تعيين
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ═══ جدول الشحنات ═══ -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title">ملفات الشحنات</span>
+        <span class="badge badge-primary">{{ shipments|length }}</span>
+        {% if has_filters %}
+        <span class="filter-badge">نتائج مفلترة</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card-body" style="padding:0;overflow:hidden;">
+
+
+      
+      <div class="mobile-shipments-view">
+        {% for s in shipments %}
+        <div class="shipment-card-mobile">
+          <div class="shipment-card-header">
+           
+            <div class="shipment-card-info">
+              <div class="shipment-card-number">{{ s.file_number }}</div>
+              <div class="shipment-card-customer">{{ s.customer.full_name }}</div>
+              <div class="shipment-card-meta">
+                {{ s.get_shipment_type_display }} · {{ s.get_transport_type_display }}
+              </div>
+            </div>
+            <div class="shipment-card-status">
+              <span class="badge {% if s.status == 'open' %}badge-success{% else %}badge-danger{% endif %}">
+                {{ s.get_status_display }}
+              </span>
+            </div>
+          </div>
+          <div class="shipment-card-stage">
+            <i class="bi bi-signpost-split"></i>
+            {{ s.get_current_stage_display }}
+          </div>
+          <div class="shipment-card-actions">
+            <a href="{% url 'shipment_detail' s.pk %}" class="btn btn-primary btn-sm">
+              <i class="bi bi-eye"></i> التفاصيل
+            </a>
+          </div>
+        </div>
+        {% empty %}
+        <div class="empty-state">
+          <div class="empty-icon"><i class="bi bi-box-seam"></i></div>
+          <h5>لا توجد ملفات شحنات</h5>
+          <p class="text-muted" style="font-size:14px;">{% if has_filters %}لا توجد نتائج مطابقة للفلاتر{% else %}ابدأ بفتح شحنة جديدة{% endif %}</p>
+          {% if not has_filters %}
+          <a href="{% url 'shipment_create' %}" class="btn btn-primary mt-3">فتح شحنة جديدة</a>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- عرض سطح المكتب -->
+      <div class="table-responsive desktop-shipments-view">
+        <table class="erp-table">
+          <thead>
+            <tr>
+              <th>رقم الملف</th>
+              <th>العميل</th>
+              <th>نوع العملية</th>
+              <th>نوع النقل</th>
+              <th>المرحلة</th>
+              <th>الحالة</th>
+              <th>تاريخ الإنشاء</th>
+              <th>الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in shipments %}
+            <tr>
+              <td>
+                <div class="file-cell">
+                  <div class="fw-bold">{{ s.file_number }}</div>
+                </div>
+              </td>
+              <td>{{ s.customer.full_name }}</td>
+              <td>
+                <span class="badge {% if s.shipment_type == 'import' %}badge-primary{% else %}badge-info{% endif %}">
+                  {{ s.get_shipment_type_display }}
+                </span>
+              </td>
+              <td>
+                <span class="badge badge-info">{{ s.get_transport_type_display }}</span>
+              </td>
+              <td>{{ s.get_current_stage_display }}</td>
+              <td>
+                {% if s.status == 'open' %}
+                <span class="badge badge-success">مفتوح</span>
+                {% elif s.status == 'closed' %}
+                <span class="badge badge-danger">مغلق</span>
+                {% else %}
+                <span class="badge badge-danger">ملغي</span>
+                {% endif %}
+              </td>
+              <td>{{ s.created_at|date:"Y-m-d H:i" }}</td>
+              <td>
+                <div class="action-buttons">
+                  <a href="{% url 'shipment_detail' s.pk %}" class="btn btn-outline btn-sm" title="تفاصيل">
+                    <i class="bi bi-eye"></i> تفاصيل
+                  </a>
+                  {% if s.current_stage == "waiting_bl" %}
+                      <a href="{% url 'shipment_to_declaration' s.pk %}"
+                           class="btn btn-outline btn-sm" title="تأكيد استلام أمر التسليم">
+                                    <i class="bi bi-arrow-left-circle"></i>أمر التسليم 
+                      </a>
+                  {% endif %}
+                  {% if s.current_stage == "preparing_declaration" %}
+                     <a href="{% url 'shipment_file_submit_declaration' s.pk %}"
+                       class="btn btn-outline btn-sm" title="تقديم الإقرار الجمركي">
+                       <i class="bi bi-file-earmark-check"></i> تقديم الإقرار
+                     </a>
+                  {% endif %}
+                  <a href="{% url 'shipment_file_update' s.pk %}" class="btn btn-outline btn-sm" title="تعديل">
+                   <i class="bi bi-pencil-square"></i> تعديل
+                  </a>
+                </div>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="8">
+                <div class="empty-state">
+                  <div class="empty-icon"><i class="bi bi-box-seam"></i></div>
+                  <h5>لا توجد ملفات شحنات</h5>
+                  <p class="text-muted" style="font-size:14px;">{% if has_filters %}لا توجد نتائج مطابقة للفلاتر{% else %}ابدأ بفتح شحنة جديدة{% endif %}</p>
+                  {% if not has_filters %}
+                  <a href="{% url 'shipment_create' %}" class="btn btn-primary mt-3">فتح شحنة جديدة</a>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+</div>
 
 <script>
 (function () {

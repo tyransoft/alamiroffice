@@ -192,7 +192,6 @@ class ShipmentFile(models.Model):
     class FileStatus(models.TextChoices):
         OPEN = 'open', 'مفتوح'
         CLOSED = 'closed', 'مغلق'
-        CANCELLED = 'cancelled', 'ملغي'
 
     class FeeType(models.TextChoices):
         FIXED = 'fixed', 'مبلغ ثابت'
@@ -413,7 +412,17 @@ class Supplier(models.Model):
     def __str__(self):
         return self.name
 
+    def total_paid_lyd(self):
+        total = (
+            self.payments
+            .filter(wallet__currency='LYD')
+            .aggregate(s=Sum('amount'))['s']
+        )
+        return total or Decimal('0')
 
+    @property
+    def total_paid_lyd_display(self):
+        return f"{self.total_paid_lyd():,.2f} د.ل"
 class SupplierPayment(models.Model):
     supplier = models.ForeignKey(Supplier, on_delete=models.CASCADE, related_name='payments')
     amount = models.DecimalField(max_digits=12, decimal_places=2, verbose_name='المبلغ المسدد')
@@ -492,7 +501,7 @@ class ShipmentExpense(models.Model):
     remaining_amount=models.DecimalField(max_digits=14,decimal_places=3,verbose_name='الدين للمورد')
     commission = models.DecimalField(max_digits=14,decimal_places=3,default=0,verbose_name='العمولة')
     total_amount=models.DecimalField(max_digits=14,decimal_places=3,verbose_name='الاجمالي')
-    
+    supplier_payment = models.OneToOneField('SupplierPayment',on_delete=models.SET_NULL,null=True,blank=True,related_name='source_expense',verbose_name='دفعة المورد المرتبطة',)
     wallet = models.ForeignKey(Wallets, on_delete=models.PROTECT,  related_name='ship_expenses', verbose_name='المحفظة')
     expense_date = models.DateField(verbose_name='تاريخ المصروف')
     notes = models.TextField(blank=True,verbose_name='ملاحظات')

@@ -5,54 +5,7 @@
 {% block page_title %}{{ title }}{% endblock %}
 {% block page_title_breadcrumb %}{{ title }}{% endblock %}
 {% block nav_suppliers %}active{% endblock %}
-
-{% block content %}
-<div class="form-page">
-  <div class="card" style="max-width:720px;">
-    <div class="card-header">
-      <div class="card-header-left">
-        <span class="card-title">
-          {{ title }}
-        </span>
-      </div>
-      <div class="card-header-right">
-        <a href="{% url 'supplier_list' %}" class="btn btn-outline">
-          <i class="bi bi-arrow-right"></i> العودة
-        </a>
-      </div>
-    </div>
-
-    <div class="card-body" style="padding:24px;">
-      <form method="post" novalidate>
-        {% csrf_token %}
-
-        {% if form.non_field_errors %}
-        <div class="alert alert-danger">
-          {% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}
-        </div>
-        {% endif %}
-
-        <div class="form-group">
-          <label class="form-label">اسم المورد <span class="req">*</span></label>
-          {{ form.name }}
-          {% for e in form.name.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
-        </div>
-        <div class="form-group">
-          <label class="form-label">الدين الافتتاحي</label>
-          {{ form.debt }}
-          {% for e in form.debt.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
-        </div>
-
-        <div class="form-actions">
-          <button type="submit" class="btn btn-primary">
-            <i class="bi bi-check2-circle"></i> حفظ
-          </button>
-          <a href="{% url 'supplier_list' %}" class="btn btn-outline">إلغاء</a>
-        </div>
-      </form>
-    </div>
-  </div>
-</div>
+{% block extra_css %}
 
 <style>
   .form-page { width: 100%; }
@@ -137,6 +90,56 @@
   cursor: not-allowed;
 }  
 </style>
+
+
+{% endblock %}
+{% block content %}
+<div class="form-page">
+  <div class="card" style="max-width:720px;">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title">
+          {{ title }}
+        </span>
+      </div>
+      <div class="card-header-right">
+        <a href="{% url 'supplier_list' %}" class="btn btn-outline">
+          <i class="bi bi-arrow-right"></i> العودة
+        </a>
+      </div>
+    </div>
+
+    <div class="card-body" style="padding:24px;">
+      <form method="post" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+        <div class="alert alert-danger">
+          {% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="form-group">
+          <label class="form-label">اسم المورد <span class="req">*</span></label>
+          {{ form.name }}
+          {% for e in form.name.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+        </div>
+        <div class="form-group">
+          <label class="form-label">الدين الافتتاحي</label>
+          {{ form.debt }}
+          {% for e in form.debt.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-check2-circle"></i> حفظ
+          </button>
+          <a href="{% url 'supplier_list' %}" class="btn btn-outline">إلغاء</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
 
 
 {% endblock %}

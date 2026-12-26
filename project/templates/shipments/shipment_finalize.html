@@ -5,162 +5,8 @@
 {% block page_title %}إنهاء الشحنة{% endblock %}
 {% block page_title_breadcrumb %}{{ shipment.file_number }}{% endblock %}
 {% block nav_shipments %}active{% endblock %}
+{% block extra_css %}
 
-{% block content %}
-<div class="finalize-page">
-
-  <!-- ═══ بطاقة معلومات الشحنة ═══ -->
-  <div class="card">
-    <div class="card-header">
-      <div class="card-header-left">
-        <span class="card-title">
-          إنهاء الشحنة {{ shipment.file_number }}
-        </span>
-      </div>
-      <div class="card-header-right">
-        <a href="{% url 'shipment_detail' shipment.pk %}" class="btn btn-outline">
-          <i class="bi bi-arrow-right"></i> العودة
-        </a>
-      </div>
-    </div>
-    <div class="card-body" style="padding:24px;">
-      <div class="info-grid">
-        <div class="info-item">
-          <div class="info-label"> العميل</div>
-          <div class="info-value">{{ shipment.customer.full_name }}</div>
-        </div>
-        <div class="info-item">
-          <div class="info-label"> المرحلة الحالية</div>
-          <div class="info-value">{{ shipment.get_current_stage_display }}</div>
-        </div>
-        <div class="info-item">
-          <div class="info-label"> عدد المصاريف</div>
-          <div class="info-value">{{ expenses_count }}</div>
-        </div>
-        <div class="info-item highlight">
-          <div class="info-label">  مصاريف  (شامل العمولة)</div>
-          <div class="info-value primary">{{ expenses_base|floatformat:2|intcomma }} د.ل</div>
-        </div>
-        <div class="info-item">
-          <div class="info-label"> المصاريف (بدون عمولة)</div>
-          <div class="info-value">{{ expenses_due|floatformat:2|intcomma }} د.ل</div>
-        </div>
-        <div class="info-item">
-          <div class="info-label"> العمولات</div>
-          <div class="info-value">{{ expenses_commission|floatformat:2|intcomma }} د.ل</div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ═══ نموذج تحديد الأتعاب ═══ -->
-  <div class="card" style="margin-top:20px;">
-    <div class="card-header">
-      <div class="card-header-left">
-        <span class="card-title">
-          تحديد الأتعاب
-        </span>
-      </div>
-    </div>
-    <div class="card-body" style="padding:24px;">
-      <form method="post" id="finalize-form" novalidate>
-        {% csrf_token %}
-
-        {% if form.non_field_errors %}
-        <div class="alert alert-danger">
-          <i class="bi bi-exclamation-triangle"></i>
-          <div>
-            {% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}
-          </div>
-        </div>
-        {% endif %}
-
-        <div class="grid-3">
-          <div class="form-group">
-            <label class="form-label">طريقة احتساب الأتعاب <span class="req">*</span></label>
-            {{ form.fee_type }}
-            {% for e in form.fee_type.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
-          </div>
-
-          <div class="form-group highlight-box" id="fixed_fee_box">
-            <label class="form-label">الأتعاب الثابتة (د.ل)</label>
-            {{ form.fixed_fee }}
-            {% for e in form.fixed_fee.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
-          </div>
-
-          <div class="form-group highlight-box" id="fee_percentage_box">
-            <label class="form-label">نسبة الأتعاب %</label>
-            {{ form.fee_percentage }}
-            {% for e in form.fee_percentage.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
-          </div>
-        </div>
-
-        <div class="grid-3" style="margin-top:16px;">
-          <div class="form-group">
-            <label class="form-label">العملة <span class="req">*</span></label>
-            {{ form.currency }}
-            {% for e in form.currency.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
-          </div>
-
-          <div class="form-group highlight-box" id="exchange_rate_box">
-            <label class="form-label">سعر الصرف</label>
-            {{ form.exchange_rate }}
-            {% for e in form.exchange_rate.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
-            <
-          </div>
-
-          <div class="form-group">
-            <label class="form-label">تاريخ الإغلاق</label>
-            {{ form.closed_at }}
-            {% for e in form.closed_at.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
-          </div>
-        </div>
-
-        <!-- ═══ المعاينة اللحظية ═══ -->
-        <div class="preview-box" style="margin-top:24px;">
-          <div class="preview-grid">
-            <div class="preview-item">
-              <span class="preview-label">اجمالي المصاريف</span>
-              <strong class="preview-value" id="pv_base">{{ expenses_base|floatformat:2|intcomma }} د.ل</strong>
-            </div>
-            <div class="preview-item">
-              <span class="preview-label">قيمة النسبة</span>
-              <strong class="preview-value" id="pv_percentage_value">{{ preview.percentage_value|floatformat:2|intcomma }} د.ل</strong>
-            </div>
-            <div class="preview-item">
-              <span class="preview-label">الأتعاب (د.ل)</span>
-              <strong class="preview-value" id="pv_base_fee">{{ preview.base_fee|floatformat:2|intcomma }} د.ل</strong>
-            </div>
-            <div class="preview-item highlight">
-              <span class="preview-label">الأتعاب النهائية (د.ل)</span>
-              <strong class="preview-value primary" id="pv_fee_amount">{{ preview.fee_amount|floatformat:2|intcomma }} د.ل</strong>
-            </div>
-            <div class="preview-item" id="pv_grand_total_item">
-              <span class="preview-label">إجمالي العملية (د.ل)</span>
-              <strong class="preview-value" id="pv_grand_total">{{ preview.grand_total_converted|floatformat:2|intcomma }} د.ل</strong>
-            </div>
-            <div class="preview-item" id="pv_usd_item" style="display:none;">
-              <span class="preview-label">إجمالي العملية بالدولار</span>
-              <strong class="preview-value" id="pv_usd_total">{{ preview.usd_total|floatformat:2|intcomma }} USD</strong>
-            </div>
-            <div class="preview-item" id="pv_eur_item" style="display:none;">
-              <span class="preview-label">إجمالي العملية باليورو</span>
-              <strong class="preview-value" id="pv_eur_total">{{ preview.eur_total|floatformat:2|intcomma }} EUR</strong>
-            </div>
-          </div>
-        </div>
-
-        <div class="form-actions">
-          <button type="submit" class="btn btn-primary">
-            <i class="bi bi-check2-circle"></i>
-            إنهاء   
-          </button>
-          <a href="{% url 'shipment_detail' shipment.pk %}" class="btn btn-outline">إلغاء</a>
-        </div>
-      </form>
-    </div>
-  </div>
-</div>
 
 <style>
   .finalize-page { width: 100%; font-family: 'Tajawal', sans-serif; }
@@ -398,6 +244,163 @@
   }
 </style>
 
+
+{% endblock %}
+{% block content %}
+<div class="finalize-page">
+
+  <!-- ═══ بطاقة معلومات الشحنة ═══ -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title">
+          إنهاء الشحنة {{ shipment.file_number }}
+        </span>
+      </div>
+      <div class="card-header-right">
+        <a href="{% url 'shipment_detail' shipment.pk %}" class="btn btn-outline">
+          <i class="bi bi-arrow-right"></i> العودة
+        </a>
+      </div>
+    </div>
+    <div class="card-body" style="padding:24px;">
+      <div class="info-grid">
+        <div class="info-item">
+          <div class="info-label"> العميل</div>
+          <div class="info-value">{{ shipment.customer.full_name }}</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label"> المرحلة الحالية</div>
+          <div class="info-value">{{ shipment.get_current_stage_display }}</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label"> عدد المصاريف</div>
+          <div class="info-value">{{ expenses_count }}</div>
+        </div>
+        <div class="info-item highlight">
+          <div class="info-label">  مصاريف  (شامل العمولة)</div>
+          <div class="info-value primary">{{ expenses_base|floatformat:2|intcomma }} د.ل</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label"> المصاريف (بدون عمولة)</div>
+          <div class="info-value">{{ expenses_due|floatformat:2|intcomma }} د.ل</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label"> العمولات</div>
+          <div class="info-value">{{ expenses_commission|floatformat:2|intcomma }} د.ل</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ نموذج تحديد الأتعاب ═══ -->
+  <div class="card" style="margin-top:20px;">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title">
+          تحديد الأتعاب
+        </span>
+      </div>
+    </div>
+    <div class="card-body" style="padding:24px;">
+      <form method="post" id="finalize-form" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+        <div class="alert alert-danger">
+          <i class="bi bi-exclamation-triangle"></i>
+          <div>
+            {% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        <div class="grid-3">
+          <div class="form-group">
+            <label class="form-label">طريقة احتساب الأتعاب <span class="req">*</span></label>
+            {{ form.fee_type }}
+            {% for e in form.fee_type.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+          </div>
+
+          <div class="form-group highlight-box" id="fixed_fee_box">
+            <label class="form-label">الأتعاب الثابتة (د.ل)</label>
+            {{ form.fixed_fee }}
+            {% for e in form.fixed_fee.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+          </div>
+
+          <div class="form-group highlight-box" id="fee_percentage_box">
+            <label class="form-label">نسبة الأتعاب %</label>
+            {{ form.fee_percentage }}
+            {% for e in form.fee_percentage.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-top:16px;">
+          <div class="form-group">
+            <label class="form-label">العملة <span class="req">*</span></label>
+            {{ form.currency }}
+            {% for e in form.currency.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+          </div>
+
+          <div class="form-group highlight-box" id="exchange_rate_box">
+            <label class="form-label">سعر الصرف</label>
+            {{ form.exchange_rate }}
+            {% for e in form.exchange_rate.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+            <
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">تاريخ الإغلاق</label>
+            {{ form.closed_at }}
+            {% for e in form.closed_at.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+          </div>
+        </div>
+
+        <!-- ═══ المعاينة اللحظية ═══ -->
+        <div class="preview-box" style="margin-top:24px;">
+          <div class="preview-grid">
+            <div class="preview-item">
+              <span class="preview-label">اجمالي المصاريف</span>
+              <strong class="preview-value" id="pv_base">{{ expenses_base|floatformat:2|intcomma }} د.ل</strong>
+            </div>
+            <div class="preview-item">
+              <span class="preview-label">قيمة النسبة</span>
+              <strong class="preview-value" id="pv_percentage_value">{{ preview.percentage_value|floatformat:2|intcomma }} د.ل</strong>
+            </div>
+            <div class="preview-item">
+              <span class="preview-label">الأتعاب (د.ل)</span>
+              <strong class="preview-value" id="pv_base_fee">{{ preview.base_fee|floatformat:2|intcomma }} د.ل</strong>
+            </div>
+            <div class="preview-item highlight">
+              <span class="preview-label">الأتعاب النهائية (د.ل)</span>
+              <strong class="preview-value primary" id="pv_fee_amount">{{ preview.fee_amount|floatformat:2|intcomma }} د.ل</strong>
+            </div>
+            <div class="preview-item" id="pv_grand_total_item">
+              <span class="preview-label">إجمالي العملية (د.ل)</span>
+              <strong class="preview-value" id="pv_grand_total">{{ preview.grand_total_converted|floatformat:2|intcomma }} د.ل</strong>
+            </div>
+            <div class="preview-item" id="pv_usd_item" style="display:none;">
+              <span class="preview-label">إجمالي العملية بالدولار</span>
+              <strong class="preview-value" id="pv_usd_total">{{ preview.usd_total|floatformat:2|intcomma }} USD</strong>
+            </div>
+            <div class="preview-item" id="pv_eur_item" style="display:none;">
+              <span class="preview-label">إجمالي العملية باليورو</span>
+              <strong class="preview-value" id="pv_eur_total">{{ preview.eur_total|floatformat:2|intcomma }} EUR</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-check2-circle"></i>
+            إنهاء   
+          </button>
+          <a href="{% url 'shipment_detail' shipment.pk %}" class="btn btn-outline">إلغاء</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
 <script>
 (function(){
   const feeType      = document.getElementById('id_fee_type');

@@ -5,223 +5,8 @@
 {% block page_title %}المصروفات{% endblock %}
 {% block page_title_breadcrumb %}سجل المصروفات{% endblock %}
 {% block nav_expenses %}active{% endblock %}
+{% block extra_css %}
 
-{% block content %}
-<div class="expenses-page">
-
-  <div class="page-header">
-    <div class="page-header-left">
-      <h2 class="page-title">سجل المصروفات</h2>
-    </div>
-    <div class="page-header-actions">
-      <a href="{% url 'expense_print' %}?{{ request.GET.urlencode }}" class="btn btn-outline" target="_blank">
-        <i class="bi bi-printer"></i>
-        <span class="btn-text">طباعة</span>
-      </a>
-      <a href="{% url 'expense_category_list' %}" class="btn btn-outline">
-        <i class="bi bi-tags"></i>
-        <span class="btn-text">الفئات</span>
-      </a>
-      <a href="{% url 'expense_category_add' %}" class="btn btn-outline">
-        <i class="bi bi-plus-square"></i>
-        <span class="btn-text">إضافة فئة</span>
-      </a>
-      <a href="{% url 'expense_add' %}" class="btn btn-primary">
-        <i class="bi bi-plus-lg"></i>
-        <span class="btn-text">إضافة مصروف</span>
-      </a>
-    </div>
-  </div>
-
-  <div class="filter-card">
-    <form method="get" class="filter-form">
-      <div class="form-group">
-        <label class="form-label">الفئة</label>
-        <select name="category" class="form-control">
-          <option value="">جميع الفئات</option>
-          {% for cat in categories %}
-          <option value="{{ cat.id }}" {% if selected_category == cat.id|stringformat:"s" %}selected{% endif %}>{{ cat.name }}</option>
-          {% endfor %}
-        </select>
-      </div>
-      <div class="form-group">
-        <label class="form-label">من تاريخ</label>
-        <input type="date" name="date_from" class="form-control" value="{{ date_from }}">
-      </div>
-      <div class="form-group">
-        <label class="form-label">إلى تاريخ</label>
-        <input type="date" name="date_to" class="form-control" value="{{ date_to }}">
-      </div>
-      <div class="filter-actions">
-        <button type="submit" class="btn btn-primary">
-          <i class="bi bi-funnel"></i> تصفية
-        </button>
-        <a href="{% url 'expense_list' %}" class="btn btn-outline">
-          <i class="bi bi-arrow-counterclockwise"></i> إعادة تعيين
-        </a>
-      </div>
-    </form>
-  </div>
-
-  <div class="card">
-    <div class="card-header">
-      <div class="card-header-left">
-        <span class="card-title">المصروفات</span>
-        <span class="badge badge-primary">{{ expenses|length }}</span>
-      </div>
-      <div class="card-header-right">
-        <span class="total-inline">
-          <span class="total-inline-label">الإجمالي:</span>
-          <span class="total-inline-value">{{ total_amount }} د.ل</span>
-        </span>
-      </div>
-    </div>
-
-    <div class="card-body" style="padding:0;">
-
-      <div class="mobile-expenses-view">
-        {% for exp in expenses %}
-        <div class="expense-card-mobile">
-          <div class="expense-card-header">
-            <div class="expense-card-info">
-              <div class="expense-card-title">{{ exp.title }}</div>
-              <div class="expense-card-meta">
-                <span class="badge-category">{{ exp.category.name|default:"بدون فئة" }}</span>
-                <span class="expense-card-date" dir="ltr">{{ exp.expense_date|date:"Y-m-d" }}</span>
-              </div>
-            </div>
-            <div class="expense-card-amount">{{ exp.amount|floatformat:0 }} د.ل</div>
-          </div>
-          {% if exp.description %}
-          <div class="expense-card-desc">{{ exp.description }}</div>
-          {% endif %}
-          <div class="expense-card-meta-row">
-            <span class="expense-card-user">
-              
-              {{ exp.created_by.username|default:"—" }}
-            </span>
-          </div>
-          <div class="expense-card-actions">
-            <a href="{% url 'expense_edit' exp.pk %}" class="btn btn-outline btn-sm">
-              <i class="bi bi-pencil"></i> تعديل
-            </a>
-            <a href="{% url 'expense_delete' exp.pk %}" class="btn btn-outline btn-sm btn-danger-outline"
-               data-confirm="هل أنت متأكد من حذف هذا المصروف؟">
-              <i class="bi bi-trash"></i> حذف
-            </a>
-          </div>
-        </div>
-        {% empty %}
-        <div class="empty-state">
-          <div class="empty-icon"><i class="bi bi-receipt"></i></div>
-          <h5>لا توجد مصروفات</h5>
-          <p class="text-muted" style="font-size:14px;">ابدأ بإضافة مصروف جديد</p>
-          <a href="{% url 'expense_add' %}" class="btn btn-primary mt-3">إضافة مصروف</a>
-        </div>
-        {% endfor %}
-      </div>
-
-      <div class="desktop-expenses-view expenses-table-wrap">
-        <table class="erp-table">
-          <thead>
-            <tr>
-              <th>العنوان</th>
-              <th>الفئة</th>
-              <th>المبلغ</th>
-              <th>التاريخ</th>
-              <th>الوصف</th>
-              <th>بواسطة</th>
-              <th>الإجراءات</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for exp in expenses %}
-            <tr>
-              <td>
-                <div class="fw-bold">{{ exp.title }}</div>
-              </td>
-              <td>
-                <span class="badge-category">{{ exp.category.name|default:"بدون فئة" }}</span>
-              </td>
-              <td>
-                <span class="amount-value">{{ exp.amount|floatformat:0 }} د.ل</span>
-              </td>
-              <td>
-                <span class="date-value" dir="ltr">{{ exp.expense_date|date:"Y-m-d" }}</span>
-              </td>
-              <td>
-                <span class="text-muted">{{ exp.description|default:"—" }}</span>
-              </td>
-              <td>
-                <span class="user-cell">
-                  
-                  {{ exp.created_by.username|default:"—" }}
-                </span>
-              </td>
-              
-              <td>
-                <div class="action-buttons">
-                  <a href="{% url 'expense_edit' exp.pk %}" class="btn btn-outline btn-sm">
-                    <i class="bi bi-pencil"></i> تعديل
-                  </a>
-                  <a href="{% url 'expense_delete' exp.pk %}" class="btn btn-outline btn-sm btn-danger-outline"
-                     data-confirm="هل أنت متأكد من حذف هذا المصروف؟">
-                    <i class="bi bi-trash"></i> حذف
-                  </a>
-                </div>
-              </td>
-            </tr>
-            {% empty %}
-            <tr>
-              <td colspan="7">
-                <div class="empty-state">
-                  <div class="empty-icon"><i class="bi bi-receipt"></i></div>
-                  <h5>لا توجد مصروفات</h5>
-                  <p class="text-muted" style="font-size:14px;">ابدأ بإضافة مصروف جديد</p>
-                  <a href="{% url 'expense_add' %}" class="btn btn-primary mt-3">إضافة مصروف</a>
-                </div>
-              </td>
-            </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-
-    </div>
-
-    {% if page_obj.has_other_pages %}
-    <div class="pagination-container">
-      <nav>
-        <ul class="pagination">
-          {% if page_obj.has_previous %}
-          <li class="page-item">
-            <a class="page-link" href="?page={{ page_obj.previous_page_number }}&category={{ selected_category }}&date_from={{ date_from }}&date_to={{ date_to }}">السابق</a>
-          </li>
-          {% else %}
-          <li class="page-item disabled">
-            <span class="page-link">السابق</span>
-          </li>
-          {% endif %}
-          <li class="page-item active">
-            <span class="page-link">{{ page_obj.number }}</span>
-          </li>
-          {% if page_obj.has_next %}
-          <li class="page-item">
-            <a class="page-link" href="?page={{ page_obj.next_page_number }}&category={{ selected_category }}&date_from={{ date_from }}&date_to={{ date_to }}">التالي</a>
-          </li>
-          {% else %}
-          <li class="page-item disabled">
-            <span class="page-link">التالي</span>
-          </li>
-          {% endif %}
-        </ul>
-      </nav>
-    </div>
-    {% endif %}
-
-  </div>
-
-</div>
 
 <style>
   .expenses-page { width: 100%; }
@@ -636,6 +421,224 @@
     .mobile-expenses-view { display: none !important; }
   }
 </style>
+{% endblock %}
+{% block content %}
+<div class="expenses-page">
+
+  <div class="page-header">
+    <div class="page-header-left">
+      <h2 class="page-title">سجل المصروفات</h2>
+    </div>
+    <div class="page-header-actions">
+      <a href="{% url 'expense_print' %}?{{ request.GET.urlencode }}" class="btn btn-outline" target="_blank">
+        <i class="bi bi-printer"></i>
+        <span class="btn-text">طباعة</span>
+      </a>
+      <a href="{% url 'expense_category_list' %}" class="btn btn-outline">
+        <i class="bi bi-tags"></i>
+        <span class="btn-text">الفئات</span>
+      </a>
+      <a href="{% url 'expense_category_add' %}" class="btn btn-outline">
+        <i class="bi bi-plus-square"></i>
+        <span class="btn-text">إضافة فئة</span>
+      </a>
+      <a href="{% url 'expense_add' %}" class="btn btn-primary">
+        <i class="bi bi-plus-lg"></i>
+        <span class="btn-text">إضافة مصروف</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="filter-card">
+    <form method="get" class="filter-form">
+      <div class="form-group">
+        <label class="form-label">الفئة</label>
+        <select name="category" class="form-control">
+          <option value="">جميع الفئات</option>
+          {% for cat in categories %}
+          <option value="{{ cat.id }}" {% if selected_category == cat.id|stringformat:"s" %}selected{% endif %}>{{ cat.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">من تاريخ</label>
+        <input type="date" name="date_from" class="form-control" value="{{ date_from }}">
+      </div>
+      <div class="form-group">
+        <label class="form-label">إلى تاريخ</label>
+        <input type="date" name="date_to" class="form-control" value="{{ date_to }}">
+      </div>
+      <div class="filter-actions">
+        <button type="submit" class="btn btn-primary">
+          <i class="bi bi-funnel"></i> تصفية
+        </button>
+        <a href="{% url 'expense_list' %}" class="btn btn-outline">
+          <i class="bi bi-arrow-counterclockwise"></i> إعادة تعيين
+        </a>
+      </div>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title">المصروفات</span>
+        <span class="badge badge-primary">{{ expenses|length }}</span>
+      </div>
+      <div class="card-header-right">
+        <span class="total-inline">
+          <span class="total-inline-label">الإجمالي:</span>
+          <span class="total-inline-value">{{ total_amount }} د.ل</span>
+        </span>
+      </div>
+    </div>
+
+    <div class="card-body" style="padding:0;">
+
+      <div class="mobile-expenses-view">
+        {% for exp in expenses %}
+        <div class="expense-card-mobile">
+          <div class="expense-card-header">
+            <div class="expense-card-info">
+              <div class="expense-card-title">{{ exp.title }}</div>
+              <div class="expense-card-meta">
+                <span class="badge-category">{{ exp.category.name|default:"بدون فئة" }}</span>
+                <span class="expense-card-date" dir="ltr">{{ exp.expense_date|date:"Y-m-d" }}</span>
+              </div>
+            </div>
+            <div class="expense-card-amount">{{ exp.amount|floatformat:0 }} د.ل</div>
+          </div>
+          {% if exp.description %}
+          <div class="expense-card-desc">{{ exp.description }}</div>
+          {% endif %}
+          <div class="expense-card-meta-row">
+            <span class="expense-card-user">
+              
+              {{ exp.created_by.username|default:"—" }}
+            </span>
+          </div>
+          <div class="expense-card-actions">
+            <a href="{% url 'expense_edit' exp.pk %}" class="btn btn-outline btn-sm">
+              <i class="bi bi-pencil"></i> تعديل
+            </a>
+            <a href="{% url 'expense_delete' exp.pk %}" class="btn btn-outline btn-sm btn-danger-outline"
+               data-confirm="هل أنت متأكد من حذف هذا المصروف؟">
+              <i class="bi bi-trash"></i> حذف
+            </a>
+          </div>
+        </div>
+        {% empty %}
+        <div class="empty-state">
+          <div class="empty-icon"><i class="bi bi-receipt"></i></div>
+          <h5>لا توجد مصروفات</h5>
+          <p class="text-muted" style="font-size:14px;">ابدأ بإضافة مصروف جديد</p>
+          <a href="{% url 'expense_add' %}" class="btn btn-primary mt-3">إضافة مصروف</a>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="desktop-expenses-view expenses-table-wrap">
+        <table class="erp-table">
+          <thead>
+            <tr>
+              <th>العنوان</th>
+              <th>الفئة</th>
+              <th>المبلغ</th>
+              <th>التاريخ</th>
+              <th>الوصف</th>
+              <th>بواسطة</th>
+              <th>الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for exp in expenses %}
+            <tr>
+              <td>
+                <div class="fw-bold">{{ exp.title }}</div>
+              </td>
+              <td>
+                <span class="badge-category">{{ exp.category.name|default:"بدون فئة" }}</span>
+              </td>
+              <td>
+                <span class="amount-value">{{ exp.amount|floatformat:0 }} د.ل</span>
+              </td>
+              <td>
+                <span class="date-value" dir="ltr">{{ exp.expense_date|date:"Y-m-d" }}</span>
+              </td>
+              <td>
+                <span class="text-muted">{{ exp.description|default:"—" }}</span>
+              </td>
+              <td>
+                <span class="user-cell">
+                  
+                  {{ exp.created_by.username|default:"—" }}
+                </span>
+              </td>
+              
+              <td>
+                <div class="action-buttons">
+                  <a href="{% url 'expense_edit' exp.pk %}" class="btn btn-outline btn-sm">
+                    <i class="bi bi-pencil"></i> تعديل
+                  </a>
+                  <a href="{% url 'expense_delete' exp.pk %}" class="btn btn-outline btn-sm btn-danger-outline"
+                     data-confirm="هل أنت متأكد من حذف هذا المصروف؟">
+                    <i class="bi bi-trash"></i> حذف
+                  </a>
+                </div>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="7">
+                <div class="empty-state">
+                  <div class="empty-icon"><i class="bi bi-receipt"></i></div>
+                  <h5>لا توجد مصروفات</h5>
+                  <p class="text-muted" style="font-size:14px;">ابدأ بإضافة مصروف جديد</p>
+                  <a href="{% url 'expense_add' %}" class="btn btn-primary mt-3">إضافة مصروف</a>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+
+    {% if page_obj.has_other_pages %}
+    <div class="pagination-container">
+      <nav>
+        <ul class="pagination">
+          {% if page_obj.has_previous %}
+          <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.previous_page_number }}&category={{ selected_category }}&date_from={{ date_from }}&date_to={{ date_to }}">السابق</a>
+          </li>
+          {% else %}
+          <li class="page-item disabled">
+            <span class="page-link">السابق</span>
+          </li>
+          {% endif %}
+          <li class="page-item active">
+            <span class="page-link">{{ page_obj.number }}</span>
+          </li>
+          {% if page_obj.has_next %}
+          <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.next_page_number }}&category={{ selected_category }}&date_from={{ date_from }}&date_to={{ date_to }}">التالي</a>
+          </li>
+          {% else %}
+          <li class="page-item disabled">
+            <span class="page-link">التالي</span>
+          </li>
+          {% endif %}
+        </ul>
+      </nav>
+    </div>
+    {% endif %}
+
+  </div>
+
+</div>
+
 
 <script>
 (function () {

@@ -6,184 +6,7 @@
 {% block page_title_breadcrumb %}{{ customer.full_name }}{% endblock %}
 {% block nav_clients %}active{% endblock %}
 
-{% block content %}
-<div class="payments-page">
-
-  <!-- ملخص العميل -->
-  <div class="customer-summary">
-    <div class="customer-summary-avatar">{{ customer.full_name|first|upper }}</div>
-    <div class="customer-summary-info">
-      <div class="customer-summary-name">{{ customer.full_name }}</div>
-      <div class="customer-summary-meta">
-        {% if customer.phone %}<span><i class="bi bi-phone"></i> {{ customer.phone }}</span>{% endif %}
-        {% if not customer.is_active %}<span class="badge badge-danger">معطل</span>{% endif %}
-      </div>
-    </div>
-    
-<div class="customer-summary-stats">
-  <div class="summary-stat">
-    <div class="summary-stat-label">دين LYD</div>
-    <div class="summary-stat-value {% if customer.lyd_debt_balance > 0 %}has-debt{% endif %}">
-      {{ customer.lyd_debt_balance|floatformat:2 }}
-    </div>
-  </div>
-  <div class="summary-stat">
-    <div class="summary-stat-label">دين USD</div>
-    <div class="summary-stat-value {% if customer.usd_debt_balance > 0 %}has-debt{% endif %}">
-      {{ customer.usd_debt_balance|floatformat:2 }}
-    </div>
-  </div>
-    <div class="summary-stat">
-    <div class="summary-stat-label">دين EUR</div>
-    <div class="summary-stat-value {% if customer.eur_debt_balance > 0 %}has-debt{% endif %}">
-      {{ customer.eur_debt_balance|floatformat:2 }}
-    </div>
-  </div>
-</div>
-  </div>
-
-  <div class="card" style="margin-top:20px;">
-    <div class="card-header">
-      <div class="card-header-left">
-        <span class="card-title">سجل المدفوعات</span>
-        <span class="badge badge-primary">{{ payments.count }}</span>
-      </div>
-      <div class="card-header-right">
-        <a href="{% url 'payment_create' customer.pk %}" class="btn btn-primary">
-          <i class="bi bi-plus-lg"></i> إضافة دفعة
-        </a>
-        <a href="{% url 'customers_list' %}" class="btn btn-outline">
-          <i class="bi bi-arrow-right"></i> رجوع
-        </a>
-      </div>
-    </div>
-    <div class="card-body" style="padding:0;overflow:hidden;">
-
-      <!-- موبايل -->
-      <div class="mobile-payments-view">
-        {% for p in payments %}
-        <div class="payment-card">
-          <div class="payment-card-header">
-            <div class="payment-card-icon">
-              <i class="bi bi-receipt"></i>
-            </div>
-            <div class="payment-card-info">
-              <div class="payment-card-amount">{{ p.amount|floatformat:2 }} {{ p.wallet.currency }}</div>
-              <div class="payment-card-receipt">إيصال #{{ p.receipt_number }}</div>
-            </div>
-            <div class="payment-card-date">{{ p.payment_date|date:"Y-m-d" }}</div>
-          </div>
-          <div class="payment-card-meta">
-            <span class="wallet-tag">
-              <i class="bi {% if p.wallet.kind == 'cash' %}bi-cash-stack{% else %}bi-bank{% endif %}"></i>
-              {{ p.wallet.name }}
-            </span>
-            <span class="meta-user">
-              <i class="bi bi-person"></i> {{ p.created_by.username|default:"—" }}
-            </span>
-          </div>
-          {% if p.notes %}
-          <div class="payment-card-notes">{{ p.notes }}</div>
-          {% endif %}
-          <div class="payment-card-actions">
-              <a href="{% url 'payment_receipt_print' p.pk %}" target="_blank" class="btn btn-outline btn-sm">
-                <i class="bi bi-printer"></i> طباعة
-              </a>
-            <a href="{% url 'payment_update' p.pk %}" class="btn btn-outline btn-sm">
-              <i class="bi bi-pencil"></i> تعديل
-            </a>
-            <a href="{% url 'payment_delete' p.pk %}" class="btn btn-danger btn-sm"
-               data-confirm="هل أنت متأكد من حذف الدفعة؟ سيتم إرجاع المبلغ للدين وخصمه من المحفظة.">
-              <i class="bi bi-trash"></i> حذف
-            </a>
-          </div>
-        </div>
-        {% empty %}
-        <div class="empty-state">
-          <div class="empty-icon"><i class="bi bi-receipt"></i></div>
-          <h5>لا توجد مدفوعات</h5>
-          {% if customer.debt_balance > 0 %}
-          <a href="{% url 'payment_create' customer.pk %}" class="btn btn-primary mt-3">إضافة دفعة</a>
-          {% endif %}
-        </div>
-        {% endfor %}
-      </div>
-
-      <!-- ديسكتوب -->
-      <div class="table-responsive desktop-payments-view">
-        <table class="erp-table">
-          <thead>
-            <tr>
-              <th>رقم الإيصال</th>
-              <th>المبلغ</th>
-              <th>المحفظة</th>
-              <th>تاريخ التسديد</th>
-              <th>بواسطة</th>
-              <th>ملاحظات</th>
-              <th>الإجراءات</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for p in payments %}
-            <tr>
-              <td><span class="receipt-number">#{{ p.receipt_number }}</span></td>
-              <td class="amount-value">{{ p.amount|floatformat:2 }} {{ p.wallet.currency }}</td>
-
-              <td>
-                <span class="wallet-tag">
-                  <i class="bi {% if p.wallet.kind == 'cash' %}bi-cash-stack{% else %}bi-bank{% endif %}"></i>
-                  {{ p.wallet.name }}
-                </span>
-              </td>
-              <td class="text-nowrap">{{ p.payment_date|date:"Y-m-d H:i" }}</td>
-              <td>{{ p.created_by.username|default:"—" }}</td>
-              <td class="desc-cell">{{ p.notes|default:"—" }}</td>
-              <td>
-                <div class="action-buttons">
-                    <a href="{% url 'payment_receipt_print' p.pk %}" target="_blank"
-     class="btn btn-outline btn-icon btn-sm" title="طباعة الإيصال">
-    <i class="bi bi-printer"></i>
-  </a>  
-                  <a href="{% url 'payment_update' p.pk %}" class="btn btn-outline btn-icon btn-sm" title="تعديل">
-                    <i class="bi bi-pencil"></i>
-                  </a>
-                  <a href="{% url 'payment_delete' p.pk %}" class="btn btn-danger btn-icon btn-sm"
-                     title="حذف"
-                     data-confirm="هل أنت متأكد من حذف الدفعة؟ سيتم إرجاع المبلغ للدين وخصمه من المحفظة.">
-                    <i class="bi bi-trash"></i>
-                  </a>
-                </div>
-              </td>
-            </tr>
-            {% empty %}
-            <tr>
-              <td colspan="7">
-                <div class="empty-state">
-                  <div class="empty-icon"><i class="bi bi-receipt"></i></div>
-                  <h5>لا توجد مدفوعات</h5>
-                  {% if customer.debt_balance > 0 %}
-                  <a href="{% url 'payment_create' customer.pk %}" class="btn btn-primary mt-3">إضافة دفعة</a>
-                  {% endif %}
-                </div>
-              </td>
-            </tr>
-            {% endfor %}
-          </tbody>
-         {% if payments %}
-<tfoot>
-  {% for row in totals_by_currency %}
-  <tr>
-    <td class="total-label">إجمالي المدفوعات ({{ row.label }})</td>
-    <td colspan="6" class="total-value">{{ row.total|floatformat:2 }} {{ row.code }}</td>
-  </tr>
-  {% endfor %}
-</tfoot>
-{% endif %}
-        </table>
-      </div>
-    </div>
-  </div>
-</div>
+{% block extra_css %}
 
 <style>
   .payments-page { width: 100%; }
@@ -402,6 +225,187 @@
     .mobile-payments-view { display: none !important; }
   }
 </style>
+{% endblock %}
+
+{% block content %}
+<div class="payments-page">
+
+  <!-- ملخص العميل -->
+  <div class="customer-summary">
+    <div class="customer-summary-avatar">{{ customer.full_name|first|upper }}</div>
+    <div class="customer-summary-info">
+      <div class="customer-summary-name">{{ customer.full_name }}</div>
+      <div class="customer-summary-meta">
+        {% if customer.phone %}<span><i class="bi bi-phone"></i> {{ customer.phone }}</span>{% endif %}
+        {% if not customer.is_active %}<span class="badge badge-danger">معطل</span>{% endif %}
+      </div>
+    </div>
+    
+<div class="customer-summary-stats">
+  <div class="summary-stat">
+    <div class="summary-stat-label">دين LYD</div>
+    <div class="summary-stat-value {% if customer.lyd_debt_balance > 0 %}has-debt{% endif %}">
+      {{ customer.lyd_debt_balance|floatformat:2 }}
+    </div>
+  </div>
+  <div class="summary-stat">
+    <div class="summary-stat-label">دين USD</div>
+    <div class="summary-stat-value {% if customer.usd_debt_balance > 0 %}has-debt{% endif %}">
+      {{ customer.usd_debt_balance|floatformat:2 }}
+    </div>
+  </div>
+    <div class="summary-stat">
+    <div class="summary-stat-label">دين EUR</div>
+    <div class="summary-stat-value {% if customer.eur_debt_balance > 0 %}has-debt{% endif %}">
+      {{ customer.eur_debt_balance|floatformat:2 }}
+    </div>
+  </div>
+</div>
+  </div>
+
+  <div class="card" style="margin-top:20px;">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title">سجل المدفوعات</span>
+        <span class="badge badge-primary">{{ payments.count }}</span>
+      </div>
+      <div class="card-header-right">
+        <a href="{% url 'payment_create' customer.pk %}" class="btn btn-primary">
+          <i class="bi bi-plus-lg"></i> إضافة دفعة
+        </a>
+        <a href="{% url 'customers_list' %}" class="btn btn-outline">
+          <i class="bi bi-arrow-right"></i> رجوع
+        </a>
+      </div>
+    </div>
+    <div class="card-body" style="padding:0;overflow:hidden;">
+
+      <!-- موبايل -->
+      <div class="mobile-payments-view">
+        {% for p in payments %}
+        <div class="payment-card">
+          <div class="payment-card-header">
+            <div class="payment-card-icon">
+              <i class="bi bi-receipt"></i>
+            </div>
+            <div class="payment-card-info">
+              <div class="payment-card-amount">{{ p.amount|floatformat:2 }} {{ p.wallet.currency }}</div>
+              <div class="payment-card-receipt">إيصال #{{ p.receipt_number }}</div>
+            </div>
+            <div class="payment-card-date">{{ p.payment_date|date:"Y-m-d" }}</div>
+          </div>
+          <div class="payment-card-meta">
+            <span class="wallet-tag">
+              <i class="bi {% if p.wallet.kind == 'cash' %}bi-cash-stack{% else %}bi-bank{% endif %}"></i>
+              {{ p.wallet.name }}
+            </span>
+            <span class="meta-user">
+              <i class="bi bi-person"></i> {{ p.created_by.username|default:"—" }}
+            </span>
+          </div>
+          {% if p.notes %}
+          <div class="payment-card-notes">{{ p.notes }}</div>
+          {% endif %}
+          <div class="payment-card-actions">
+              <a href="{% url 'payment_receipt_print' p.pk %}" target="_blank" class="btn btn-outline btn-sm">
+                <i class="bi bi-printer"></i> طباعة
+              </a>
+            <a href="{% url 'payment_update' p.pk %}" class="btn btn-outline btn-sm">
+              <i class="bi bi-pencil"></i> تعديل
+            </a>
+            <a href="{% url 'payment_delete' p.pk %}" class="btn btn-danger btn-sm"
+               data-confirm="هل أنت متأكد من حذف الدفعة؟ سيتم إرجاع المبلغ للدين وخصمه من المحفظة.">
+              <i class="bi bi-trash"></i> حذف
+            </a>
+          </div>
+        </div>
+        {% empty %}
+        <div class="empty-state">
+          <div class="empty-icon"><i class="bi bi-receipt"></i></div>
+          <h5>لا توجد مدفوعات</h5>
+          {% if customer.debt_balance > 0 %}
+          <a href="{% url 'payment_create' customer.pk %}" class="btn btn-primary mt-3">إضافة دفعة</a>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- ديسكتوب -->
+      <div class="table-responsive desktop-payments-view">
+        <table class="erp-table">
+          <thead>
+            <tr>
+              <th>رقم الإيصال</th>
+              <th>المبلغ</th>
+              <th>المحفظة</th>
+              <th>تاريخ التسديد</th>
+              <th>بواسطة</th>
+              <th>ملاحظات</th>
+              <th>الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in payments %}
+            <tr>
+              <td><span class="receipt-number">#{{ p.receipt_number }}</span></td>
+              <td class="amount-value">{{ p.amount|floatformat:2 }} {{ p.wallet.currency }}</td>
+
+              <td>
+                <span class="wallet-tag">
+                  <i class="bi {% if p.wallet.kind == 'cash' %}bi-cash-stack{% else %}bi-bank{% endif %}"></i>
+                  {{ p.wallet.name }}
+                </span>
+              </td>
+              <td class="text-nowrap">{{ p.payment_date|date:"Y-m-d H:i" }}</td>
+              <td>{{ p.created_by.username|default:"—" }}</td>
+              <td class="desc-cell">{{ p.notes|default:"—" }}</td>
+              <td>
+                <div class="action-buttons">
+                    <a href="{% url 'payment_receipt_print' p.pk %}" target="_blank"
+     class="btn btn-outline btn-icon btn-sm" title="طباعة الإيصال">
+    <i class="bi bi-printer"></i>
+  </a>  
+                  <a href="{% url 'payment_update' p.pk %}" class="btn btn-outline btn-icon btn-sm" title="تعديل">
+                    <i class="bi bi-pencil"></i>
+                  </a>
+                  <a href="{% url 'payment_delete' p.pk %}" class="btn btn-danger btn-icon btn-sm"
+                     title="حذف"
+                     data-confirm="هل أنت متأكد من حذف الدفعة؟ سيتم إرجاع المبلغ للدين وخصمه من المحفظة.">
+                    <i class="bi bi-trash"></i>
+                  </a>
+                </div>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="7">
+                <div class="empty-state">
+                  <div class="empty-icon"><i class="bi bi-receipt"></i></div>
+                  <h5>لا توجد مدفوعات</h5>
+                  {% if customer.debt_balance > 0 %}
+                  <a href="{% url 'payment_create' customer.pk %}" class="btn btn-primary mt-3">إضافة دفعة</a>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+         {% if payments %}
+<tfoot>
+  {% for row in totals_by_currency %}
+  <tr>
+    <td class="total-label">إجمالي المدفوعات ({{ row.label }})</td>
+    <td colspan="6" class="total-value">{{ row.total|floatformat:2 }} {{ row.code }}</td>
+  </tr>
+  {% endfor %}
+</tfoot>
+{% endif %}
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
 
 <script>
   (function() {

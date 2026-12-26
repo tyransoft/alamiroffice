@@ -5,83 +5,8 @@
 {% block page_title %}{{ title }}{% endblock %}
 {% block page_title_breadcrumb %}نقل رصيد{% endblock %}
 {% block nav_treasury %}active{% endblock %}
+{% block extra_css %}
 
-
-{% block content %}
-<div class="form-page">
-  <div class="card" style="max-width:680px;">
-    <div class="card-header">
-      <div class="card-header-left">
-        <span class="card-title">{{ title }}</span>
-      </div>
-    </div>
-
-    <div class="card-body">
-      <form method="post" novalidate id="transferForm">
-        {% csrf_token %}
-
-        <div class="transfer-grid">
-          <!-- المصدر -->
-          <div class="transfer-block source">
-            <div class="transfer-block-icon">
-              <i class="bi bi-arrow-up-circle-fill"></i>
-            </div>
-            <label class="form-label">من محفظة  *</label>
-            {{ form.from_wallet }}
-            <div class="wallet-balance-info" id="fromBalanceInfo">
-              الرصيد المتاح: <span id="fromBalance">—</span>
-            </div>
-            {% for e in form.from_wallet.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
-          </div>
-
-          <div class="transfer-arrow">
-            <i class="bi bi-arrow-left"></i>
-          </div>
-
-          <!-- المستقبل -->
-          <div class="transfer-block target">
-            <div class="transfer-block-icon">
-              <i class="bi bi-arrow-down-circle-fill"></i>
-            </div>
-            <label class="form-label">إلى محفظة  *</label>
-            {{ form.to_wallet }}
-            <div class="wallet-balance-info" id="toBalanceInfo">
-              الرصيد الحالي: <span id="toBalance">—</span>
-            </div>
-            {% for e in form.to_wallet.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
-          </div>
-        </div>
-
-        <div class="form-group" style="margin-top:22px;">
-          <label class="form-label">المبلغ *</label>
-          {{ form.amount }}
-          {% for e in form.amount.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
-        </div>
-
-        <div class="form-group">
-          <label class="form-label">ملاحظات</label>
-          {{ form.notes }}
-          {% for e in form.notes.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
-        </div>
-
-        {% if form.non_field_errors %}
-        <div class="alert alert-danger">
-          {% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}
-        </div>
-        {% endif %}
-
-    
-
-        <div class="form-actions">
-          <button type="submit" class="btn btn-primary">
-            <i class="bi bi-arrow-left-right"></i> تنفيذ النقل
-          </button>
-          <a href="{% url 'treasury_overview' %}" class="btn btn-outline">إلغاء</a>
-        </div>
-      </form>
-    </div>
-  </div>
-</div>
 
 <style>
   .form-page { width: 100%; }
@@ -233,6 +158,84 @@
     .form-actions .btn { width: 100%; }
   }
 </style>
+
+{% endblock %}
+
+{% block content %}
+<div class="form-page">
+  <div class="card" style="max-width:680px;">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title">{{ title }}</span>
+      </div>
+    </div>
+
+    <div class="card-body">
+      <form method="post" novalidate id="transferForm">
+        {% csrf_token %}
+
+        <div class="transfer-grid">
+          <!-- المصدر -->
+          <div class="transfer-block source">
+            <div class="transfer-block-icon">
+              <i class="bi bi-arrow-up-circle-fill"></i>
+            </div>
+            <label class="form-label">من محفظة  *</label>
+            {{ form.from_wallet }}
+            <div class="wallet-balance-info" id="fromBalanceInfo">
+              الرصيد المتاح: <span id="fromBalance">—</span>
+            </div>
+            {% for e in form.from_wallet.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+          </div>
+
+          <div class="transfer-arrow">
+            <i class="bi bi-arrow-left"></i>
+          </div>
+
+          <!-- المستقبل -->
+          <div class="transfer-block target">
+            <div class="transfer-block-icon">
+              <i class="bi bi-arrow-down-circle-fill"></i>
+            </div>
+            <label class="form-label">إلى محفظة  *</label>
+            {{ form.to_wallet }}
+            <div class="wallet-balance-info" id="toBalanceInfo">
+              الرصيد الحالي: <span id="toBalance">—</span>
+            </div>
+            {% for e in form.to_wallet.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-top:22px;">
+          <label class="form-label">المبلغ *</label>
+          {{ form.amount }}
+          {% for e in form.amount.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">ملاحظات</label>
+          {{ form.notes }}
+          {% for e in form.notes.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+        </div>
+
+        {% if form.non_field_errors %}
+        <div class="alert alert-danger">
+          {% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}
+        </div>
+        {% endif %}
+
+    
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-arrow-left-right"></i> تنفيذ النقل
+          </button>
+          <a href="{% url 'treasury_overview' %}" class="btn btn-outline">إلغاء</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
 
 <script>
   (function() {

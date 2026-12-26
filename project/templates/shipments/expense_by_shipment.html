@@ -3,7 +3,25 @@
 {% block title %}مصاريف الشحنة {{ shipment.file_number }}{% endblock %}
 {% block page_title %}مصاريف الشحنة {{ shipment.file_number }}{% endblock %}
 {% block nav_shipment_expenses %}active{% endblock %}
+{% block extra_css %}
 
+<style>
+  .summary-row { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; padding:16px 24px; background:#fff; border-bottom:1px solid #eef2f0; }
+  .summary-item { background:#f7faf9; border:1px solid #eef2f0; border-radius:10px; padding:12px; text-align:center; }
+  .summary-item span { font-size:12px; color:#5e6e66; display:block; }
+  .summary-item strong { font-size:16px; color:#123D32; }
+  .green{color:#16a34a;} .red{color:#c0392b;} .gold{color:#D4AF37;}
+  .erp-table { width:100%; border-collapse:collapse; }
+  .erp-table th { padding:12px 14px; text-align:right; background:#f1f4f2; font-size:12px; color:#5e6e66; border-bottom:1px solid #e0e6e3; }
+  .erp-table td { padding:12px 14px; font-size:13px; border-bottom:1px solid #f1f4f2; }
+  .erp-table tr:hover { background:#f0faf5; }
+  .btn-icon { display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; border-radius:8px; background:#f1f4f2; color:#5e6e66; text-decoration:none; }
+  .btn-icon:hover { background:#26966F; color:#fff; }
+  .btn-icon.danger:hover { background:#c0392b; }
+  @media(max-width:768px){ .summary-row { grid-template-columns:repeat(2,1fr); } }
+</style>
+
+{% endblock %}
 {% block content %}
 <div class="card">
 
@@ -50,20 +68,4 @@
   </div>
 </div>
 
-<style>
-  /* نفس أنماط expense_list */
-  .summary-row { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; padding:16px 24px; background:#fff; border-bottom:1px solid #eef2f0; }
-  .summary-item { background:#f7faf9; border:1px solid #eef2f0; border-radius:10px; padding:12px; text-align:center; }
-  .summary-item span { font-size:12px; color:#5e6e66; display:block; }
-  .summary-item strong { font-size:16px; color:#123D32; }
-  .green{color:#16a34a;} .red{color:#c0392b;} .gold{color:#D4AF37;}
-  .erp-table { width:100%; border-collapse:collapse; }
-  .erp-table th { padding:12px 14px; text-align:right; background:#f1f4f2; font-size:12px; color:#5e6e66; border-bottom:1px solid #e0e6e3; }
-  .erp-table td { padding:12px 14px; font-size:13px; border-bottom:1px solid #f1f4f2; }
-  .erp-table tr:hover { background:#f0faf5; }
-  .btn-icon { display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; border-radius:8px; background:#f1f4f2; color:#5e6e66; text-decoration:none; }
-  .btn-icon:hover { background:#26966F; color:#fff; }
-  .btn-icon.danger:hover { background:#c0392b; }
-  @media(max-width:768px){ .summary-row { grid-template-columns:repeat(2,1fr); } }
-</style>
 {% endblock %}

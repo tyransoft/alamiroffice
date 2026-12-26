@@ -5,235 +5,7 @@
 {% block page_title %}الحركات المالية{% endblock %}
 {% block page_title_breadcrumb %}الحركات المالية{% endblock %}
 {% block nav_treasury %}active{% endblock %}
-
-{% block content %}
-<div class="transactions-page">
-
-<div class="stats-grid">
-  <div class="stat-card">
-    <div class="stat-icon primary"><i class="bi bi-list-check"></i></div>
-    <div>
-      <div class="stat-label">عدد الحركات</div>
-      <div class="stat-value">{{ total_count }}</div>
-    </div>
-  </div>
-
-  {% for row in summary_by_currency %}
-  <div class="stat-card currency-stat">
-    <div class="stat-icon success"><i class="bi bi-cash-coin"></i></div>
-    <div style="flex:1;min-width:0;">
-      <div class="stat-label">{{ row.label }} ({{ row.code }})</div>
-      <div class="stat-value text-income">+{{ row.income|floatformat:2 }}</div>
-      <div class="stat-sub text-expense">-{{ row.expense|floatformat:2 }}</div>
-      <div class="stat-sub net">الصافي: {{ row.net|floatformat:2 }}</div>
-    </div>
-  </div>
-  {% endfor %}
-</div>
-  <div class="card filter-card">
-    <div class="card-header">
-
-      {% if has_filters %}
-      <div class="card-header-right">
-        <a href="{% url 'transactions_list' %}" class="btn btn-outline btn-sm">
-          <i class="bi bi-x-lg"></i> اعادة تعيين 
-        </a>
-      </div>
-      {% endif %}
-      
-    </div>
-    <div class="card-body">
-      <form method="get" class="filter-form">
-          {% if form.non_field_errors %}
-  <div class="alert alert-danger">
-    <i class="bi bi-exclamation-triangle-fill"></i>
-    <div>
-      {% for error in form.non_field_errors %}
-        <div>{{ error }}</div>
-      {% endfor %}
-    </div>
-  </div>
-  {% endif %}
-        <div class="filter-grid">
-          <div class="filter-item">
-            <label class="form-label">المحفظة</label>
-            {{ form.wallet }}
-          </div>
-          <div class="filter-item">
-            <label class="form-label">نوع العملية</label>
-            {{ form.transaction_type }}
-          </div>
-          <div class="filter-item">
-            <label class="form-label">المستخدم</label>
-            {{ form.user }}
-          </div>
-          <div class="filter-item">
-  <label class="form-label">العملة</label>
-  {{ form.currency }}
-</div>
-          <div class="filter-item">
-            <label class="form-label">من تاريخ</label>
-            {{ form.date_from }}
-          </div>
-          <div class="filter-item">
-            <label class="form-label">إلى تاريخ</label>
-            {{ form.date_to }}
-          </div>
-          <div class="filter-item filter-actions">
-            <button type="submit" class="btn btn-primary">
-               تصفية
-            </button>
-
-          </div>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- جدول الحركات -->
-  <div class="card" style="margin-top:24px;">
-    <div class="card-header">
-      <div class="card-header-left">
-        <span class="card-title">سجل الحركات المالية</span>
-        <span class="badge badge-primary">{{ total_count }}</span>
-      </div>
-    </div>
-    <div class="card-body" style="padding:0;overflow:hidden;">
-
-      <!-- موبايل -->
-      <div class="mobile-transactions-view">
-        {% for t in transactions %}
-        <div class="transaction-card">
-          <div class="transaction-card-header">
-            <div class="transaction-icon {% if t.transaction_type == 'income' %}income{% else %}expense{% endif %}">
-              <i class="bi {% if t.transaction_type == 'income' %}bi-arrow-down-circle{% else %}bi-arrow-up-circle{% endif %}"></i>
-            </div>
-            <div class="transaction-card-info">
-              <div class="transaction-card-wallet">{{ t.wallet.name }}</div>
-              <div class="transaction-card-meta">
-                <span>{{ t.created_at|date:"Y-m-d H:i" }}</span>
-                <span>•</span>
-
-                <span>{{ t.wallet.get_currency_display }}</span>
-
-                <span>•</span>
-                <span>{{ t.created_by.username|default:"—" }}</span>
-              </div>
-            </div>
-            <div class="transaction-card-amount {% if t.transaction_type == 'income' %}text-income{% else %}text-expense{% endif %}">
-              {% if t.transaction_type == 'income' %}+{% else %}-{% endif %}{{ t.amount|floatformat:2 }} {{ t.wallet.currency }}
-            </div>
-          </div>
-          {% if t.description %}
-          <div class="transaction-card-desc">{{ t.description }}</div>
-          {% endif %}
-        </div>
-        {% empty %}
-        <div class="empty-state">
-          <div class="empty-icon"><i class="bi bi-inbox"></i></div>
-          <h5>لا توجد حركات</h5>
-          <p class="text-muted" style="font-size:14px;">جرّب تغيير الفلاتر أو أضف حركة جديدة</p>
-        </div>
-        {% endfor %}
-      </div>
-
-      <!-- ديسكتوب -->
-      <div class="table-responsive desktop-transactions-view">
-        <table class="erp-table">
-          <thead>
-            <tr>
-              <th>التاريخ</th>
-              <th>المحفظة</th>
-              <th>العملة</th>
-              <th>النوع</th>
-              <th>المبلغ</th>
-              <th>الوصف</th>
-              <th>بواسطة</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for t in transactions %}
-            <tr>
-              <td class="text-nowrap">{{ t.created_at|date:"Y-m-d H:i" }}</td>
-              <td>
-                <span class="wallet-tag">
-                  <i class="bi {% if t.wallet.kind == 'cash' %}bi-cash-stack{% else %}bi-bank{% endif %}"></i>
-                  {{ t.wallet.name }}
-                </span>
-              </td>
-              <td>
-  <span class="badge badge-info">{{ t.wallet.get_currency_display }}</span>
-</td>
-              <td>
-                {% if t.transaction_type == 'income' %}
-                <span class="badge badge-success">إيراد</span>
-                {% else %}
-                <span class="badge badge-danger">مصروف</span>
-                {% endif %}
-              </td>
-              <td>
-  <span class="{% if t.transaction_type == 'income' %}text-income{% else %}text-expense{% endif %}">
-    {% if t.transaction_type == 'income' %}+{% else %}-{% endif %}{{ t.amount|floatformat:2 }} {{ t.wallet.currency }}
-  </span>
-</td>
-              <td class="desc-cell">{{ t.description|default:"—" }}</td>
-              <td>{{ t.created_by.username|default:"—" }}</td>
-            </tr>
-            {% empty %}
-            <tr>
-              <td colspan="7">
-                <div class="empty-state">
-                  <div class="empty-icon"><i class="bi bi-inbox"></i></div>
-                  <h5>لا توجد حركات</h5>
-                  <p class="text-muted" style="font-size:14px;">جرّب تغيير الفلاتر أو أضف حركة جديدة</p>
-                </div>
-              </td>
-            </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- Pagination -->
-    {% if page_obj.has_other_pages %}
-    <div class="pagination-wrapper">
-      <div class="pagination-info">
-        صفحة {{ page_obj.number }} من {{ page_obj.paginator.num_pages }}
-        ({{ page_obj.paginator.count }} نتيجة)
-      </div>
-      <div class="pagination">
-        {% if page_obj.has_previous %}
-          <a href="?{% for k,v in request.GET.items %}{% if k != 'page' %}{{ k }}={{ v }}&{% endif %}{% endfor %}page=1" class="page-btn">
-            <i class="bi bi-chevron-double-right"></i>
-          </a>
-          <a href="?{% for k,v in request.GET.items %}{% if k != 'page' %}{{ k }}={{ v }}&{% endif %}{% endfor %}page={{ page_obj.previous_page_number }}" class="page-btn">
-            <i class="bi bi-chevron-right"></i>
-          </a>
-        {% endif %}
-
-        {% for num in page_obj.paginator.page_range %}
-          {% if num == page_obj.number %}
-            <span class="page-btn active">{{ num }}</span>
-          {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
-            <a href="?{% for k,v in request.GET.items %}{% if k != 'page' %}{{ k }}={{ v }}&{% endif %}{% endfor %}page={{ num }}" class="page-btn">{{ num }}</a>
-          {% endif %}
-        {% endfor %}
-
-        {% if page_obj.has_next %}
-          <a href="?{% for k,v in request.GET.items %}{% if k != 'page' %}{{ k }}={{ v }}&{% endif %}{% endfor %}page={{ page_obj.next_page_number }}" class="page-btn">
-            <i class="bi bi-chevron-left"></i>
-          </a>
-          <a href="?{% for k,v in request.GET.items %}{% if k != 'page' %}{{ k }}={{ v }}&{% endif %}{% endfor %}page={{ page_obj.paginator.num_pages }}" class="page-btn">
-            <i class="bi bi-chevron-double-left"></i>
-          </a>
-        {% endif %}
-      </div>
-    </div>
-    {% endif %}
-  </div>
-
-</div>
+{% block extra_css %}
 
 <style>
   .transactions-page { width: 100%; }
@@ -539,4 +311,235 @@
   margin-top: 4px;
 }
 </style>
+
+{% endblock %}
+{% block content %}
+<div class="transactions-page">
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-icon primary"><i class="bi bi-list-check"></i></div>
+    <div>
+      <div class="stat-label">عدد الحركات</div>
+      <div class="stat-value">{{ total_count }}</div>
+    </div>
+  </div>
+
+  {% for row in summary_by_currency %}
+  <div class="stat-card currency-stat">
+    <div class="stat-icon success"><i class="bi bi-cash-coin"></i></div>
+    <div style="flex:1;min-width:0;">
+      <div class="stat-label">{{ row.label }} ({{ row.code }})</div>
+      <div class="stat-value text-income">+{{ row.income|floatformat:2 }}</div>
+      <div class="stat-sub text-expense">-{{ row.expense|floatformat:2 }}</div>
+      <div class="stat-sub net">الصافي: {{ row.net|floatformat:2 }}</div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+  <div class="card filter-card">
+    <div class="card-header">
+
+      {% if has_filters %}
+      <div class="card-header-right">
+        <a href="{% url 'transactions_list' %}" class="btn btn-outline btn-sm">
+          <i class="bi bi-x-lg"></i> اعادة تعيين 
+        </a>
+      </div>
+      {% endif %}
+      
+    </div>
+    <div class="card-body">
+      <form method="get" class="filter-form">
+          {% if form.non_field_errors %}
+  <div class="alert alert-danger">
+    <i class="bi bi-exclamation-triangle-fill"></i>
+    <div>
+      {% for error in form.non_field_errors %}
+        <div>{{ error }}</div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+        <div class="filter-grid">
+          <div class="filter-item">
+            <label class="form-label">المحفظة</label>
+            {{ form.wallet }}
+          </div>
+          <div class="filter-item">
+            <label class="form-label">نوع العملية</label>
+            {{ form.transaction_type }}
+          </div>
+          <div class="filter-item">
+            <label class="form-label">المستخدم</label>
+            {{ form.user }}
+          </div>
+          <div class="filter-item">
+  <label class="form-label">العملة</label>
+  {{ form.currency }}
+</div>
+          <div class="filter-item">
+            <label class="form-label">من تاريخ</label>
+            {{ form.date_from }}
+          </div>
+          <div class="filter-item">
+            <label class="form-label">إلى تاريخ</label>
+            {{ form.date_to }}
+          </div>
+          <div class="filter-item filter-actions">
+            <button type="submit" class="btn btn-primary">
+               تصفية
+            </button>
+
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- جدول الحركات -->
+  <div class="card" style="margin-top:24px;">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title">سجل الحركات المالية</span>
+        <span class="badge badge-primary">{{ total_count }}</span>
+      </div>
+    </div>
+    <div class="card-body" style="padding:0;overflow:hidden;">
+
+      <!-- موبايل -->
+      <div class="mobile-transactions-view">
+        {% for t in transactions %}
+        <div class="transaction-card">
+          <div class="transaction-card-header">
+            <div class="transaction-icon {% if t.transaction_type == 'income' %}income{% else %}expense{% endif %}">
+              <i class="bi {% if t.transaction_type == 'income' %}bi-arrow-down-circle{% else %}bi-arrow-up-circle{% endif %}"></i>
+            </div>
+            <div class="transaction-card-info">
+              <div class="transaction-card-wallet">{{ t.wallet.name }}</div>
+              <div class="transaction-card-meta">
+                <span>{{ t.created_at|date:"Y-m-d H:i" }}</span>
+                <span>•</span>
+
+                <span>{{ t.wallet.get_currency_display }}</span>
+
+                <span>•</span>
+                <span>{{ t.created_by.username|default:"—" }}</span>
+              </div>
+            </div>
+            <div class="transaction-card-amount {% if t.transaction_type == 'income' %}text-income{% else %}text-expense{% endif %}">
+              {% if t.transaction_type == 'income' %}+{% else %}-{% endif %}{{ t.amount|floatformat:2 }} {{ t.wallet.currency }}
+            </div>
+          </div>
+          {% if t.description %}
+          <div class="transaction-card-desc">{{ t.description }}</div>
+          {% endif %}
+        </div>
+        {% empty %}
+        <div class="empty-state">
+          <div class="empty-icon"><i class="bi bi-inbox"></i></div>
+          <h5>لا توجد حركات</h5>
+          <p class="text-muted" style="font-size:14px;">جرّب تغيير الفلاتر أو أضف حركة جديدة</p>
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- ديسكتوب -->
+      <div class="table-responsive desktop-transactions-view">
+        <table class="erp-table">
+          <thead>
+            <tr>
+              <th>التاريخ</th>
+              <th>المحفظة</th>
+              <th>العملة</th>
+              <th>النوع</th>
+              <th>المبلغ</th>
+              <th>الوصف</th>
+              <th>بواسطة</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for t in transactions %}
+            <tr>
+              <td class="text-nowrap">{{ t.created_at|date:"Y-m-d H:i" }}</td>
+              <td>
+                <span class="wallet-tag">
+                  <i class="bi {% if t.wallet.kind == 'cash' %}bi-cash-stack{% else %}bi-bank{% endif %}"></i>
+                  {{ t.wallet.name }}
+                </span>
+              </td>
+              <td>
+  <span class="badge badge-info">{{ t.wallet.get_currency_display }}</span>
+</td>
+              <td>
+                {% if t.transaction_type == 'income' %}
+                <span class="badge badge-success">إيراد</span>
+                {% else %}
+                <span class="badge badge-danger">مصروف</span>
+                {% endif %}
+              </td>
+              <td>
+  <span class="{% if t.transaction_type == 'income' %}text-income{% else %}text-expense{% endif %}">
+    {% if t.transaction_type == 'income' %}+{% else %}-{% endif %}{{ t.amount|floatformat:2 }} {{ t.wallet.currency }}
+  </span>
+</td>
+              <td class="desc-cell">{{ t.description|default:"—" }}</td>
+              <td>{{ t.created_by.username|default:"—" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="7">
+                <div class="empty-state">
+                  <div class="empty-icon"><i class="bi bi-inbox"></i></div>
+                  <h5>لا توجد حركات</h5>
+                  <p class="text-muted" style="font-size:14px;">جرّب تغيير الفلاتر أو أضف حركة جديدة</p>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Pagination -->
+    {% if page_obj.has_other_pages %}
+    <div class="pagination-wrapper">
+      <div class="pagination-info">
+        صفحة {{ page_obj.number }} من {{ page_obj.paginator.num_pages }}
+        ({{ page_obj.paginator.count }} نتيجة)
+      </div>
+      <div class="pagination">
+        {% if page_obj.has_previous %}
+          <a href="?{% for k,v in request.GET.items %}{% if k != 'page' %}{{ k }}={{ v }}&{% endif %}{% endfor %}page=1" class="page-btn">
+            <i class="bi bi-chevron-double-right"></i>
+          </a>
+          <a href="?{% for k,v in request.GET.items %}{% if k != 'page' %}{{ k }}={{ v }}&{% endif %}{% endfor %}page={{ page_obj.previous_page_number }}" class="page-btn">
+            <i class="bi bi-chevron-right"></i>
+          </a>
+        {% endif %}
+
+        {% for num in page_obj.paginator.page_range %}
+          {% if num == page_obj.number %}
+            <span class="page-btn active">{{ num }}</span>
+          {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+            <a href="?{% for k,v in request.GET.items %}{% if k != 'page' %}{{ k }}={{ v }}&{% endif %}{% endfor %}page={{ num }}" class="page-btn">{{ num }}</a>
+          {% endif %}
+        {% endfor %}
+
+        {% if page_obj.has_next %}
+          <a href="?{% for k,v in request.GET.items %}{% if k != 'page' %}{{ k }}={{ v }}&{% endif %}{% endfor %}page={{ page_obj.next_page_number }}" class="page-btn">
+            <i class="bi bi-chevron-left"></i>
+          </a>
+          <a href="?{% for k,v in request.GET.items %}{% if k != 'page' %}{{ k }}={{ v }}&{% endif %}{% endfor %}page={{ page_obj.paginator.num_pages }}" class="page-btn">
+            <i class="bi bi-chevron-double-left"></i>
+          </a>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+</div>
+
 {% endblock %}

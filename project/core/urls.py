@@ -52,7 +52,8 @@ urlpatterns = [
     path("bl/<int:bill_pk>/status/", shipment_bl_status_view, name="shipment_bl_status"),
     path("bl/<int:bill_pk>/process/", process_bill_now_view, name="process_bill_now"),
     path("bl/<int:bill_pk>/delete/",shipment_bl_delete,name="shipment_bl_delete"),
-
+    path('shipments/<int:pk>/jl-print/', shipment_jl_print, name='shipment_jl_print'),
+    
     path('expenses/shipments/', shipment_expense_list, name='shipment_expense_list'),
     path('expenses/shipments/create/', shipment_expense_create, name='shipment_expense_create'),
     path('expenses/shipments/create/<int:shipment_pk>/', shipment_expense_create, name='shipment_expense_create_for_shipment'),

@@ -6,194 +6,7 @@
 {% block page_title %}تسديدات العملاء{% endblock %}
 {% block page_title_breadcrumb %}تسديدات العملاء{% endblock %}
 {% block nav_customers %}active{% endblock %}
-
-{% block content %}
-<div class="payments-page">
-
-  <div class="page-header">
-    <div class="page-header-left">
-      <h2 class="page-title">تسديدات العملاء</h2>
-    </div>
-    
-  </div>
-
-  <div class="filter-card">
-    <form method="get" class="filter-form">
-      <div class="form-group">
-        <label class="form-label">البحث</label>
-        <input type="text" name="q" value="{{ filters.q }}" placeholder="رقم الإيصال / العميل / ملاحظات..." class="form-control">
-      </div>
-      <div class="form-group">
-        <label class="form-label">العميل</label>
-        <select name="customer" class="form-control">
-          <option value="">كل العملاء</option>
-          {% for c in customers %}
-          <option value="{{ c.id }}" {% if filters.customer == c.id|stringformat:"s" %}selected{% endif %}>{{ c.full_name }}</option>
-          {% endfor %}
-        </select>
-      </div>
-      <div class="form-group">
-        <label class="form-label">المحفظة</label>
-        <select name="wallet" class="form-control">
-          <option value="">كل المحافظ</option>
-          {% for w in wallets %}
-          <option value="{{ w.id }}" {% if filters.wallet == w.id|stringformat:"s" %}selected{% endif %}>{{ w.name }} ({{ w.currency }})</option>
-          {% endfor %}
-        </select>
-      </div>
-      <div class="form-group">
-        <label class="form-label">من تاريخ</label>
-        <input type="date" name="date_from" value="{{ filters.date_from }}" class="form-control">
-      </div>
-      <div class="form-group">
-        <label class="form-label">إلى تاريخ</label>
-        <input type="date" name="date_to" value="{{ filters.date_to }}" class="form-control">
-      </div>
-      <div class="filter-actions">
-        <button type="submit" class="btn btn-primary">تصفية</button>
-        <a href="{% url 'customer_payment_list' %}" class="btn btn-outline">إعادة تعيين</a>
-      </div>
-    </form>
-  </div>
-
-  <div class="card">
-    <div class="card-header">
-      <div class="card-header-left">
-        <span class="card-title">التسديدات</span>
-        <span class="badge badge-primary">{{ payments_count }}</span>
-      </div>
-      <div class="card-header-right">
-        <span class="total-inline">
-          <span class="total-inline-label">إجمالي المسدد:</span>
-          <span class="total-inline-value">{{ total_amount|floatformat:2|intcomma }} د.ل</span>
-        </span>
-      </div>
-    </div>
-
-    <div class="card-body" style="padding:0;">
-
-      <!-- كروت الموبايل -->
-      <div class="mobile-payments-view">
-        {% for p in page_obj %}
-        <div class="payment-card-mobile">
-          <div class="payment-card-header">
-            <div class="payment-card-info">
-              <div class="payment-card-receipt">{{ p.receipt_number }}</div>
-              <div class="payment-card-customer">{{ p.customer.full_name }}</div>
-              <div class="payment-card-meta">
-                <span class="payment-card-date" dir="ltr">{{ p.payment_date|date:"Y-m-d H:i" }}</span>
-                {% if p.wallet %}<span class="badge badge-info">{{ p.wallet.name }}</span>{% endif %}
-              </div>
-            </div>
-            <div class="payment-card-amount">{{ p.amount|floatformat:2|intcomma }} د.ل</div>
-          </div>
-          <div class="payment-card-actions">
-            <a href="{% url 'payment_delete' p.pk %}" class="btn btn-outline btn-sm btn-danger-outline"
-               data-confirm="هل أنت متأكد من حذف هذا التسديد؟">
-              حذف
-            </a>
-          </div>
-        </div>
-        {% empty %}
-        <div class="empty-state">
-          <div class="empty-icon"></div>
-          <h5>لا توجد تسديدات</h5>
-        </div>
-        {% endfor %}
-      </div>
-
-      <!-- جدول الديسكتوب -->
-      <div class="desktop-payments-view payments-table-wrap">
-        <table class="erp-table">
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>رقم الإيصال</th>
-              <th>العميل</th>
-              <th>التاريخ</th>
-              <th>المبلغ</th>
-              <th>المحفظة</th>
-              <th>بواسطة</th>
-              <th>الإجراءات</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for p in page_obj %}
-            <tr>
-              <td>{{ forloop.counter0|add:page_obj.start_index }}</td>
-              <td>
-                <div class="fw-bold">{{ p.receipt_number }}</div>
-              </td>
-              <td>
-                <a href="{% url 'customer_detail' p.customer.pk %}" class="link">{{ p.customer.full_name }}</a>
-              </td>
-              <td>
-                <span class="date-value" dir="ltr">{{ p.payment_date|date:"Y-m-d H:i" }}</span>
-              </td>
-              <td>
-                <span class="amount-value">{{ p.amount|floatformat:2|intcomma }} د.ل</span>
-              </td>
-              <td>
-                {% if p.wallet %}
-                <span class="badge badge-info">{{ p.wallet.name }}</span>
-                {% else %}
-                <span class="text-muted">—</span>
-                {% endif %}
-              </td>
-              <td>
-                <span class="user-cell">
-                  {{ p.created_by.get_full_name|default:p.created_by.username|default:"—" }}
-                </span>
-              </td>
-              <td>
-                <div class="action-buttons">
-                  <a href="{% url 'payment_delete' p.pk %}" class="btn btn-outline btn-sm btn-danger-outline"
-                     data-confirm="هل أنت متأكد من حذف هذا التسديد؟">
-                    حذف
-                  </a>
-                </div>
-              </td>
-            </tr>
-            {% empty %}
-            <tr>
-              <td colspan="8">
-                <div class="empty-state">
-                  <div class="empty-icon"></div>
-                  <h5>لا توجد تسديدات</h5>
-                </div>
-              </td>
-            </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    {% if page_obj.has_other_pages %}
-    <div class="pagination-container">
-      <nav>
-        <ul class="pagination">
-          {% if page_obj.has_previous %}
-          <li class="page-item">
-            <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if querystring %}&{{ querystring }}{% endif %}">السابق</a>
-          </li>
-          {% else %}
-          <li class="page-item disabled"><span class="page-link">السابق</span></li>
-          {% endif %}
-          <li class="page-item active"><span class="page-link">{{ page_obj.number }}</span></li>
-          {% if page_obj.has_next %}
-          <li class="page-item">
-            <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if querystring %}&{{ querystring }}{% endif %}">التالي</a>
-          </li>
-          {% else %}
-          <li class="page-item disabled"><span class="page-link">التالي</span></li>
-          {% endif %}
-        </ul>
-      </nav>
-    </div>
-    {% endif %}
-  </div>
-</div>
+{% block extra_css %}
 
 <style>
   .payments-page { width: 100%; }
@@ -484,6 +297,196 @@
     .mobile-payments-view { display: none !important; }
   }
 </style>
+{% endblock %}
+
+{% block content %}
+<div class="payments-page">
+
+  <div class="page-header">
+    <div class="page-header-left">
+      <h2 class="page-title">تسديدات العملاء</h2>
+    </div>
+    
+  </div>
+
+  <div class="filter-card">
+    <form method="get" class="filter-form">
+      <div class="form-group">
+        <label class="form-label">البحث</label>
+        <input type="text" name="q" value="{{ filters.q }}" placeholder="رقم الإيصال / العميل / ملاحظات..." class="form-control">
+      </div>
+      <div class="form-group">
+        <label class="form-label">العميل</label>
+        <select name="customer" class="form-control">
+          <option value="">كل العملاء</option>
+          {% for c in customers %}
+          <option value="{{ c.id }}" {% if filters.customer == c.id|stringformat:"s" %}selected{% endif %}>{{ c.full_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">المحفظة</label>
+        <select name="wallet" class="form-control">
+          <option value="">كل المحافظ</option>
+          {% for w in wallets %}
+          <option value="{{ w.id }}" {% if filters.wallet == w.id|stringformat:"s" %}selected{% endif %}>{{ w.name }} ({{ w.currency }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">من تاريخ</label>
+        <input type="date" name="date_from" value="{{ filters.date_from }}" class="form-control">
+      </div>
+      <div class="form-group">
+        <label class="form-label">إلى تاريخ</label>
+        <input type="date" name="date_to" value="{{ filters.date_to }}" class="form-control">
+      </div>
+      <div class="filter-actions">
+        <button type="submit" class="btn btn-primary">تصفية</button>
+        <a href="{% url 'customer_payment_list' %}" class="btn btn-outline">إعادة تعيين</a>
+      </div>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title">التسديدات</span>
+        <span class="badge badge-primary">{{ payments_count }}</span>
+      </div>
+      <div class="card-header-right">
+        <span class="total-inline">
+          <span class="total-inline-label">إجمالي المسدد:</span>
+          <span class="total-inline-value">{{ total_amount|floatformat:2|intcomma }} د.ل</span>
+        </span>
+      </div>
+    </div>
+
+    <div class="card-body" style="padding:0;">
+
+      <!-- كروت الموبايل -->
+      <div class="mobile-payments-view">
+        {% for p in page_obj %}
+        <div class="payment-card-mobile">
+          <div class="payment-card-header">
+            <div class="payment-card-info">
+              <div class="payment-card-receipt">{{ p.receipt_number }}</div>
+              <div class="payment-card-customer">{{ p.customer.full_name }}</div>
+              <div class="payment-card-meta">
+                <span class="payment-card-date" dir="ltr">{{ p.payment_date|date:"Y-m-d H:i" }}</span>
+                {% if p.wallet %}<span class="badge badge-info">{{ p.wallet.name }}</span>{% endif %}
+              </div>
+            </div>
+            <div class="payment-card-amount">{{ p.amount|floatformat:2|intcomma }} د.ل</div>
+          </div>
+          <div class="payment-card-actions">
+            <a href="{% url 'payment_delete' p.pk %}" class="btn btn-outline btn-sm btn-danger-outline"
+               data-confirm="هل أنت متأكد من حذف هذا التسديد؟">
+              حذف
+            </a>
+          </div>
+        </div>
+        {% empty %}
+        <div class="empty-state">
+          <div class="empty-icon"></div>
+          <h5>لا توجد تسديدات</h5>
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- جدول الديسكتوب -->
+      <div class="desktop-payments-view payments-table-wrap">
+        <table class="erp-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>رقم الإيصال</th>
+              <th>العميل</th>
+              <th>التاريخ</th>
+              <th>المبلغ</th>
+              <th>المحفظة</th>
+              <th>بواسطة</th>
+              <th>الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in page_obj %}
+            <tr>
+              <td>{{ forloop.counter0|add:page_obj.start_index }}</td>
+              <td>
+                <div class="fw-bold">{{ p.receipt_number }}</div>
+              </td>
+              <td>
+                <a href="{% url 'customer_detail' p.customer.pk %}" class="link">{{ p.customer.full_name }}</a>
+              </td>
+              <td>
+                <span class="date-value" dir="ltr">{{ p.payment_date|date:"Y-m-d H:i" }}</span>
+              </td>
+              <td>
+                <span class="amount-value">{{ p.amount|floatformat:2|intcomma }} د.ل</span>
+              </td>
+              <td>
+                {% if p.wallet %}
+                <span class="badge badge-info">{{ p.wallet.name }}</span>
+                {% else %}
+                <span class="text-muted">—</span>
+                {% endif %}
+              </td>
+              <td>
+                <span class="user-cell">
+                  {{ p.created_by.get_full_name|default:p.created_by.username|default:"—" }}
+                </span>
+              </td>
+              <td>
+                <div class="action-buttons">
+                  <a href="{% url 'payment_delete' p.pk %}" class="btn btn-outline btn-sm btn-danger-outline"
+                     data-confirm="هل أنت متأكد من حذف هذا التسديد؟">
+                    حذف
+                  </a>
+                </div>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="8">
+                <div class="empty-state">
+                  <div class="empty-icon"></div>
+                  <h5>لا توجد تسديدات</h5>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    {% if page_obj.has_other_pages %}
+    <div class="pagination-container">
+      <nav>
+        <ul class="pagination">
+          {% if page_obj.has_previous %}
+          <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if querystring %}&{{ querystring }}{% endif %}">السابق</a>
+          </li>
+          {% else %}
+          <li class="page-item disabled"><span class="page-link">السابق</span></li>
+          {% endif %}
+          <li class="page-item active"><span class="page-link">{{ page_obj.number }}</span></li>
+          {% if page_obj.has_next %}
+          <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if querystring %}&{{ querystring }}{% endif %}">التالي</a>
+          </li>
+          {% else %}
+          <li class="page-item disabled"><span class="page-link">التالي</span></li>
+          {% endif %}
+        </ul>
+      </nav>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
 
 <script>
 (function () {

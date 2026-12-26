@@ -5,152 +5,7 @@
 {% block page_title %}الشحنات القريبة{% endblock %}
 {% block page_title_breadcrumb %}الشحنات القريبة{% endblock %}
 {% block nav_shipments %}active{% endblock %}
-
-{% block content %}
-<div class="shipments-page">
-
-  <div class="control-bar">
-    <div class="control-bar-left">
-      <span class="upcoming-info">
-        الشحنات المتوقع وصولها من <strong>{{ date_from|date:"Y-m-d" }}</strong>
-        إلى <strong>{{ date_to|date:"Y-m-d" }}</strong>
-      </span>
-    </div>
-    <div class="control-bar-right">
-      <a href="{% url 'shipment_list' %}" class="btn btn-outline">
-        <i class="bi bi-arrow-right"></i> رجوع للقائمة
-      </a>
-      <a href="{% url 'shipment_create' %}" class="btn btn-primary">
-        <i class="bi bi-plus-lg"></i>
-        <span class="btn-text">فتح شحنة جديدة</span>
-      </a>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="card-header">
-      <div class="card-header-left">
-        <span class="card-title">الشحنات القريبة</span>
-        <span class="badge badge-primary">{{ shipments|length }}</span>
-      </div>
-    </div>
-
-    <div class="card-body" style="padding:0;overflow:hidden;">
-
-      <!-- عرض الجوال -->
-      <div class="mobile-shipments-view">
-        {% for s in shipments %}
-        <div class="shipment-card-mobile">
-          <div class="shipment-card-header">
-            
-            <div class="shipment-card-info">
-              <div class="shipment-card-number">{{ s.file_number }}</div>
-              <div class="shipment-card-customer">{{ s.customer.full_name }}</div>
-              <div class="shipment-card-meta">
-                {{ s.get_shipment_type_display }} · {{ s.get_transport_type_display }}
-              </div>
-            </div>
-            <div class="shipment-card-status">
-              <span class="badge {% if s.status == 'open' %}badge-success{% else %}badge-danger{% endif %}">
-                {{ s.get_status_display }}
-              </span>
-            </div>
-          </div>
-          <div class="shipment-card-stage">
-            <i class="bi bi-signpost-split"></i>
-            {{ s.get_current_stage_display }}
-          </div>
-          <div class="shipment-card-date">
-            <i class="bi bi-calendar-event"></i>
-            الوصول المتوقع: <strong>{{ s.expected_delivery_date|date:"Y-m-d" }}</strong>
-          </div>
-          <div class="shipment-card-actions">
-            <a href="{% url 'shipment_detail' s.pk %}" class="btn btn-primary btn-sm">
-              <i class="bi bi-eye"></i> التفاصيل
-            </a>
-          </div>
-        </div>
-        {% empty %}
-        <div class="empty-state">
-          <div class="empty-icon"><i class="bi bi-calendar-check"></i></div>
-          <h5>لا توجد شحنات قريبة</h5>
-          <p class="text-muted" style="font-size:14px;">لا توجد شحنات متوقع وصولها خلال الأسبوع القادم</p>
-        </div>
-        {% endfor %}
-      </div>
-
-      <!-- عرض سطح المكتب -->
-      <div class="table-responsive desktop-shipments-view">
-        <table class="erp-table">
-          <thead>
-            <tr>
-              <th>رقم الملف</th>
-              <th>العميل</th>
-              <th>نوع العملية</th>
-              <th>نوع النقل</th>
-              <th>المرحلة</th>
-              <th>الوصول المتوقع</th>
-              <th>الحالة</th>
-              <th>الإجراءات</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for s in shipments %}
-            <tr>
-              <td>
-                <div class="file-cell">
-                  <div class="fw-bold">{{ s.file_number }}</div>
-                </div>
-              </td>
-              <td>{{ s.customer.full_name }}</td>
-              <td>
-                <span class="badge {% if s.shipment_type == 'import' %}badge-primary{% else %}badge-info{% endif %}">
-                  {{ s.get_shipment_type_display }}
-                </span>
-              </td>
-              
-              <td>
-                <span class="badge badge-info">{{ s.get_transport_type_display }}</span>
-              </td>
-              <td>{{ s.get_current_stage_display }}</td>
-              <td>
-                <span class="date-value" dir="ltr">{{ s.expected_delivery_date|date:"Y-m-d" }}</span>
-              </td>
-              <td>
-                {% if s.status == 'open' %}
-                <span class="badge badge-success">مفتوح</span>
-                {% elif s.status == 'closed' %}
-                <span class="badge badge-danger">مغلق</span>
-                {% else %}
-                <span class="badge badge-danger">ملغي</span>
-                {% endif %}
-              </td>
-              <td>
-                <div class="action-buttons">
-                  <a href="{% url 'shipment_detail' s.pk %}" class="btn btn-outline btn-sm" title="تفاصيل">
-                    <i class="bi bi-eye"></i> تفاصيل
-                  </a>
-                </div>
-              </td>
-            </tr>
-            {% empty %}
-            <tr>
-              <td colspan="8">
-                <div class="empty-state">
-                  <div class="empty-icon"><i class="bi bi-calendar-check"></i></div>
-                  <h5>لا توجد شحنات قريبة</h5>
-                  <p class="text-muted" style="font-size:14px;">لا توجد شحنات متوقع وصولها خلال الأسبوع القادم</p>
-                </div>
-              </td>
-            </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-
-    </div>
-  </div>
-</div>
+{% block extra_css %}
 
 <style>
   .shipments-page { width: 100%; }
@@ -378,4 +233,151 @@
     .mobile-shipments-view { display: none !important; }
   }
 </style>
+{% endblock %}
+{% block content %}
+<div class="shipments-page">
+
+  <div class="control-bar">
+    <div class="control-bar-left">
+      <span class="upcoming-info">
+        الشحنات المتوقع وصولها من <strong>{{ date_from|date:"Y-m-d" }}</strong>
+        إلى <strong>{{ date_to|date:"Y-m-d" }}</strong>
+      </span>
+    </div>
+    <div class="control-bar-right">
+      <a href="{% url 'shipment_list' %}" class="btn btn-outline">
+        <i class="bi bi-arrow-right"></i> رجوع للقائمة
+      </a>
+      <a href="{% url 'shipment_create' %}" class="btn btn-primary">
+        <i class="bi bi-plus-lg"></i>
+        <span class="btn-text">فتح شحنة جديدة</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title">الشحنات القريبة</span>
+        <span class="badge badge-primary">{{ shipments|length }}</span>
+      </div>
+    </div>
+
+    <div class="card-body" style="padding:0;overflow:hidden;">
+
+      <!-- عرض الجوال -->
+      <div class="mobile-shipments-view">
+        {% for s in shipments %}
+        <div class="shipment-card-mobile">
+          <div class="shipment-card-header">
+            
+            <div class="shipment-card-info">
+              <div class="shipment-card-number">{{ s.file_number }}</div>
+              <div class="shipment-card-customer">{{ s.customer.full_name }}</div>
+              <div class="shipment-card-meta">
+                {{ s.get_shipment_type_display }} · {{ s.get_transport_type_display }}
+              </div>
+            </div>
+            <div class="shipment-card-status">
+              <span class="badge {% if s.status == 'open' %}badge-success{% else %}badge-danger{% endif %}">
+                {{ s.get_status_display }}
+              </span>
+            </div>
+          </div>
+          <div class="shipment-card-stage">
+            <i class="bi bi-signpost-split"></i>
+            {{ s.get_current_stage_display }}
+          </div>
+          <div class="shipment-card-date">
+            <i class="bi bi-calendar-event"></i>
+            الوصول المتوقع: <strong>{{ s.expected_delivery_date|date:"Y-m-d" }}</strong>
+          </div>
+          <div class="shipment-card-actions">
+            <a href="{% url 'shipment_detail' s.pk %}" class="btn btn-primary btn-sm">
+              <i class="bi bi-eye"></i> التفاصيل
+            </a>
+          </div>
+        </div>
+        {% empty %}
+        <div class="empty-state">
+          <div class="empty-icon"><i class="bi bi-calendar-check"></i></div>
+          <h5>لا توجد شحنات قريبة</h5>
+          <p class="text-muted" style="font-size:14px;">لا توجد شحنات متوقع وصولها خلال الأسبوع القادم</p>
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- عرض سطح المكتب -->
+      <div class="table-responsive desktop-shipments-view">
+        <table class="erp-table">
+          <thead>
+            <tr>
+              <th>رقم الملف</th>
+              <th>العميل</th>
+              <th>نوع العملية</th>
+              <th>نوع النقل</th>
+              <th>المرحلة</th>
+              <th>الوصول المتوقع</th>
+              <th>الحالة</th>
+              <th>الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in shipments %}
+            <tr>
+              <td>
+                <div class="file-cell">
+                  <div class="fw-bold">{{ s.file_number }}</div>
+                </div>
+              </td>
+              <td>{{ s.customer.full_name }}</td>
+              <td>
+                <span class="badge {% if s.shipment_type == 'import' %}badge-primary{% else %}badge-info{% endif %}">
+                  {{ s.get_shipment_type_display }}
+                </span>
+              </td>
+              
+              <td>
+                <span class="badge badge-info">{{ s.get_transport_type_display }}</span>
+              </td>
+              <td>{{ s.get_current_stage_display }}</td>
+              <td>
+                <span class="date-value" dir="ltr">{{ s.expected_delivery_date|date:"Y-m-d" }}</span>
+              </td>
+              <td>
+                {% if s.status == 'open' %}
+                <span class="badge badge-success">مفتوح</span>
+                {% elif s.status == 'closed' %}
+                <span class="badge badge-danger">مغلق</span>
+                {% else %}
+                <span class="badge badge-danger">ملغي</span>
+                {% endif %}
+              </td>
+              <td>
+                <div class="action-buttons">
+                  <a href="{% url 'shipment_detail' s.pk %}" class="btn btn-outline btn-sm" title="تفاصيل">
+                    <i class="bi bi-eye"></i> تفاصيل
+                  </a>
+                </div>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="8">
+                <div class="empty-state">
+                  <div class="empty-icon"><i class="bi bi-calendar-check"></i></div>
+                  <h5>لا توجد شحنات قريبة</h5>
+                  <p class="text-muted" style="font-size:14px;">لا توجد شحنات متوقع وصولها خلال الأسبوع القادم</p>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+</div>
+
 {% endblock %}

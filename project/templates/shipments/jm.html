@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>استمارة ج . ل 40 — {{ shipment.file_number }}</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background: #e5e5e5;
+    font-family: 'Tajawal', 'Amiri', 'Times New Roman', serif;
+    color: #000;
+    display: flex;
+    justify-content: center;
+    padding: 20px 0;
+  }
+
+  .page {
+    width: 148mm;
+    min-height: 210mm;
+    background: #fff;
+    padding: 8mm 9mm 7mm 9mm;
+    box-shadow: 0 4px 24px rgba(0,0,0,.25);
+    display: flex;
+    flex-direction: column;
+    font-size: 9.5pt;
+    line-height: 1.7;
+  }
+
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 4mm;
+    font-size: 8.5pt;
+    font-weight: 700;
+  }
+
+  .header-right {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .header-center {
+    text-align: center;
+    flex: 1;
+  }
+
+  .header-center .country {
+    font-size: 12pt;
+    font-weight: 700;
+    margin-bottom: 1mm;
+  }
+
+  .header-center .ministry,
+  .header-center .customs {
+    font-size: 9.5pt;
+    font-weight: 700;
+    margin-bottom: 1mm;
+  }
+
+  .header-left {
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  .main-title {
+    text-align: center;
+    font-size: 10pt;
+    font-weight: 700;
+    margin: 3mm 0 5mm 0;
+    padding-bottom: 1mm;
+    border-bottom: 0.4mm solid #000;
+    display: inline-block;
+    align-self: center;
+  }
+
+  .body-text {
+    font-size: 9.5pt;
+    line-height: 2.1;
+    font-weight: 500;
+  }
+
+  .line-row {
+    display: flex;
+    align-items: baseline;
+    margin-bottom: 1mm;
+  }
+
+  .line-label {
+    white-space: nowrap;
+    font-weight: 700;
+  }
+
+  .dotted-line {
+    flex: 1;
+    border-bottom: 0.35mm dotted #000;
+    margin: 0 2mm;
+    min-height: 5mm;
+    padding: 0 2mm 1mm 2mm;
+    font-weight: 500;
+    font-size: 9.5pt;
+    text-align: right;
+    display: flex;
+    align-items: flex-end;
+  }
+
+  .paragraph {
+    text-align: justify;
+    font-size: 9.5pt;
+    line-height: 1.9;
+    margin: 2mm 0 3mm 0;
+    font-weight: 500;
+  }
+
+  .table-wrap {
+    margin: 2mm 0 4mm 0;
+    flex: 0 0 auto;
+  }
+
+  table.customs-table {
+    width: 100%;
+    border-collapse: collapse;
+    border: 0.45mm solid #000;
+    table-layout: fixed;
+  }
+
+  table.customs-table th {
+    background: #fff;
+    border: 0.35mm solid #000;
+    padding: 1.5mm 1mm;
+    font-size: 8.5pt;
+    font-weight: 700;
+    text-align: center;
+    height: 8mm;
+    vertical-align: middle;
+  }
+
+  table.customs-table td {
+    border-left: 0.35mm solid #000;
+    border-right: 0.35mm solid #000;
+    border-top: none;
+    border-bottom: 0.3mm dotted #000;
+    min-height: 6.5mm;
+    padding: 1mm 1.5mm;
+    font-size: 8.5pt;
+    font-weight: 500;
+    vertical-align: top;
+    text-align: center;
+    line-height: 1.5;
+  }
+
+  table.customs-table td.desc-cell {
+    text-align: right;
+  }
+
+  table.customs-table tr:last-child td {
+    border-bottom: none;
+  }
+
+  .col-ship    { width: 27%; }
+  .col-packages{ width: 18%; }
+  .col-marks   { width: 25%; }
+  .col-desc    { width: 30%; }
+
+  .desc-lines p {
+    margin: 0 0 1mm 0;
+  }
+
+  .footer {
+    margin-top: 4mm;
+    font-size: 9.5pt;
+    font-weight: 600;
+  }
+
+  .footer-row {
+    display: flex;
+    align-items: baseline;
+    margin-bottom: 1.5mm;
+  }
+
+  .footer-row.right {
+    justify-content: flex-start;
+  }
+
+  .footer-row.left {
+    justify-content: flex-end;
+  }
+
+  .footer-label {
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .footer-line {
+    border-bottom: 0.35mm dotted #000;
+    min-width: 30mm;
+    flex: 1;
+    margin: 0 2mm;
+    min-height: 5mm;
+    padding: 0 2mm 1mm 2mm;
+    font-weight: 500;
+    font-size: 9.5pt;
+    text-align: right;
+    display: flex;
+    align-items: flex-end;
+  }
+
+  .footer-line.short {
+    max-width: 40mm;
+  }
+
+  .footer-line.long {
+    max-width: 70mm;
+  }
+
+  .note {
+    margin-top: 3mm;
+    font-size: 8.5pt;
+    font-weight: 700;
+    text-align: right;
+    border-top: 0.35mm solid #000;
+    padding-top: 2mm;
+  }
+
+  @page {
+    size: A5 portrait;
+    margin: 0;
+  }
+
+  @media print {
+    body {
+      background: #fff;
+      padding: 0;
+      margin: 0;
+    }
+
+    .page {
+      width: 148mm;
+      height: 210mm;
+      min-height: auto;
+      box-shadow: none;
+      margin: 0;
+      padding: 8mm 9mm 7mm 9mm;
+      page-break-after: avoid;
+      page-break-inside: avoid;
+    }
+
+    * {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+  }
+
+  @media screen and (max-width: 600px) {
+    .page {
+      width: 100%;
+      min-height: auto;
+      padding: 5mm;
+    }
+    .header {
+      font-size: 7.5pt;
+    }
+    .header-center .country {
+      font-size: 10pt;
+    }
+    .table-wrap {
+      overflow-x: auto;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <div class="header">
+    <div class="header-right">استمارة ج . ل 40</div>
+    <div class="header-center">
+      <div class="country">دولة ليبيا</div>
+      <div class="ministry">وزارة المالية</div>
+      <div class="customs">مصلحة الجمارك</div>
+    </div>
+    <div class="header-left">الثمن 150 درهم</div>
+  </div>
+
+  <div class="main-title">سلطة القيام بعملية استخلاص جمركية واحدة</div>
+
+  <div class="body-text">
+
+    <div class="line-row">
+      <span class="line-label">الى الأخ رئيس مركز جمارك</span>
+      <span class="dotted-line">{{ customs_center }}</span>
+    </div>
+
+    <div class="line-row">
+      <span class="line-label">أنا / نحن</span>
+      <span class="dotted-line">{{ customer.full_name }}</span>
+    </div>
+
+    <div class="line-row">
+      <span class="line-label">أخول / نخول بموجب هذا التوكيل</span>
+      <span class="dotted-line"></span>
+    </div>
+
+    <div class="line-row">
+      <span class="line-label">للأخ</span>
+      <span class="dotted-line">مكتب الأمير للتخليص الجمركي</span>
+    </div>
+
+    <p class="paragraph">
+      سلطة القيام نيابة عني / عنا بعمل وتوقيع الإقرار الجمركي وتنفيذ الإجراءات الرسمية الجمركية الاخرى الخاصة بإستخلاص البضائع المبينة في الجدول الآتي من الحيازة الجمركية .
+    </p>
+
+  </div>
+
+  <div class="table-wrap">
+    <table class="customs-table">
+      <thead>
+        <tr>
+          <th class="col-ship">اسم السفينة أو الطائرة</th>
+          <th class="col-packages">عدد الطرود</th>
+          <th class="col-marks">الارقام والعلامات</th>
+          <th class="col-desc">أوصاف البضاعة</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>{{ vessel_text }}</td>
+          <td>{{ packages_summary }}</td>
+
+          <td>{{ marks_text }}</td>
+          <td class="desc-cell">
+            <div class="desc-lines">
+              {% for line in description_lines %}
+              <p>{{ line }}</p>
+              {% endfor %}
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="footer">
+
+    <div class="footer-row left">
+      <span class="footer-label">التوقيع</span>
+      <span class="footer-line short"></span>
+    </div>
+
+    <div class="footer-row right">
+      <span class="footer-label">العنوان</span>
+      <span class="footer-line long">{{ customer.address|default:"—" }}</span>
+    </div>
+
+    <div class="footer-row">
+      <span class="footer-label">التاريخ</span>
+      <span class="footer-line short">{{ print_date|date:"Y/m/d" }}</span>
+      <span class="footer-label" style="margin-right:4mm;">الموافق</span>
+      <span class="footer-line short">{{ print_date|date:"d / m / Y" }}</span>
+    </div>
+
+  </div>
+
+  <div class="note">ملاحظة . يرفق هذا التوكيل مع الإقرار الجمركي .</div>
+
+</div>
+
+</body>
+</html>

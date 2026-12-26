@@ -5,146 +5,7 @@
 {% block page_title %}سجل الغيابات{% endblock %}
 {% block page_title_breadcrumb %}الغيابات والسلف{% endblock %}
 {% block nav_hr %}active{% endblock %}
-
-{% block content %}
-<div class="absences-page">
-
-  <div class="page-header">
-    <div class="page-header-left">
-      <h2 class="page-title">سجل الغيابات والسلف</h2>
-    </div>
-    <div class="page-header-actions">
-      <a href="{% url 'hr_dashboard' %}" class="btn btn-outline">
-        <i class="bi bi-arrow-right"></i> رجوع
-      </a>
-      <a href="{% url 'absence_create' %}" class="btn btn-primary">
-        <i class="bi bi-plus-lg"></i> تسجيل غياب
-      </a>
-    </div>
-  </div>
-
-  <!-- فلاتر النوع -->
-  <div class="filter-tabs">
-    <a href="?type=all" class="filter-tab {% if selected_type == 'all' or not selected_type %}active{% endif %}">
-      <i class="bi bi-list-ul"></i> الكل
-    </a>
-    <a href="?type=absence" class="filter-tab filter-tab-danger {% if selected_type == 'absence' %}active{% endif %}">
-      <i class="bi bi-calendar-x"></i> الغياب فقط
-    </a>
-    <a href="?type=advance" class="filter-tab filter-tab-success {% if selected_type == 'advance' %}active{% endif %}">
-      <i class="bi bi-piggy-bank"></i> السلف فقط
-    </a>
-  </div>
-
-  <div class="card">
-    <div class="card-header">
-      <div class="card-header-left">
-        <span class="card-title">السجلات</span>
-        <span class="badge badge-primary">{{ absences|length }}</span>
-      </div>
-    </div>
-
-    <div class="card-body" style="padding:0;">
-
-      <div class="mobile-absences-view">
-        {% for absence in absences %}
-        <div class="absence-card-mobile">
-          <div class="absence-card-header">
-            <div class="absence-card-info">
-              <div class="absence-card-name">{{ absence.employee.full_name }}</div>
-              <div class="absence-card-meta">
-                <span class="absence-card-date" dir="ltr">{{ absence.absence_date|date:"Y-m-d" }}</span>
-                {% if absence.record_type == 'advance' %}
-                <span class="badge badge-success">سلفة</span>
-                {% else %}
-                <span class="badge badge-danger">غياب</span>
-                {% endif %}
-              </div>
-            </div>
-            <div class="absence-card-amount">{{ absence.deduction_amount|floatformat:0 }} د.ل</div>
-          </div>
-          {% if absence.reason %}
-          <div class="absence-card-reason">{{ absence.reason }}</div>
-          {% endif %}
-          <div class="absence-card-actions">
-            <a href="{% url 'absence_delete' absence.pk %}" class="btn btn-outline btn-sm btn-danger-outline"
-               data-confirm="هل أنت متأكد من حذف هذا السجل؟">
-              <i class="bi bi-trash"></i> حذف
-            </a>
-          </div>
-        </div>
-        {% empty %}
-        <div class="empty-state">
-          <div class="empty-icon"><i class="bi bi-calendar-x"></i></div>
-          <h5>لا توجد سجلات</h5>
-          <p class="text-muted" style="font-size:14px;">ابدأ بتسجيل غياب أو سلفة جديدة</p>
-          <a href="{% url 'absence_create' %}" class="btn btn-primary mt-3">تسجيل غياب</a>
-        </div>
-        {% endfor %}
-      </div>
-
-      <div class="desktop-absences-view absences-table-wrap">
-        <table class="erp-table">
-          <thead>
-            <tr>
-              <th>الموظف</th>
-              <th>تاريخ الغياب</th>
-              <th>النوع</th>
-              <th>قيمة الخصم</th>
-              <th>السبب</th>
-              <th>الإجراءات</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for absence in absences %}
-            <tr>
-              <td>
-                <div class="fw-bold">{{ absence.employee.full_name }}</div>
-              </td>
-              <td>
-                <span class="date-value" dir="ltr">{{ absence.absence_date|date:"Y-m-d" }}</span>
-              </td>
-              <td>
-                {% if absence.record_type == 'advance' %}
-                <span class="badge badge-success">سلفة</span>
-                {% else %}
-                <span class="badge badge-danger">غياب</span>
-                {% endif %}
-              </td>
-              <td>
-                <span class="amount-red">{{ absence.deduction_amount|floatformat:0 }} د.ل</span>
-              </td>
-              <td>
-                <span class="text-muted">{{ absence.reason|default:"—" }}</span>
-              </td>
-              <td>
-                <div class="action-buttons">
-                  <a href="{% url 'absence_delete' absence.pk %}" class="btn btn-outline btn-sm btn-danger-outline"
-                     data-confirm="هل أنت متأكد من حذف هذا السجل؟">
-                    <i class="bi bi-trash"></i> حذف
-                  </a>
-                </div>
-              </td>
-            </tr>
-            {% empty %}
-            <tr>
-              <td colspan="6">
-                <div class="empty-state">
-                  <div class="empty-icon"><i class="bi bi-calendar-x"></i></div>
-                  <h5>لا توجد سجلات</h5>
-                  <p class="text-muted" style="font-size:14px;">ابدأ بتسجيل غياب أو سلفة جديدة</p>
-                  <a href="{% url 'absence_create' %}" class="btn btn-primary mt-3">تسجيل غياب</a>
-                </div>
-              </td>
-            </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-</div>
-
+{% block extra_css %}
 <style>
   .absences-page { width: 100%; }
 
@@ -373,6 +234,147 @@
     .mobile-absences-view { display: none !important; }
   }
 </style>
+
+{% endblock %}
+{% block content %}
+<div class="absences-page">
+
+  <div class="page-header">
+    <div class="page-header-left">
+      <h2 class="page-title">سجل الغيابات والسلف</h2>
+    </div>
+    <div class="page-header-actions">
+      <a href="{% url 'hr_dashboard' %}" class="btn btn-outline">
+        <i class="bi bi-arrow-right"></i> رجوع
+      </a>
+      <a href="{% url 'absence_create' %}" class="btn btn-primary">
+        <i class="bi bi-plus-lg"></i> تسجيل غياب
+      </a>
+    </div>
+  </div>
+
+  <!-- فلاتر النوع -->
+  <div class="filter-tabs">
+    <a href="?type=all" class="filter-tab {% if selected_type == 'all' or not selected_type %}active{% endif %}">
+      <i class="bi bi-list-ul"></i> الكل
+    </a>
+    <a href="?type=absence" class="filter-tab filter-tab-danger {% if selected_type == 'absence' %}active{% endif %}">
+      <i class="bi bi-calendar-x"></i> الغياب فقط
+    </a>
+    <a href="?type=advance" class="filter-tab filter-tab-success {% if selected_type == 'advance' %}active{% endif %}">
+      <i class="bi bi-piggy-bank"></i> السلف فقط
+    </a>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title">السجلات</span>
+        <span class="badge badge-primary">{{ absences|length }}</span>
+      </div>
+    </div>
+
+    <div class="card-body" style="padding:0;">
+
+      <div class="mobile-absences-view">
+        {% for absence in absences %}
+        <div class="absence-card-mobile">
+          <div class="absence-card-header">
+            <div class="absence-card-info">
+              <div class="absence-card-name">{{ absence.employee.full_name }}</div>
+              <div class="absence-card-meta">
+                <span class="absence-card-date" dir="ltr">{{ absence.absence_date|date:"Y-m-d" }}</span>
+                {% if absence.record_type == 'advance' %}
+                <span class="badge badge-success">سلفة</span>
+                {% else %}
+                <span class="badge badge-danger">غياب</span>
+                {% endif %}
+              </div>
+            </div>
+            <div class="absence-card-amount">{{ absence.deduction_amount|floatformat:0 }} د.ل</div>
+          </div>
+          {% if absence.reason %}
+          <div class="absence-card-reason">{{ absence.reason }}</div>
+          {% endif %}
+          <div class="absence-card-actions">
+            <a href="{% url 'absence_delete' absence.pk %}" class="btn btn-outline btn-sm btn-danger-outline"
+               data-confirm="هل أنت متأكد من حذف هذا السجل؟">
+              <i class="bi bi-trash"></i> حذف
+            </a>
+          </div>
+        </div>
+        {% empty %}
+        <div class="empty-state">
+          <div class="empty-icon"><i class="bi bi-calendar-x"></i></div>
+          <h5>لا توجد سجلات</h5>
+          <p class="text-muted" style="font-size:14px;">ابدأ بتسجيل غياب أو سلفة جديدة</p>
+          <a href="{% url 'absence_create' %}" class="btn btn-primary mt-3">تسجيل غياب</a>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="desktop-absences-view absences-table-wrap">
+        <table class="erp-table">
+          <thead>
+            <tr>
+              <th>الموظف</th>
+              <th>تاريخ الغياب</th>
+              <th>النوع</th>
+              <th>قيمة الخصم</th>
+              <th>السبب</th>
+              <th>الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for absence in absences %}
+            <tr>
+              <td>
+                <div class="fw-bold">{{ absence.employee.full_name }}</div>
+              </td>
+              <td>
+                <span class="date-value" dir="ltr">{{ absence.absence_date|date:"Y-m-d" }}</span>
+              </td>
+              <td>
+                {% if absence.record_type == 'advance' %}
+                <span class="badge badge-success">سلفة</span>
+                {% else %}
+                <span class="badge badge-danger">غياب</span>
+                {% endif %}
+              </td>
+              <td>
+                <span class="amount-red">{{ absence.deduction_amount|floatformat:0 }} د.ل</span>
+              </td>
+              <td>
+                <span class="text-muted">{{ absence.reason|default:"—" }}</span>
+              </td>
+              <td>
+                <div class="action-buttons">
+                  <a href="{% url 'absence_delete' absence.pk %}" class="btn btn-outline btn-sm btn-danger-outline"
+                     data-confirm="هل أنت متأكد من حذف هذا السجل؟">
+                    <i class="bi bi-trash"></i> حذف
+                  </a>
+                </div>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="6">
+                <div class="empty-state">
+                  <div class="empty-icon"><i class="bi bi-calendar-x"></i></div>
+                  <h5>لا توجد سجلات</h5>
+                  <p class="text-muted" style="font-size:14px;">ابدأ بتسجيل غياب أو سلفة جديدة</p>
+                  <a href="{% url 'absence_create' %}" class="btn btn-primary mt-3">تسجيل غياب</a>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
 
 <script>
 (function () {

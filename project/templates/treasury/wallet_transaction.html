@@ -6,70 +6,7 @@
 {% block page_title_breadcrumb %}حركة مالية{% endblock %}
 {% block nav_treasury %}active{% endblock %}
 
-
-{% block content %}
-<div class="form-page">
-  <div class="card" style="max-width:640px;">
-
-    <div class="wallet-summary">
-      <div class="wallet-summary-icon {% if wallet.kind == 'cash' %}cash{% else %}bank{% endif %}">
-        <i class="bi {% if wallet.kind == 'cash' %}bi-cash-stack{% else %}bi-bank{% endif %}"></i>
-      </div>
-      <div class="wallet-summary-info">
-        <div class="wallet-summary-name">{{ wallet.name }}</div>
-        <div class="wallet-summary-kind">{{ wallet.get_kind_display }}</div>
-      </div>
-      <div class="wallet-summary-balance">
-        <div class="wallet-summary-balance-label">الرصيد الحالي</div>
-        <div class="wallet-summary-balance-value">{{ wallet.balance|floatformat:2 }}</div>
-      </div>
-    </div>
-
-    <div class="card-header">
-      <div class="card-header-left">
-        <span class="card-title">إضافة / خصم رصيد</span>
-      </div>
-    </div>
-
-    <div class="card-body">
-
-      <form method="post" novalidate>
-        {% csrf_token %}
-
-        <div class="form-group">
-          <label class="form-label">نوع العملية *</label>
-          {{ form.transaction_type }}
-          {% for e in form.transaction_type.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
-        </div>
-
-        <div class="form-group">
-          <label class="form-label">المبلغ *</label>
-          {{ form.amount }}
-          {% for e in form.amount.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
-        </div>
-
-        <div class="form-group">
-          <label class="form-label">الوصف / البيان</label>
-          {{ form.description }}
-          {% for e in form.description.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
-        </div>
-
-        {% if form.non_field_errors %}
-        <div class="alert alert-danger">
-          {% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}
-        </div>
-        {% endif %}
-
-        <div class="form-actions">
-          <button type="submit" class="btn btn-primary">
-            <i class="bi bi-check-lg"></i> تنفيذ العملية
-          </button>
-          <a href="{% url 'treasury_overview' %}" class="btn btn-outline">إلغاء</a>
-        </div>
-      </form>
-    </div>
-  </div>
-</div>
+{% block extra_css %}
 
 <style>
   .form-page { width: 100%; }
@@ -183,4 +120,70 @@
     .form-actions .btn { width: 100%; }
   }
 </style>
+{% endblock %}
+{% block content %}
+<div class="form-page">
+  <div class="card" style="max-width:640px;">
+
+    <div class="wallet-summary">
+      <div class="wallet-summary-icon {% if wallet.kind == 'cash' %}cash{% else %}bank{% endif %}">
+        <i class="bi {% if wallet.kind == 'cash' %}bi-cash-stack{% else %}bi-bank{% endif %}"></i>
+      </div>
+      <div class="wallet-summary-info">
+        <div class="wallet-summary-name">{{ wallet.name }}</div>
+        <div class="wallet-summary-kind">{{ wallet.get_kind_display }}</div>
+      </div>
+      <div class="wallet-summary-balance">
+        <div class="wallet-summary-balance-label">الرصيد الحالي</div>
+        <div class="wallet-summary-balance-value">{{ wallet.balance|floatformat:2 }}</div>
+      </div>
+    </div>
+
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title">إضافة / خصم رصيد</span>
+      </div>
+    </div>
+
+    <div class="card-body">
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+
+        <div class="form-group">
+          <label class="form-label">نوع العملية *</label>
+          {{ form.transaction_type }}
+          {% for e in form.transaction_type.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">المبلغ *</label>
+          {{ form.amount }}
+          {% for e in form.amount.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">الوصف / البيان</label>
+          {{ form.description }}
+          {% for e in form.description.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+        </div>
+
+        {% if form.non_field_errors %}
+        <div class="alert alert-danger">
+          {% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-check-lg"></i> تنفيذ العملية
+          </button>
+          <a href="{% url 'treasury_overview' %}" class="btn btn-outline">إلغاء</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+
 {% endblock %}

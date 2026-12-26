@@ -5,174 +5,8 @@
 {% block page_title %}إدارة الموظفين{% endblock %}
 {% block page_title_breadcrumb %}قائمة الموظفين{% endblock %}
 {% block nav_hr %}active{% endblock %}
+{% block extra_css %}
 
-{% block content %}
-<div class="employees-page">
-
-  <div class="page-header">
-    <div class="page-header-left">
-      <h2 class="page-title">قائمة الموظفين</h2>
-    </div>
-    <div class="page-header-actions">
-      <a href="{% url 'hr_dashboard' %}" class="btn btn-outline">
-        <i class="bi bi-arrow-right"></i> رجوع
-      </a>
-      <a href="{% url 'employee_create' %}" class="btn btn-primary">
-        <i class="bi bi-plus-lg"></i> موظف جديد
-      </a>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="card-header">
-      <div class="card-header-left">
-        <span class="card-title">الموظفون</span>
-        <span class="badge badge-primary">{{ employees|length }}</span>
-      </div>
-    </div>
-
-    <div class="card-body" style="padding:0;">
-
-      <div class="mobile-employees-view">
-        {% for emp in employees %}
-        <div class="employee-card-mobile">
-          <div class="employee-card-header">
-            <div class="employee-card-info">
-              <div class="employee-card-name">{{ emp.full_name }}</div>
-              <div class="employee-card-position">{{ emp.position }}</div>
-            </div>
-            <div class="employee-card-status">
-              {% if emp.status == 'active' %}
-              <span class="badge badge-success">نشط</span>
-              {% elif emp.status == 'inactive' %}
-              <span class="badge badge-secondary">غير نشط</span>
-              {% else %}
-              <span class="badge badge-warning">في إجازة</span>
-              {% endif %}
-            </div>
-          </div>
-          <div class="employee-card-body">
-            <div class="employee-card-row">
-              <span class="label">الراتب</span>
-              <span class="value salary">{{ emp.monthly_salary|floatformat:0 }} د.ل</span>
-            </div>
-            <div class="employee-card-row">
-              <span class="label">المتبقي</span>
-              <span class="value">
-                {% if emp.monthly_remaining == 0 %}
-                  <span class="remaining-zero">✔ مسدد</span>
-                {% elif emp.monthly_remaining > 0 %}
-                  <span class="remaining-positive">✘ {{ emp.monthly_remaining|floatformat:0 }} د.ل</span>
-                {% else %}
-                  <span class="remaining-negative">⚠ {{ emp.monthly_remaining|floatformat:0 }} د.ل</span>
-                {% endif %}
-              </span>
-            </div>
-          </div>
-          <div class="employee-card-actions">
-            <a href="{% url 'employee_edit' emp.pk %}" class="btn btn-outline btn-sm">
-              <i class="bi bi-pencil"></i> تعديل
-            </a>
-            <a href="{% url 'monthly_salary_statement' emp.pk %}" class="btn btn-outline btn-sm">
-              <i class="bi bi-file-text"></i> كشف
-            </a>
-            <a href="{% url 'monthly_salary_payment' emp.pk %}" class="btn btn-primary btn-sm">
-              <i class="bi bi-cash-stack"></i> دفع
-            </a>
-            <a href="{% url 'employee_delete' emp.pk %}" class="btn btn-outline btn-sm btn-danger-outline"
-               data-confirm="هل أنت متأكد من حذف هذا الموظف؟">
-              <i class="bi bi-trash"></i> حذف
-            </a>
-          </div>
-        </div>
-        {% empty %}
-        <div class="empty-state">
-          <div class="empty-icon"><i class="bi bi-people"></i></div>
-          <h5>لا يوجد موظفون</h5>
-          <p class="text-muted" style="font-size:14px;">ابدأ بإضافة موظف جديد</p>
-          <a href="{% url 'employee_create' %}" class="btn btn-primary mt-3">موظف جديد</a>
-        </div>
-        {% endfor %}
-      </div>
-
-      <div class="desktop-employees-view employees-table-wrap">
-        <table class="erp-table">
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>الاسم</th>
-              <th>الوظيفة</th>
-              <th>الراتب</th>
-              <th>المتبقي</th>
-              <th>الحالة</th>
-              <th>الإجراءات</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for emp in employees %}
-            <tr>
-              <td>{{ forloop.counter }}</td>
-              <td>
-                <div class="fw-bold">{{ emp.full_name }}</div>
-              </td>
-              <td>{{ emp.position }}</td>
-              <td>
-                <span class="amount-green">{{ emp.monthly_salary|floatformat:0 }} د.ل</span>
-              </td>
-              <td>
-                {% if emp.monthly_remaining == 0 %}
-                  <span class="remaining-zero">✔</span>
-                {% elif emp.monthly_remaining > 0 %}
-                  <span class="remaining-positive">✘ {{ emp.monthly_remaining|floatformat:0 }} د.ل</span>
-                {% else %}
-                  <span class="remaining-negative">⚠ {{ emp.monthly_remaining|floatformat:0 }} د.ل</span>
-                {% endif %}
-              </td>
-              <td>
-                {% if emp.status == 'active' %}
-                <span class="badge badge-success">نشط</span>
-                {% elif emp.status == 'inactive' %}
-                <span class="badge badge-secondary">غير نشط</span>
-                {% else %}
-                <span class="badge badge-warning">في إجازة</span>
-                {% endif %}
-              </td>
-              <td>
-                <div class="action-buttons">
-                  <a href="{% url 'employee_edit' emp.pk %}" class="btn btn-outline btn-sm">
-                    <i class="bi bi-pencil"></i> تعديل
-                  </a>
-                  <a href="{% url 'monthly_salary_statement' emp.pk %}" class="btn btn-outline btn-sm">
-                    <i class="bi bi-file-text"></i> كشف
-                  </a>
-                  <a href="{% url 'monthly_salary_payment' emp.pk %}" class="btn btn-primary btn-sm">
-                    <i class="bi bi-cash-stack"></i> دفع
-                  </a>
-                  <a href="{% url 'employee_delete' emp.pk %}" class="btn btn-outline btn-sm btn-danger-outline"
-                     data-confirm="هل أنت متأكد من حذف هذا الموظف؟">
-                    <i class="bi bi-trash"></i> حذف
-                  </a>
-                </div>
-              </td>
-            </tr>
-            {% empty %}
-            <tr>
-              <td colspan="7">
-                <div class="empty-state">
-                  <div class="empty-icon"><i class="bi bi-people"></i></div>
-                  <h5>لا يوجد موظفون</h5>
-                  <p class="text-muted" style="font-size:14px;">ابدأ بإضافة موظف جديد</p>
-                  <a href="{% url 'employee_create' %}" class="btn btn-primary mt-3">موظف جديد</a>
-                </div>
-              </td>
-            </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-</div>
 
 <style>
   .employees-page { width: 100%; }
@@ -360,6 +194,175 @@
     .mobile-employees-view { display: none !important; }
   }
 </style>
+{% endblock %}
+{% block content %}
+<div class="employees-page">
+
+  <div class="page-header">
+    <div class="page-header-left">
+      <h2 class="page-title">قائمة الموظفين</h2>
+    </div>
+    <div class="page-header-actions">
+      <a href="{% url 'hr_dashboard' %}" class="btn btn-outline">
+        <i class="bi bi-arrow-right"></i> رجوع
+      </a>
+      <a href="{% url 'employee_create' %}" class="btn btn-primary">
+        <i class="bi bi-plus-lg"></i> موظف جديد
+      </a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title">الموظفون</span>
+        <span class="badge badge-primary">{{ employees|length }}</span>
+      </div>
+    </div>
+
+    <div class="card-body" style="padding:0;">
+
+      <div class="mobile-employees-view">
+        {% for emp in employees %}
+        <div class="employee-card-mobile">
+          <div class="employee-card-header">
+            <div class="employee-card-info">
+              <div class="employee-card-name">{{ emp.full_name }}</div>
+              <div class="employee-card-position">{{ emp.position }}</div>
+            </div>
+            <div class="employee-card-status">
+              {% if emp.status == 'active' %}
+              <span class="badge badge-success">نشط</span>
+              {% elif emp.status == 'inactive' %}
+              <span class="badge badge-secondary">غير نشط</span>
+              {% else %}
+              <span class="badge badge-warning">في إجازة</span>
+              {% endif %}
+            </div>
+          </div>
+          <div class="employee-card-body">
+            <div class="employee-card-row">
+              <span class="label">الراتب</span>
+              <span class="value salary">{{ emp.monthly_salary|floatformat:0 }} د.ل</span>
+            </div>
+            <div class="employee-card-row">
+              <span class="label">المتبقي</span>
+              <span class="value">
+                {% if emp.monthly_remaining == 0 %}
+                  <span class="remaining-zero">✔ مسدد</span>
+                {% elif emp.monthly_remaining > 0 %}
+                  <span class="remaining-positive">✘ {{ emp.monthly_remaining|floatformat:0 }} د.ل</span>
+                {% else %}
+                  <span class="remaining-negative">⚠ {{ emp.monthly_remaining|floatformat:0 }} د.ل</span>
+                {% endif %}
+              </span>
+            </div>
+          </div>
+          <div class="employee-card-actions">
+            <a href="{% url 'employee_edit' emp.pk %}" class="btn btn-outline btn-sm">
+              <i class="bi bi-pencil"></i> تعديل
+            </a>
+            <a href="{% url 'monthly_salary_statement' emp.pk %}" class="btn btn-outline btn-sm">
+              <i class="bi bi-file-text"></i> كشف
+            </a>
+            <a href="{% url 'monthly_salary_payment' emp.pk %}" class="btn btn-primary btn-sm">
+              <i class="bi bi-cash-stack"></i> دفع
+            </a>
+            <a href="{% url 'employee_delete' emp.pk %}" class="btn btn-outline btn-sm btn-danger-outline"
+               data-confirm="هل أنت متأكد من حذف هذا الموظف؟">
+              <i class="bi bi-trash"></i> حذف
+            </a>
+          </div>
+        </div>
+        {% empty %}
+        <div class="empty-state">
+          <div class="empty-icon"><i class="bi bi-people"></i></div>
+          <h5>لا يوجد موظفون</h5>
+          <p class="text-muted" style="font-size:14px;">ابدأ بإضافة موظف جديد</p>
+          <a href="{% url 'employee_create' %}" class="btn btn-primary mt-3">موظف جديد</a>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="desktop-employees-view employees-table-wrap">
+        <table class="erp-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>الاسم</th>
+              <th>الوظيفة</th>
+              <th>الراتب</th>
+              <th>المتبقي</th>
+              <th>الحالة</th>
+              <th>الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for emp in employees %}
+            <tr>
+              <td>{{ forloop.counter }}</td>
+              <td>
+                <div class="fw-bold">{{ emp.full_name }}</div>
+              </td>
+              <td>{{ emp.position }}</td>
+              <td>
+                <span class="amount-green">{{ emp.monthly_salary|floatformat:0 }} د.ل</span>
+              </td>
+              <td>
+                {% if emp.monthly_remaining == 0 %}
+                  <span class="remaining-zero">✔</span>
+                {% elif emp.monthly_remaining > 0 %}
+                  <span class="remaining-positive">✘ {{ emp.monthly_remaining|floatformat:0 }} د.ل</span>
+                {% else %}
+                  <span class="remaining-negative">⚠ {{ emp.monthly_remaining|floatformat:0 }} د.ل</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if emp.status == 'active' %}
+                <span class="badge badge-success">نشط</span>
+                {% elif emp.status == 'inactive' %}
+                <span class="badge badge-secondary">غير نشط</span>
+                {% else %}
+                <span class="badge badge-warning">في إجازة</span>
+                {% endif %}
+              </td>
+              <td>
+                <div class="action-buttons">
+                  <a href="{% url 'employee_edit' emp.pk %}" class="btn btn-outline btn-sm">
+                    <i class="bi bi-pencil"></i> تعديل
+                  </a>
+                  <a href="{% url 'monthly_salary_statement' emp.pk %}" class="btn btn-outline btn-sm">
+                    <i class="bi bi-file-text"></i> كشف
+                  </a>
+                  <a href="{% url 'monthly_salary_payment' emp.pk %}" class="btn btn-primary btn-sm">
+                    <i class="bi bi-cash-stack"></i> دفع
+                  </a>
+                  <a href="{% url 'employee_delete' emp.pk %}" class="btn btn-outline btn-sm btn-danger-outline"
+                     data-confirm="هل أنت متأكد من حذف هذا الموظف؟">
+                    <i class="bi bi-trash"></i> حذف
+                  </a>
+                </div>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="7">
+                <div class="empty-state">
+                  <div class="empty-icon"><i class="bi bi-people"></i></div>
+                  <h5>لا يوجد موظفون</h5>
+                  <p class="text-muted" style="font-size:14px;">ابدأ بإضافة موظف جديد</p>
+                  <a href="{% url 'employee_create' %}" class="btn btn-primary mt-3">موظف جديد</a>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
 
 <script>
 (function () {

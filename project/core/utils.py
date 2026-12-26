@@ -9,6 +9,8 @@ from django.conf import settings
 from bl_extractor.engine import SharedExtractionEngine
 from bl_extractor.pipeline import process_document
 from .models import *
+from django.utils.dateparse import parse_date
+from datetime import datetime, time, timedelta
 
 
 #TESSERACT_CMD = getattr(
@@ -20,6 +22,18 @@ from .models import *
 TESSERACT_CMD = "/home/alameerl/micromamba/envs/ocr/bin/tesseract"
 
 SHIPMENT_EXPENSE_CATEGORY_NAME = "مصاريف الشحنات"
+
+
+def filter_by_date(qs, field, date_from=None, date_to=None):
+    for value, lookup, extra_days in ((date_from, "gte", 0), (date_to, "lt", 1)):
+        try:
+            day = parse_date(value or "")
+        except ValueError:
+            day = None
+        if day:
+            start = datetime.combine(day + timedelta(days=extra_days), time.min)
+            qs = qs.filter(**{f"{field}__{lookup}": timezone.make_aware(start)})
+    return qs
 
 def _create_financial_tx(wallet, tx_type, amount, description, user):
 

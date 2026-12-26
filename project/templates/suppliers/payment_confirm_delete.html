@@ -6,57 +6,7 @@
 {% block page_title %}حذف تسديد{% endblock %}
 {% block page_title_breadcrumb %}حذف تسديد{% endblock %}
 {% block nav_suppliers %}active{% endblock %}
-
-{% block content %}
-<div class="delete-page">
-  <div class="card" style="max-width:600px;">
-    <div class="card-header">
-      <div class="card-header-left">
-        <span class="card-title">
-          <i class="bi bi-exclamation-triangle" style="color:#c0392b;"></i>
-          تأكيد الحذف
-        </span>
-      </div>
-    </div>
-
-    <div class="card-body" style="padding:28px 24px;text-align:center;">
-
-      <div class="delete-icon">
-        <i class="bi bi-exclamation-triangle"></i>
-      </div>
-
-      <h3 class="delete-title">هل أنت متأكد من حذف التسديد؟</h3>
-      <p class="delete-desc">
-        سيتم حذف إيصال <strong>{{ payment.receipt_number }}</strong>
-        بمبلغ <strong>{{ payment.amount|floatformat:2|intcomma }} د.ل</strong>
-        للمورد <strong>{{ payment.supplier.name }}</strong>.
-      </p>
-
-      <div class="info-block">
-        <div class="info-row">
-          <i class="bi bi-wallet2"></i>
-          <span>سيُعاد <strong>{{ payment.amount|floatformat:2|intcomma }} د.ل</strong> لرصيد المحفظة «{{ payment.wallet.name }}».</span>
-        </div>
-        <div class="info-row">
-          <i class="bi bi-arrow-counterclockwise"></i>
-          <span>سيُعاد <strong>{{ payment.amount|floatformat:2|intcomma }} د.ل</strong> لدين المورد.</span>
-        </div>
-      </div>
-
-      <form method="post" class="delete-actions">
-        {% csrf_token %}
-        <a href="{% url 'supplier_detail' payment.supplier.pk %}" class="btn btn-outline">
-          <i class="bi bi-arrow-right"></i> إلغاء
-        </a>
-        <button type="submit" class="btn btn-danger">
-          <i class="bi bi-trash"></i> نعم، احذف وأعد المبالغ
-        </button>
-      </form>
-
-    </div>
-  </div>
-</div>
-
+{% block extra_css %}
 <style>
   .delete-page { width: 100%; }
   .card {
@@ -175,4 +125,57 @@
     .delete-actions .btn { width: 100%; }
   }
 </style>
+
+{% endblock %}
+{% block content %}
+<div class="delete-page">
+  <div class="card" style="max-width:600px;">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title">
+          <i class="bi bi-exclamation-triangle" style="color:#c0392b;"></i>
+          تأكيد الحذف
+        </span>
+      </div>
+    </div>
+
+    <div class="card-body" style="padding:28px 24px;text-align:center;">
+
+      <div class="delete-icon">
+        <i class="bi bi-exclamation-triangle"></i>
+      </div>
+
+      <h3 class="delete-title">هل أنت متأكد من حذف التسديد؟</h3>
+      <p class="delete-desc">
+        سيتم حذف إيصال <strong>{{ payment.receipt_number }}</strong>
+        بمبلغ <strong>{{ payment.amount|floatformat:2|intcomma }} د.ل</strong>
+        للمورد <strong>{{ payment.supplier.name }}</strong>.
+      </p>
+
+      <div class="info-block">
+        <div class="info-row">
+          <i class="bi bi-wallet2"></i>
+          <span>سيُعاد <strong>{{ payment.amount|floatformat:2|intcomma }} د.ل</strong> لرصيد المحفظة «{{ payment.wallet.name }}».</span>
+        </div>
+        <div class="info-row">
+          <i class="bi bi-arrow-counterclockwise"></i>
+          <span>سيُعاد <strong>{{ payment.amount|floatformat:2|intcomma }} د.ل</strong> لدين المورد.</span>
+        </div>
+      </div>
+
+      <form method="post" class="delete-actions">
+        {% csrf_token %}
+        <a href="{% url 'supplier_detail' payment.supplier.pk %}" class="btn btn-outline">
+          <i class="bi bi-arrow-right"></i> إلغاء
+        </a>
+        <button type="submit" class="btn btn-danger">
+          <i class="bi bi-trash"></i> نعم
+        </button>
+      </form>
+
+    </div>
+  </div>
+</div>
+
+
 {% endblock %}

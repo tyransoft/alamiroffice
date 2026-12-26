@@ -5,80 +5,7 @@
 {% block page_title %}إرفاق بوليصة{% endblock %}
 {% block page_title_breadcrumb %}{{ shipment.file_number }}{% endblock %}
 {% block nav_shipments %}active{% endblock %}
-
-{% block content %}
-{% include "shipments/_loader.html" %}
-
-<div class="form-page">
-  <div class="card" style="max-width:720px;">
-    <div class="card-header">
-      <div class="card-header-left">
-        <span class="card-title">
-          إرفاق بوليصة 
-        </span>
-      </div>
-      <div class="card-header-right">
-        <a href="{% url 'shipment_detail' shipment.pk %}" class="btn btn-outline">
-          <i class="bi bi-arrow-right"></i> رجوع
-        </a>
-      </div>
-    </div>
-    
-
-    <div class="card-body" style="padding:24px;">
-
-      <div class="shipment-banner">
-        <div class="shipment-banner-icon">
-          <i class="bi bi-box-seam"></i>
-        </div>
-        <div class="shipment-banner-info">
-          <div class="shipment-banner-label">الشحنة</div>
-          <div class="shipment-banner-value">{{ shipment.file_number }}</div>
-          {% if shipment.customer %}
-          <div class="shipment-banner-sub">{{ shipment.customer.full_name }}</div>
-          {% endif %}
-        </div>
-      </div>
-
-      {% if error %}
-      <div class="alert alert-danger">
-        <i class="bi bi-exclamation-circle"></i> {{ error }}
-      </div>
-      {% endif %}
-
-      {% if form.non_field_errors %}
-      <div class="alert alert-danger">
-        {% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}
-      </div>
-      {% endif %}
-
-      <form method="post" enctype="multipart/form-data" novalidate   data-loader>
-        {% csrf_token %}
-
-        <div class="upload-zone">
-          <div class="upload-icon">
-            <i class="bi bi-cloud-arrow-up"></i>
-          </div>
-          <div class="upload-title">اختر ملف  </div>
-          <div class="upload-sub">اسحب الملف هنا أو اضغط للاختيار</div>
-          <input type="file" name="original_file" id="original_file" accept=".pdf,application/pdf" required class="upload-input">
-          <label for="original_file" class="upload-btn">
-            <i class="bi bi-folder2-open"></i> اختيار ملف
-          </label>
-          <div class="upload-filename" id="uploadFilename">لم يتم اختيار ملف</div>
-        </div>
-
-        <div class="form-actions">
-          <button type="submit" class="btn btn-primary">
-             رفع  
-          </button>
-          <a href="{% url 'shipment_detail' shipment.pk %}" class="btn btn-outline">إلغاء</a>
-        </div>
-      </form>
-    </div>
-  </div>
-</div>
-
+{% block extra_css %}
 <style>
   .form-page { width: 100%; }
   .card {
@@ -331,6 +258,83 @@
     .upload-title { font-size: 14px; }
   }
 </style>
+
+{% endblock %}
+
+{% block content %}
+{% include "shipments/_loader.html" %}
+
+<div class="form-page">
+  <div class="card" style="max-width:720px;">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title">
+          إرفاق بوليصة 
+        </span>
+      </div>
+      <div class="card-header-right">
+        <a href="{% url 'shipment_detail' shipment.pk %}" class="btn btn-outline">
+          <i class="bi bi-arrow-right"></i> رجوع
+        </a>
+      </div>
+    </div>
+    
+
+    <div class="card-body" style="padding:24px;">
+
+      <div class="shipment-banner">
+        <div class="shipment-banner-icon">
+          <i class="bi bi-box-seam"></i>
+        </div>
+        <div class="shipment-banner-info">
+          <div class="shipment-banner-label">الشحنة</div>
+          <div class="shipment-banner-value">{{ shipment.file_number }}</div>
+          {% if shipment.customer %}
+          <div class="shipment-banner-sub">{{ shipment.customer.full_name }}</div>
+          {% endif %}
+        </div>
+      </div>
+
+      {% if error %}
+      <div class="alert alert-danger">
+        <i class="bi bi-exclamation-circle"></i> {{ error }}
+      </div>
+      {% endif %}
+
+      {% if form.non_field_errors %}
+      <div class="alert alert-danger">
+        {% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}
+      </div>
+      {% endif %}
+
+      <form method="post" enctype="multipart/form-data" novalidate   data-loader>
+        {% csrf_token %}
+
+        <div class="upload-zone">
+          <div class="upload-icon">
+            <i class="bi bi-cloud-arrow-up"></i>
+          </div>
+          <div class="upload-title">اختر ملف  </div>
+          <div class="upload-sub">اسحب الملف هنا أو اضغط للاختيار</div>
+          <input type="file" name="original_file" id="original_file" accept=".pdf,application/pdf" required class="upload-input">
+          <label for="original_file" class="upload-btn">
+            <i class="bi bi-folder2-open"></i> اختيار ملف
+          </label>
+          <div class="upload-filename" id="uploadFilename">لم يتم اختيار ملف</div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">
+             رفع  
+          </button>
+          <a href="{% url 'shipment_detail' shipment.pk %}" class="btn btn-outline">إلغاء</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+
 
 <script>
 (function () {

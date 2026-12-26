@@ -5,129 +5,7 @@
 {% block page_title %}سجل المكافآت{% endblock %}
 {% block page_title_breadcrumb %}المكافآت{% endblock %}
 {% block nav_hr %}active{% endblock %}
-
-{% block content %}
-<div class="bonuses-page">
-
-  <div class="page-header">
-    <div class="page-header-left">
-      <h2 class="page-title">سجل المكافآت</h2>
-    </div>
-    <div class="page-header-actions">
-      <a href="{% url 'hr_dashboard' %}" class="btn btn-outline">
-        <i class="bi bi-arrow-right"></i> رجوع
-      </a>
-      <a href="{% url 'bonus_create' %}" class="btn btn-primary">
-        <i class="bi bi-plus-lg"></i> تسجيل مكافأة
-      </a>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="card-header">
-      <div class="card-header-left">
-        <span class="card-title">المكافآت</span>
-        <span class="badge badge-primary">{{ bonuses|length }}</span>
-      </div>
-    </div>
-
-    <div class="card-body" style="padding:0;">
-
-      <div class="mobile-bonuses-view">
-        {% for bonus in bonuses %}
-        <div class="bonus-card-mobile">
-          <div class="bonus-card-header">
-            <div class="bonus-card-info">
-              <div class="bonus-card-name">{{ bonus.employee.full_name }}</div>
-              <div class="bonus-card-meta">
-                <span class="bonus-card-date" dir="ltr">{{ bonus.bonus_date|date:"Y-m-d" }}</span>
-              </div>
-            </div>
-            <div class="bonus-card-amount">{{ bonus.amount|floatformat:0 }} د.ل</div>
-          </div>
-          {% if bonus.reason %}
-          <div class="bonus-card-reason">
-            <span class="bonus-card-label">السبب:</span>
-            <span class="bonus-card-text">{{ bonus.reason }}</span>
-          </div>
-          {% endif %}
-          {% if bonus.notes %}
-          <div class="bonus-card-notes">{{ bonus.notes }}</div>
-          {% endif %}
-          <div class="bonus-card-actions">
-            <a href="{% url 'bonus_delete' bonus.pk %}" class="btn btn-outline btn-sm btn-danger-outline"
-               data-confirm="هل أنت متأكد من حذف هذه المكافأة؟">
-              <i class="bi bi-trash"></i> حذف
-            </a>
-          </div>
-        </div>
-        {% empty %}
-        <div class="empty-state">
-          <div class="empty-icon"><i class="bi bi-gift"></i></div>
-          <h5>لا توجد مكافآت</h5>
-          <p class="text-muted" style="font-size:14px;">ابدأ بتسجيل مكافأة جديدة</p>
-          <a href="{% url 'bonus_create' %}" class="btn btn-primary mt-3">تسجيل مكافأة</a>
-        </div>
-        {% endfor %}
-      </div>
-
-      <div class="desktop-bonuses-view bonuses-table-wrap">
-        <table class="erp-table">
-          <thead>
-            <tr>
-              <th>الموظف</th>
-              <th>تاريخ المكافأة</th>
-              <th>قيمة المكافأة</th>
-              <th>السبب</th>
-              <th>ملاحظات</th>
-              <th>الإجراءات</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for bonus in bonuses %}
-            <tr>
-              <td>
-                <div class="fw-bold">{{ bonus.employee.full_name }}</div>
-              </td>
-              <td>
-                <span class="date-value" dir="ltr">{{ bonus.bonus_date|date:"Y-m-d" }}</span>
-              </td>
-              <td>
-                <span class="amount-green">{{ bonus.amount|floatformat:0 }} د.ل</span>
-              </td>
-              <td>
-                <span class="text-muted">{{ bonus.reason|default:"—" }}</span>
-              </td>
-              <td>
-                <span class="text-muted">{{ bonus.notes|default:"—"|truncatechars:30 }}</span>
-              </td>
-              <td>
-                <div class="action-buttons">
-                  <a href="{% url 'bonus_delete' bonus.pk %}" class="btn btn-outline btn-sm btn-danger-outline"
-                     data-confirm="هل أنت متأكد من حذف هذه المكافأة؟">
-                    <i class="bi bi-trash"></i> حذف
-                  </a>
-                </div>
-              </td>
-            </tr>
-            {% empty %}
-            <tr>
-              <td colspan="6">
-                <div class="empty-state">
-                  <div class="empty-icon"><i class="bi bi-gift"></i></div>
-                  <h5>لا توجد مكافآت</h5>
-                  <p class="text-muted" style="font-size:14px;">ابدأ بتسجيل مكافأة جديدة</p>
-                  <a href="{% url 'bonus_create' %}" class="btn btn-primary mt-3">تسجيل مكافأة</a>
-                </div>
-              </td>
-            </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-</div>
+{% block extra_css %}
 
 <style>
   .bonuses-page { width: 100%; }
@@ -312,6 +190,131 @@
     .mobile-bonuses-view { display: none !important; }
   }
 </style>
+
+
+{% endblock %}
+{% block content %}
+<div class="bonuses-page">
+
+  <div class="page-header">
+    <div class="page-header-left">
+      <h2 class="page-title">سجل المكافآت</h2>
+    </div>
+    <div class="page-header-actions">
+      <a href="{% url 'hr_dashboard' %}" class="btn btn-outline">
+        <i class="bi bi-arrow-right"></i> رجوع
+      </a>
+      <a href="{% url 'bonus_create' %}" class="btn btn-primary">
+        <i class="bi bi-plus-lg"></i> تسجيل مكافأة
+      </a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title">المكافآت</span>
+        <span class="badge badge-primary">{{ bonuses|length }}</span>
+      </div>
+    </div>
+
+    <div class="card-body" style="padding:0;">
+
+      <div class="mobile-bonuses-view">
+        {% for bonus in bonuses %}
+        <div class="bonus-card-mobile">
+          <div class="bonus-card-header">
+            <div class="bonus-card-info">
+              <div class="bonus-card-name">{{ bonus.employee.full_name }}</div>
+              <div class="bonus-card-meta">
+                <span class="bonus-card-date" dir="ltr">{{ bonus.bonus_date|date:"Y-m-d" }}</span>
+              </div>
+            </div>
+            <div class="bonus-card-amount">{{ bonus.amount|floatformat:0 }} د.ل</div>
+          </div>
+          {% if bonus.reason %}
+          <div class="bonus-card-reason">
+            <span class="bonus-card-label">السبب:</span>
+            <span class="bonus-card-text">{{ bonus.reason }}</span>
+          </div>
+          {% endif %}
+          {% if bonus.notes %}
+          <div class="bonus-card-notes">{{ bonus.notes }}</div>
+          {% endif %}
+          <div class="bonus-card-actions">
+            <a href="{% url 'bonus_delete' bonus.pk %}" class="btn btn-outline btn-sm btn-danger-outline"
+               data-confirm="هل أنت متأكد من حذف هذه المكافأة؟">
+              <i class="bi bi-trash"></i> حذف
+            </a>
+          </div>
+        </div>
+        {% empty %}
+        <div class="empty-state">
+          <div class="empty-icon"><i class="bi bi-gift"></i></div>
+          <h5>لا توجد مكافآت</h5>
+          <p class="text-muted" style="font-size:14px;">ابدأ بتسجيل مكافأة جديدة</p>
+          <a href="{% url 'bonus_create' %}" class="btn btn-primary mt-3">تسجيل مكافأة</a>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="desktop-bonuses-view bonuses-table-wrap">
+        <table class="erp-table">
+          <thead>
+            <tr>
+              <th>الموظف</th>
+              <th>تاريخ المكافأة</th>
+              <th>قيمة المكافأة</th>
+              <th>السبب</th>
+              <th>ملاحظات</th>
+              <th>الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for bonus in bonuses %}
+            <tr>
+              <td>
+                <div class="fw-bold">{{ bonus.employee.full_name }}</div>
+              </td>
+              <td>
+                <span class="date-value" dir="ltr">{{ bonus.bonus_date|date:"Y-m-d" }}</span>
+              </td>
+              <td>
+                <span class="amount-green">{{ bonus.amount|floatformat:0 }} د.ل</span>
+              </td>
+              <td>
+                <span class="text-muted">{{ bonus.reason|default:"—" }}</span>
+              </td>
+              <td>
+                <span class="text-muted">{{ bonus.notes|default:"—"|truncatechars:30 }}</span>
+              </td>
+              <td>
+                <div class="action-buttons">
+                  <a href="{% url 'bonus_delete' bonus.pk %}" class="btn btn-outline btn-sm btn-danger-outline"
+                     data-confirm="هل أنت متأكد من حذف هذه المكافأة؟">
+                    <i class="bi bi-trash"></i> حذف
+                  </a>
+                </div>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="6">
+                <div class="empty-state">
+                  <div class="empty-icon"><i class="bi bi-gift"></i></div>
+                  <h5>لا توجد مكافآت</h5>
+                  <p class="text-muted" style="font-size:14px;">ابدأ بتسجيل مكافأة جديدة</p>
+                  <a href="{% url 'bonus_create' %}" class="btn btn-primary mt-3">تسجيل مكافأة</a>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
 
 
 <script>

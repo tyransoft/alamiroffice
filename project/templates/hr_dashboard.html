@@ -6,268 +6,7 @@
 {% block page_title %}الموارد البشرية{% endblock %}
 {% block page_title_breadcrumb %}لوحة الموارد البشرية{% endblock %}
 {% block nav_hr %}active{% endblock %}
-
-{% block content %}
-<div class="hr-dashboard">
-
-  <div class="stats-grid">
-    <div class="stat-card">
-      <div class="stat-number">{{ employees_count }}</div>
-      <div class="stat-label">إجمالي الموظفين</div>
-    </div>
-
-    <div class="stat-card">
-      <div class="stat-number">{{ total_active_salaries|floatformat:0|intcomma }}</div>
-      <div class="stat-label">إجمالي الرواتب الشهرية</div>
-      <div class="stat-sub">د.ل / شهر — {{ active_count }} موظف نشط</div>
-    </div>
-
-    <div class="stat-card">
-      <div class="stat-number">{{ net_monthly_obligations|floatformat:0|intcomma }}</div>
-      <div class="stat-label">صافي التزامات الشهر</div>
-    </div>
-
-    <div class="stat-card">
-      <div class="stat-number">{{ remaining_this_month|floatformat:0|intcomma }}</div>
-      <div class="stat-label">المتبقي هذا الشهر</div>
-      <div class="stat-sub">مدفوع: {{ total_paid_this_month|floatformat:0|intcomma }} د.ل</div>
-    </div>
-  </div>
-
-  <div class="hr-sections">
-
-    <div class="hr-section-card">
-      <div class="hr-section-head">
-        <div class="hr-section-title">
-          <div>
-            <div class="hr-section-name">الموظفون</div>
-            <div class="hr-section-sub">{{ employees_count }} موظف</div>
-          </div>
-        </div>
-        <div class="hr-section-actions">
-          <a href="{% url 'employee_list' %}" class="btn btn-outline btn-sm">
-            <i class="bi bi-list"></i> عرض 
-          </a>
-          <a href="{% url 'employee_create' %}" class="btn btn-primary btn-sm">
-            <i class="bi bi-plus-lg"></i> إضافة 
-          </a>
-        </div>
-      </div>
-    </div>
-
-
-    <div class="hr-section-card">
-      <div class="hr-section-head">
-        <div class="hr-section-title">
-          <div>
-            <div class="hr-section-name">الخصومات</div>
-          </div>
-        </div>
-        <div class="hr-section-actions">
-          <a href="{% url 'absence_list' %}" class="btn btn-outline btn-sm">
-            <i class="bi bi-list"></i> عرض 
-          </a>
-          <a href="{% url 'absence_create' %}" class="btn btn-primary btn-sm">
-            <i class="bi bi-plus-lg"></i> إضافة 
-          </a>
-        </div>
-      </div>
-    </div>
-
-    <div class="hr-section-card">
-      <div class="hr-section-head">
-        <div class="hr-section-title">
-          <div>
-            <div class="hr-section-name">المكافآت</div>
-          </div>
-        </div>
-        <div class="hr-section-actions">
-          <a href="{% url 'bonus_list' %}" class="btn btn-outline btn-sm">
-            <i class="bi bi-list"></i> عرض 
-          </a>
-          <a href="{% url 'bonus_create' %}" class="btn btn-primary btn-sm">
-            <i class="bi bi-plus-lg"></i> إضافة 
-          </a>
-        </div>
-      </div>
-    </div>
-
-    <div class="hr-section-card">
-      <div class="hr-section-head">
-        <div class="hr-section-title">
-          <div>
-            <div class="hr-section-name">مدفوعات الرواتب</div>
-            <div class="hr-section-sub">{{ payments_count }} دفعة هذا الشهر</div>
-          </div>
-        </div>
-        <div class="hr-section-actions">
-          <a href="{% url 'employee_list' %}#payments" class="btn btn-outline btn-sm">
-            <i class="bi bi-list"></i> عرض 
-          </a>
-        </div>
-      </div>
-    </div>
-
-  </div>
-
-  
-  <div class="card" style="margin-top:20px;">
-    <div class="card-header">
-      <div class="card-header-left">
-        <span class="card-title">
-         
-          الملخص المالي — {{ current_month_label }}
-        </span>
-      </div>
-    </div>
-    <div class="card-body" style="padding:24px;">
-      <div class="financial-grid">
-        <div class="fin-box revenue">
-          <div class="fin-label"> إجمالي الرواتب</div>
-          <div class="fin-value">{{ total_active_salaries|floatformat:2|intcomma }} <small>د.ل</small></div>
-        </div>
-
-        <div class="fin-box expense">
-          <div class="fin-label"> خصومات الغيابات</div>
-          <div class="fin-value">{{ total_absences_deductions|floatformat:2|intcomma }} <small>د.ل</small></div>
-        </div>
-
-        <div class="fin-box expense">
-          <div class="fin-label"> السلف</div>
-          <div class="fin-value">{{ total_advances|floatformat:2|intcomma }} <small>د.ل</small></div>
-          <div class="fin-sub">{{ total_advances_count }} سلفة</div>
-        </div>
-
-        <div class="fin-box revenue">
-          <div class="fin-label"> المكافآت</div>
-          <div class="fin-value">{{ total_bonuses|floatformat:2|intcomma }} <small>د.ل</small></div>
-        </div>
-
-        <div class="fin-box profit">
-          <div class="fin-label"> صافي التزامات الشهر</div>
-          <div class="fin-value">{{ net_monthly_obligations|floatformat:2|intcomma }} <small>د.ل</small></div>
-        </div>
-
-        <div class="fin-box {% if remaining_this_month > 0 %}expense{% else %}profit{% endif %}">
-          <div class="fin-label"> المتبقي هذا الشهر</div>
-          <div class="fin-value">{{ remaining_this_month|floatformat:2|intcomma }} <small>د.ل</small></div>
-          <div class="fin-sub">مدفوع: {{ total_paid_this_month|floatformat:2|intcomma }} د.ل</div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="dual-grid">
-
-    <div class="card">
-      <div class="card-header">
-        <div class="card-header-left">
-          <span class="card-title">أعلى الموظفين راتباً</span>
-        </div>
-      </div>
-      <div class="card-body" style="padding:12px;">
-        {% for emp in top_employees %}
-        <div class="list-row">
-          <span class="rank">#{{ forloop.counter }}</span>
-          <div class="list-info">
-            <strong>{{ emp.full_name }}</strong>
-            <small>{{ emp.position }}</small>
-          </div>
-          <span class="list-amount">{{ emp.monthly_salary|floatformat:0|intcomma }} د.ل</span>
-        </div>
-        {% empty %}
-        <div class="empty-state" style="padding:20px;">لا يوجد موظفون نشطون.</div>
-        {% endfor %}
-      </div>
-    </div>
-
-    <!-- أحدث المدفوعات -->
-    <div class="card">
-      <div class="card-header">
-        <div class="card-header-left">
-          <span class="card-title"> أحدث المدفوعات</span>
-        </div>
-        <div class="card-header-right">
-          <a href="{% url 'employee_list' %}#payments" class="btn btn-outline btn-sm">عرض الكل</a>
-        </div>
-      </div>
-      <div class="table-responsive">
-        <table class="erp-table">
-          <thead><tr><th>الموظف</th><th>المبلغ</th><th>التاريخ</th></tr></thead>
-          <tbody>
-            {% for p in recent_payments %}
-            <tr>
-              <td>{{ p.employee.full_name }}</td>
-              <td class="green">{{ p.amount|floatformat:0|intcomma }} د.ل</td>
-              <td>{{ p.payment_date|date:"Y-m-d" }}</td>
-            </tr>
-            {% empty %}
-            <tr><td colspan="3" style="text-align:center;padding:20px;color:#5e6e66;">لا توجد مدفوعات.</td></tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- أحدث الغيابات -->
-    <div class="card">
-      <div class="card-header">
-        <div class="card-header-left">
-          <span class="card-title"> أحدث الغيابات</span>
-        </div>
-        <div class="card-header-right">
-          <a href="{% url 'absence_list' %}" class="btn btn-outline btn-sm">عرض الكل</a>
-        </div>
-      </div>
-      <div class="table-responsive">
-        <table class="erp-table">
-          <thead><tr><th>الموظف</th><th>الخصم</th><th>التاريخ</th></tr></thead>
-          <tbody>
-            {% for a in recent_absences %}
-            <tr>
-              <td>{{ a.employee.full_name }}</td>
-              <td class="red">{{ a.deduction_amount|floatformat:0|intcomma }} د.ل</td>
-              <td>{{ a.absence_date|date:"Y-m-d" }}</td>
-            </tr>
-            {% empty %}
-            <tr><td colspan="3" style="text-align:center;padding:20px;color:#5e6e66;">لا توجد غيابات.</td></tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- أحدث المكافآت -->
-    <div class="card">
-      <div class="card-header">
-        <div class="card-header-left">
-          <span class="card-title">أحدث المكافآت</span>
-        </div>
-        <div class="card-header-right">
-          <a href="{% url 'bonus_list' %}" class="btn btn-outline btn-sm">عرض الكل</a>
-        </div>
-      </div>
-      <div class="table-responsive">
-        <table class="erp-table">
-          <thead><tr><th>الموظف</th><th>المبلغ</th><th>السبب</th></tr></thead>
-          <tbody>
-            {% for b in recent_bonuses %}
-            <tr>
-              <td>{{ b.employee.full_name }}</td>
-              <td class="green">{{ b.amount|floatformat:0|intcomma }} د.ل</td>
-              <td>{{ b.reason|truncatechars:30 }}</td>
-            </tr>
-            {% empty %}
-            <tr><td colspan="3" style="text-align:center;padding:20px;color:#5e6e66;">لا توجد مكافآت.</td></tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-  </div>
-
-</div>
+{% block extra_css %}
 
 <style>
   .hr-dashboard { width: 100%; }
@@ -556,4 +295,267 @@
     .hr-section-actions .btn { flex: 1; }
   }
 </style>
+{% endblock %}
+{% block content %}
+<div class="hr-dashboard">
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-number">{{ employees_count }}</div>
+      <div class="stat-label">إجمالي الموظفين</div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-number">{{ total_active_salaries|floatformat:0|intcomma }}</div>
+      <div class="stat-label">إجمالي الرواتب الشهرية</div>
+      <div class="stat-sub">د.ل / شهر — {{ active_count }} موظف نشط</div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-number">{{ net_monthly_obligations|floatformat:0|intcomma }}</div>
+      <div class="stat-label">صافي التزامات الشهر</div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-number">{{ remaining_this_month|floatformat:0|intcomma }}</div>
+      <div class="stat-label">المتبقي هذا الشهر</div>
+      <div class="stat-sub">مدفوع: {{ total_paid_this_month|floatformat:0|intcomma }} د.ل</div>
+    </div>
+  </div>
+
+  <div class="hr-sections">
+
+    <div class="hr-section-card">
+      <div class="hr-section-head">
+        <div class="hr-section-title">
+          <div>
+            <div class="hr-section-name">الموظفون</div>
+            <div class="hr-section-sub">{{ employees_count }} موظف</div>
+          </div>
+        </div>
+        <div class="hr-section-actions">
+          <a href="{% url 'employee_list' %}" class="btn btn-outline btn-sm">
+            <i class="bi bi-list"></i> عرض 
+          </a>
+          <a href="{% url 'employee_create' %}" class="btn btn-primary btn-sm">
+            <i class="bi bi-plus-lg"></i> إضافة 
+          </a>
+        </div>
+      </div>
+    </div>
+
+
+    <div class="hr-section-card">
+      <div class="hr-section-head">
+        <div class="hr-section-title">
+          <div>
+            <div class="hr-section-name">الخصومات</div>
+          </div>
+        </div>
+        <div class="hr-section-actions">
+          <a href="{% url 'absence_list' %}" class="btn btn-outline btn-sm">
+            <i class="bi bi-list"></i> عرض 
+          </a>
+          <a href="{% url 'absence_create' %}" class="btn btn-primary btn-sm">
+            <i class="bi bi-plus-lg"></i> إضافة 
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="hr-section-card">
+      <div class="hr-section-head">
+        <div class="hr-section-title">
+          <div>
+            <div class="hr-section-name">المكافآت</div>
+          </div>
+        </div>
+        <div class="hr-section-actions">
+          <a href="{% url 'bonus_list' %}" class="btn btn-outline btn-sm">
+            <i class="bi bi-list"></i> عرض 
+          </a>
+          <a href="{% url 'bonus_create' %}" class="btn btn-primary btn-sm">
+            <i class="bi bi-plus-lg"></i> إضافة 
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="hr-section-card">
+      <div class="hr-section-head">
+        <div class="hr-section-title">
+          <div>
+            <div class="hr-section-name">مدفوعات الرواتب</div>
+            <div class="hr-section-sub">{{ payments_count }} دفعة هذا الشهر</div>
+          </div>
+        </div>
+        <div class="hr-section-actions">
+          <a href="{% url 'employee_list' %}#payments" class="btn btn-outline btn-sm">
+            <i class="bi bi-list"></i> عرض 
+          </a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  
+  <div class="card" style="margin-top:20px;">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title">
+         
+          الملخص المالي — {{ current_month_label }}
+        </span>
+      </div>
+    </div>
+    <div class="card-body" style="padding:24px;">
+      <div class="financial-grid">
+        <div class="fin-box revenue">
+          <div class="fin-label"> إجمالي الرواتب</div>
+          <div class="fin-value">{{ total_active_salaries|floatformat:2|intcomma }} <small>د.ل</small></div>
+        </div>
+
+        <div class="fin-box expense">
+          <div class="fin-label"> خصومات الغيابات</div>
+          <div class="fin-value">{{ total_absences_deductions|floatformat:2|intcomma }} <small>د.ل</small></div>
+        </div>
+
+        <div class="fin-box expense">
+          <div class="fin-label"> السلف</div>
+          <div class="fin-value">{{ total_advances|floatformat:2|intcomma }} <small>د.ل</small></div>
+          <div class="fin-sub">{{ total_advances_count }} سلفة</div>
+        </div>
+
+        <div class="fin-box revenue">
+          <div class="fin-label"> المكافآت</div>
+          <div class="fin-value">{{ total_bonuses|floatformat:2|intcomma }} <small>د.ل</small></div>
+        </div>
+
+        <div class="fin-box profit">
+          <div class="fin-label"> صافي التزامات الشهر</div>
+          <div class="fin-value">{{ net_monthly_obligations|floatformat:2|intcomma }} <small>د.ل</small></div>
+        </div>
+
+        <div class="fin-box {% if remaining_this_month > 0 %}expense{% else %}profit{% endif %}">
+          <div class="fin-label"> المتبقي هذا الشهر</div>
+          <div class="fin-value">{{ remaining_this_month|floatformat:2|intcomma }} <small>د.ل</small></div>
+          <div class="fin-sub">مدفوع: {{ total_paid_this_month|floatformat:2|intcomma }} د.ل</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dual-grid">
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-header-left">
+          <span class="card-title">أعلى الموظفين راتباً</span>
+        </div>
+      </div>
+      <div class="card-body" style="padding:12px;">
+        {% for emp in top_employees %}
+        <div class="list-row">
+          <span class="rank">#{{ forloop.counter }}</span>
+          <div class="list-info">
+            <strong>{{ emp.full_name }}</strong>
+            <small>{{ emp.position }}</small>
+          </div>
+          <span class="list-amount">{{ emp.monthly_salary|floatformat:0|intcomma }} د.ل</span>
+        </div>
+        {% empty %}
+        <div class="empty-state" style="padding:20px;">لا يوجد موظفون نشطون.</div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- أحدث المدفوعات -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-header-left">
+          <span class="card-title"> أحدث المدفوعات</span>
+        </div>
+        <div class="card-header-right">
+          <a href="{% url 'employee_list' %}#payments" class="btn btn-outline btn-sm">عرض الكل</a>
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table class="erp-table">
+          <thead><tr><th>الموظف</th><th>المبلغ</th><th>التاريخ</th></tr></thead>
+          <tbody>
+            {% for p in recent_payments %}
+            <tr>
+              <td>{{ p.employee.full_name }}</td>
+              <td class="green">{{ p.amount|floatformat:0|intcomma }} د.ل</td>
+              <td>{{ p.payment_date|date:"Y-m-d" }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="3" style="text-align:center;padding:20px;color:#5e6e66;">لا توجد مدفوعات.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- أحدث الغيابات -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-header-left">
+          <span class="card-title"> أحدث الغيابات</span>
+        </div>
+        <div class="card-header-right">
+          <a href="{% url 'absence_list' %}" class="btn btn-outline btn-sm">عرض الكل</a>
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table class="erp-table">
+          <thead><tr><th>الموظف</th><th>الخصم</th><th>التاريخ</th></tr></thead>
+          <tbody>
+            {% for a in recent_absences %}
+            <tr>
+              <td>{{ a.employee.full_name }}</td>
+              <td class="red">{{ a.deduction_amount|floatformat:0|intcomma }} د.ل</td>
+              <td>{{ a.absence_date|date:"Y-m-d" }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="3" style="text-align:center;padding:20px;color:#5e6e66;">لا توجد غيابات.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- أحدث المكافآت -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-header-left">
+          <span class="card-title">أحدث المكافآت</span>
+        </div>
+        <div class="card-header-right">
+          <a href="{% url 'bonus_list' %}" class="btn btn-outline btn-sm">عرض الكل</a>
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table class="erp-table">
+          <thead><tr><th>الموظف</th><th>المبلغ</th><th>السبب</th></tr></thead>
+          <tbody>
+            {% for b in recent_bonuses %}
+            <tr>
+              <td>{{ b.employee.full_name }}</td>
+              <td class="green">{{ b.amount|floatformat:0|intcomma }} د.ل</td>
+              <td>{{ b.reason|truncatechars:30 }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="3" style="text-align:center;padding:20px;color:#5e6e66;">لا توجد مكافآت.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
 {% endblock %}

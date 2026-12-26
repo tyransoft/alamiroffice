@@ -5,79 +5,8 @@
 {% block page_title %}{{ title }}{% endblock %}
 {% block page_title_breadcrumb %}{% if is_edit %}تعديل محفظة{% else %}إضافة محفظة{% endif %}{% endblock %}
 {% block nav_treasury %}active{% endblock %}
+{% block extra_css %}
 
-{% block content %}
-<div class="form-page">
-  <div class="card" style="max-width:640px;">
-    <div class="card-header">
-      <div class="card-header-left">
-        <span class="card-title">{{ title }}</span>
-      </div>
-    </div>
-    <div class="card-body">
-
-      {% if messages %}
-        {% for message in messages %}
-        <div class="alert alert-{% if message.tags == 'error' %}danger{% elif message.tags == 'success' %}success{% else %}info{% endif %}">
-          {{ message }}
-        </div>
-        {% endfor %}
-      {% endif %}
-
-      <form method="post" novalidate>
-        {% csrf_token %}
-
-        <div class="form-group">
-          <label class="form-label">اسم المحفظة *</label>
-          {{ form.name }}
-          {% for e in form.name.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
-        </div>
-
-        <div class="form-group">
-          <label class="form-label">نوع المحفظة *</label>
-          {{ form.kind }}
-          {% for e in form.kind.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
-        </div>
-
-        {% if is_edit %}
-        
-          <div class="form-group">
-            <label class="form-label">العملة </label>
-            <input type="text" class="form-control" value="{{ wallet.get_currency_display }}" disabled readonly>
-          </div>
-          <div class="form-group">
-            <label class="form-label">الرصيد الحالي </label>
-            <input type="text" class="form-control" value="{{ wallet.balance }}" disabled readonly>
-          </div>
-        {% else %}
-          <div class="form-group">
-            <label class="form-label">العملة *</label>
-            {{ form.currency }}
-            {% for e in form.currency.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
-          </div>
-          <div class="form-group">
-            <label class="form-label">الرصيد الافتتاحي</label>
-            {{ form.initial_balance }}
-            {% for e in form.initial_balance.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
-          </div>
-        {% endif %}
-
-        {% if form.non_field_errors %}
-        <div class="alert alert-danger">
-          {% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}
-        </div>
-        {% endif %}
-
-        <div class="form-actions">
-          <button type="submit" class="btn btn-primary">
-            <i class="bi bi-check-lg"></i> حفظ
-          </button>
-          <a href="{% url 'treasury_overview' %}" class="btn btn-outline">إلغاء</a>
-        </div>
-      </form>
-    </div>
-  </div>
-</div>
 
 
 
@@ -182,4 +111,78 @@
     cursor: not-allowed;
   }
 </style>
+{% endblock %}
+{% block content %}
+<div class="form-page">
+  <div class="card" style="max-width:640px;">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title">{{ title }}</span>
+      </div>
+    </div>
+    <div class="card-body">
+
+      {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-{% if message.tags == 'error' %}danger{% elif message.tags == 'success' %}success{% else %}info{% endif %}">
+          {{ message }}
+        </div>
+        {% endfor %}
+      {% endif %}
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+
+        <div class="form-group">
+          <label class="form-label">اسم المحفظة *</label>
+          {{ form.name }}
+          {% for e in form.name.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">نوع المحفظة *</label>
+          {{ form.kind }}
+          {% for e in form.kind.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+        </div>
+
+        {% if is_edit %}
+        
+          <div class="form-group">
+            <label class="form-label">العملة </label>
+            <input type="text" class="form-control" value="{{ wallet.get_currency_display }}" disabled readonly>
+          </div>
+          <div class="form-group">
+            <label class="form-label">الرصيد الحالي </label>
+            <input type="text" class="form-control" value="{{ wallet.balance }}" disabled readonly>
+          </div>
+        {% else %}
+          <div class="form-group">
+            <label class="form-label">العملة *</label>
+            {{ form.currency }}
+            {% for e in form.currency.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+          </div>
+          <div class="form-group">
+            <label class="form-label">الرصيد الافتتاحي</label>
+            {{ form.initial_balance }}
+            {% for e in form.initial_balance.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+          </div>
+        {% endif %}
+
+        {% if form.non_field_errors %}
+        <div class="alert alert-danger">
+          {% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-check-lg"></i> حفظ
+          </button>
+          <a href="{% url 'treasury_overview' %}" class="btn btn-outline">إلغاء</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
 {% endblock %}

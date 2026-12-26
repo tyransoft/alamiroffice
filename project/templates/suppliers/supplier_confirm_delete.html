@@ -5,56 +5,7 @@
 {% block page_title %}حذف مورد{% endblock %}
 {% block page_title_breadcrumb %}حذف مورد{% endblock %}
 {% block nav_suppliers %}active{% endblock %}
-
-
-{% block content %}
-<div class="delete-page">
-  <div class="card" style="max-width:560px;">
-    <div class="card-header">
-      <div class="card-header-left">
-        <span class="card-title">
-          <i class="bi bi-exclamation-triangle" style="color:#c0392b;"></i>
-          تأكيد الحذف
-        </span>
-      </div>
-    </div>
-
-    <div class="card-body" style="padding:28px 24px;text-align:center;">
-
-      <div class="delete-icon">
-        <i class="bi bi-exclamation-triangle"></i>
-      </div>
-
-      <h3 class="delete-title">هل أنت متأكد من حذف المورد؟</h3>
-      <p class="delete-desc">
-        سيتم حذف المورد <strong>{{ supplier.name }}</strong> نهائياً ولا يمكن التراجع.
-      </p>
-
-      {% if supplier.payments.exists %}
-      <div class="alert-block">
-        <i class="bi bi-exclamation-circle"></i>
-        <div>
-          <strong>لا يمكن الحذف:</strong> هذا المورد لديه تسديدات مسجلة.
-          <br>
-          يجب حذف هذه التسديدات أولاً قبل حذف المورد.
-        </div>
-      </div>
-      {% endif %}
-
-      <form method="post" class="delete-actions">
-        {% csrf_token %}
-        <a href="{% url 'supplier_detail' supplier.pk %}" class="btn btn-outline">
-          <i class="bi bi-arrow-right"></i> إلغاء
-        </a>
-        <button type="submit" class="btn btn-danger"
-                {% if supplier.payments.exists %}disabled{% endif %}>
-          <i class="bi bi-trash"></i> نعم، احذف
-        </button>
-      </form>
-
-    </div>
-  </div>
-</div>
+{% block extra_css %}
 
 <style>
   .delete-page { width: 100%; }
@@ -179,4 +130,55 @@
     .delete-actions .btn { width: 100%; }
   }
 </style>
+{% endblock %}
+
+{% block content %}
+<div class="delete-page">
+  <div class="card" style="max-width:560px;">
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title">
+          <i class="bi bi-exclamation-triangle" style="color:#c0392b;"></i>
+          تأكيد الحذف
+        </span>
+      </div>
+    </div>
+
+    <div class="card-body" style="padding:28px 24px;text-align:center;">
+
+      <div class="delete-icon">
+        <i class="bi bi-exclamation-triangle"></i>
+      </div>
+
+      <h3 class="delete-title">هل أنت متأكد من حذف المورد؟</h3>
+      <p class="delete-desc">
+        سيتم حذف المورد <strong>{{ supplier.name }}</strong> نهائياً ولا يمكن التراجع.
+      </p>
+
+      {% if supplier.payments.exists %}
+      <div class="alert-block">
+        <i class="bi bi-exclamation-circle"></i>
+        <div>
+          <strong>لا يمكن الحذف:</strong> هذا المورد لديه تسديدات مسجلة.
+          <br>
+          يجب حذف هذه التسديدات أولاً قبل حذف المورد.
+        </div>
+      </div>
+      {% endif %}
+
+      <form method="post" class="delete-actions">
+        {% csrf_token %}
+        <a href="{% url 'supplier_detail' supplier.pk %}" class="btn btn-outline">
+          <i class="bi bi-arrow-right"></i> إلغاء
+        </a>
+        <button type="submit" class="btn btn-danger"
+                {% if supplier.payments.exists %}disabled{% endif %}>
+          <i class="bi bi-trash"></i> نعم، احذف
+        </button>
+      </form>
+
+    </div>
+  </div>
+</div>
+
 {% endblock %}

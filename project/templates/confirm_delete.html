@@ -5,68 +5,8 @@
 {% block page_title %}حذف مصروف{% endblock %}
 {% block page_title_breadcrumb %}تأكيد الحذف{% endblock %}
 {% block nav_expenses %}active{% endblock %}
+{% block extra_css %}
 
-{% block content %}
-<div class="delete-page">
-
-  <div class="delete-card">
-   
-
-    <h2 class="delete-title">تأكيد حذف المصروف</h2>
-    <p class="delete-subtitle">
- هل أنت متأكد من حذف هذا المصروف؟
-    </p>
-
-    <div class="details-box">
-      <div class="detail-row">
-        <span class="detail-label">العنوان</span>
-        <span class="detail-value">{{ expense.title }}</span>
-      </div>
-      <div class="detail-row">
-        <span class="detail-label">المبلغ</span>
-        <span class="detail-value amount">{{ expense.amount|floatformat:2|intcomma }} د.ل</span>
-      </div>
-      <div class="detail-row">
-        <span class="detail-label">التاريخ</span>
-        <span class="detail-value">{{ expense.expense_date|date:"Y-m-d" }}</span>
-      </div>
-      {% if expense.category %}
-      <div class="detail-row">
-        <span class="detail-label">الفئة</span>
-        <span class="detail-value">{{ expense.category.name }}</span>
-      </div>
-      {% endif %}
-      {% if expense.wallet %}
-      <div class="detail-row">
-        <span class="detail-label">المحفظة</span>
-        <span class="detail-value">{{ expense.wallet.name }} ({{ expense.wallet.currency }})</span>
-      </div>
-      {% endif %}
-      {% if expense.description %}
-      <div class="detail-row">
-        <span class="detail-label">الوصف</span>
-        <span class="detail-value">{{ expense.description }}</span>
-      </div>
-      {% endif %}
-    </div>
-
- 
-
-    <!-- ═══ أزرار التأكيد ═══ -->
-    <form method="post" class="delete-form">
-      {% csrf_token %}
-      <div class="form-actions">
-        <button type="submit" class="btn btn-danger">
-          <i class="bi bi-trash"></i> نعم 
-        </button>
-        <a href="{% url 'expense_list' %}" class="btn btn-outline">
-          <i class="bi bi-arrow-right"></i> إلغاء
-        </a>
-      </div>
-    </form>
-  </div>
-
-</div>
 
 <style>
   .delete-page {
@@ -234,5 +174,68 @@
     .detail-value { text-align: right; }
   }
 </style>
+
+{% endblock %}
+{% block content %}
+<div class="delete-page">
+
+  <div class="delete-card">
+   
+
+    <h2 class="delete-title">تأكيد حذف المصروف</h2>
+    <p class="delete-subtitle">
+ هل أنت متأكد من حذف هذا المصروف؟
+    </p>
+
+    <div class="details-box">
+      <div class="detail-row">
+        <span class="detail-label">العنوان</span>
+        <span class="detail-value">{{ expense.title }}</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">المبلغ</span>
+        <span class="detail-value amount">{{ expense.amount|floatformat:2|intcomma }} د.ل</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">التاريخ</span>
+        <span class="detail-value">{{ expense.expense_date|date:"Y-m-d" }}</span>
+      </div>
+      {% if expense.category %}
+      <div class="detail-row">
+        <span class="detail-label">الفئة</span>
+        <span class="detail-value">{{ expense.category.name }}</span>
+      </div>
+      {% endif %}
+      {% if expense.wallet %}
+      <div class="detail-row">
+        <span class="detail-label">المحفظة</span>
+        <span class="detail-value">{{ expense.wallet.name }} ({{ expense.wallet.currency }})</span>
+      </div>
+      {% endif %}
+      {% if expense.description %}
+      <div class="detail-row">
+        <span class="detail-label">الوصف</span>
+        <span class="detail-value">{{ expense.description }}</span>
+      </div>
+      {% endif %}
+    </div>
+
+ 
+
+    <!-- ═══ أزرار التأكيد ═══ -->
+    <form method="post" class="delete-form">
+      {% csrf_token %}
+      <div class="form-actions">
+        <button type="submit" class="btn btn-danger">
+          <i class="bi bi-trash"></i> نعم 
+        </button>
+        <a href="{% url 'expense_list' %}" class="btn btn-outline">
+          <i class="bi bi-arrow-right"></i> إلغاء
+        </a>
+      </div>
+    </form>
+  </div>
+
+</div>
 
 {% endblock %}
