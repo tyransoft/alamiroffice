@@ -15,7 +15,7 @@ from datetime import datetime, timedelta,time
 from django.utils import timezone
 
 
-from .utils import (_build_items_from_result, _create_financial_tx, _create_or_update_commercial_invoice, _extract_doc_and_pattern, _normalize_port_name, _reverse_payment_from_shipment_expenses, _run_bl_extraction_and_populate, _set_ocr_status, _sync_supplier_payment, _to_decimal, _to_decimal,_translate_car_name, filter_by_date, get_or_create_shipment_expense_category, 
+from .utils import (_build_items_from_result, _create_financial_tx, _create_or_update_commercial_invoice, _extract_doc_and_pattern, _normalize_port_name, _reverse_payment_from_shipment_expenses, _run_bl_extraction_and_populate, _set_ocr_status, _to_decimal, _to_decimal,_translate_car_name, filter_by_date, get_or_create_shipment_expense_category, 
                     log,_load_tariffs, _translate_car_description
                      ,_sync_shipment_expense_to_expense,_first_n_words,
                     TESSERACT_CMD,_apply_payment_to_shipment_expenses,_adjust_supplier_debt
@@ -2153,7 +2153,6 @@ def shipment_expense_create(request, shipment_pk=None):
                 expense.shipment.recalculate_total_expenses()
 
                 _adjust_supplier_debt(expense.supplier, expense.remaining_amount or Decimal('0'))
-                _sync_supplier_payment(expense, user=request.user)
 
                 paid = Decimal(expense.paid_from_due_amount or 0)
                 if paid > 0 and expense.wallet:
