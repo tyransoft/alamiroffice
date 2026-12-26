@@ -66,7 +66,7 @@ def dashboard(request):
     shipments_qs = ShipmentFile.objects.filter(
         created_at__gte=start_dt,
         created_at__lt=end_dt,
-    ).exclude(status=ShipmentFile.FileStatus.CANCELLED)
+    )
 
     shipments = list(shipments_qs.select_related('customer'))
 
