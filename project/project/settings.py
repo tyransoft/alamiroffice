@@ -26,20 +26,12 @@ SECRET_KEY = 'django-insecure-0hqnm(5$-b_mmrb3ucvzhqj$w7z))sisgl03yqwyim&5tk=)^z
 
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False
-
-if DEBUG:
-  DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
-    }
-  }
-  ALLOWED_HOSTS = [ ]
+DEBUG = True
 
 
-else:  
-  DATABASES = {
+
+  
+DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
         'NAME': 'alameerl_system',
@@ -53,11 +45,11 @@ else:
     }
    }
   
-  ALLOWED_HOSTS = [
+ALLOWED_HOSTS = [
     'system.alameer.ly',
   ]
 
-  CSRF_TRUSTED_ORIGINS = [
+CSRF_TRUSTED_ORIGINS = [
     'https://system.alameer.ly',
   ]
 
