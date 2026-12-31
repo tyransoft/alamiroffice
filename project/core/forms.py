@@ -700,7 +700,7 @@ class ShipmentFileCreateForm(ShipmentFileBaseForm):
         return uploaded
 
 class ShipmentFileUpdateForm(ShipmentFileBaseForm):
-   
+
     class Meta(ShipmentFileBaseForm.Meta):
         fields = [
             f for f in ShipmentFileBaseForm.Meta.fields
@@ -732,13 +732,36 @@ class ShipmentFileUpdateForm(ShipmentFileBaseForm):
 
     PROTECTED_FIELDS = ("total_expenses",)
 
+    BASE_EDITABLE_FIELDS = (
+        "customer",
+        "shipment_type",
+        "transport_type",
+        "shipping_agent",
+        "customs_computer_number",
+        "assigned_to",
+        "expected_delivery_date",
+        "import_date",
+        "import_license",
+        "notes",
+    )
+
     ALWAYS_EDITABLE = (
         "current_stage",
         "status",
-        "declar_number",
-        "declared_at",
-        "declar_approved_at",
     )
+
+    STAGE_EDITABLE_FIELDS = {
+        ShipmentFile.Stage.PREPARING_DECLARATION: (
+            "delivery_order",
+            "delivery_order_date",
+        ),
+        ShipmentFile.Stage.WAITING_RELEASE: (
+            "declar_number",
+            "declared_at",
+            "declar_approved_at",
+        ),
+        ShipmentFile.Stage.COMPLETED: None, 
+    }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -753,38 +776,55 @@ class ShipmentFileUpdateForm(ShipmentFileBaseForm):
             if f in self.fields:
                 self.fields[f].disabled = True
 
-        self._apply_open_file_rules()
+        self._apply_stage_rules()
 
-        if not self._stage_allows_delivery_order():
-            for name in ("delivery_order", "delivery_order_date"):
-                self.fields[name].disabled = True
-                self.fields[name].widget.attrs["class"] += " d-none"
-                self.fields[name].required = False
+    def _is_closed(self) -> bool:
+        if not self.instance or not self.instance.pk:
+            return False
+        return self.instance.status == ShipmentFile.FileStatus.CLOSED
 
-    def _apply_open_file_rules(self):
-       
+    def _editable_for_current_stage(self) -> set:
+        stage = getattr(self.instance, "current_stage", None)
+
+        editable = set(self.BASE_EDITABLE_FIELDS) | set(self.ALWAYS_EDITABLE)
+
+        stage_fields = self.STAGE_EDITABLE_FIELDS.get(stage, ())
+        if stage_fields is None:
+            editable |= {
+                name for name in self.fields
+                if name not in self.PROTECTED_FIELDS
+            }
+        else:
+            editable |= set(stage_fields)
+
+        return editable
+
+    def _apply_stage_rules(self):
+      
         if not self.instance or not self.instance.pk:
             return
-        if self.instance.status != ShipmentFile.FileStatus.OPEN:
-            return
 
-        def is_empty(value):
-            if value is None:
-                return True
-            if isinstance(value, str):
-                v = value.strip()
-                return v in ("", "-", "0", "0.00") or v == "  "
-            return False
+        editable = self._editable_for_current_stage()
+
+        if self._is_closed():
+            editable = set(self.ALWAYS_EDITABLE)
 
         for name, field in self.fields.items():
             if name in self.PROTECTED_FIELDS:
+                field.disabled = True
                 continue
-            if name in self.ALWAYS_EDITABLE:
-                continue
-            current_value = getattr(self.instance, name, None)
-            if is_empty(current_value):
+            if name in editable:
+                field.disabled = False
+            else:
                 field.disabled = True
                 field.required = False
+
+        if not self._stage_allows_delivery_order():
+            for name in ("delivery_order", "delivery_order_date"):
+                if name in self.fields:
+                    self.fields[name].disabled = True
+                    self.fields[name].widget.attrs["class"] += " d-none"
+                    self.fields[name].required = False
 
     def clean(self):
         cleaned = super().clean()
@@ -797,11 +837,7 @@ class ShipmentFileUpdateForm(ShipmentFileBaseForm):
             if f in self.fields and f in cleaned:
                 cleaned[f] = getattr(self.instance, f)
 
-        if (
-            self.instance
-            and self.instance.pk
-            and self.instance.status == ShipmentFile.FileStatus.OPEN
-        ):
+        if self.instance and self.instance.pk:
             for name, field in self.fields.items():
                 if field.disabled and name not in self.ALWAYS_EDITABLE:
                     original = getattr(self.instance, name, None)

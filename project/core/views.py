@@ -1433,6 +1433,7 @@ def shipment_file_create_view(request):
          
          },
     )
+
 @login_required
 @transaction.atomic
 def shipment_file_update_view(request, pk):
@@ -1511,6 +1512,33 @@ def shipment_file_update_view(request, pk):
     else:
         form = ShipmentFileUpdateForm(instance=shipment)
 
+    customers_qs = Customer.objects.filter(is_active=True).only("id", "full_name", "phone")
+    customers_for_search = json.dumps([
+        {
+            "id": c.id,
+            "name": c.full_name,
+            "phone": c.phone or "",
+        }
+        for c in customers_qs
+    ], ensure_ascii=False)
+
+    current_customer = None
+    if shipment.customer_id:
+        current_customer = Customer.objects.filter(pk=shipment.customer_id).only(
+            "id", "full_name", "phone"
+        ).first()
+        if current_customer and not any(
+            c["id"] == current_customer.id
+            for c in json.loads(customers_for_search)
+        ):
+            customers_for_search = json.dumps(
+                json.loads(customers_for_search) + [{
+                    "id": current_customer.id,
+                    "name": current_customer.full_name,
+                    "phone": current_customer.phone or "",
+                }],
+                ensure_ascii=False,
+            )
 
     return render(request, "shipments/shipment_file_create.html", {
         "form": form,
@@ -1518,8 +1546,9 @@ def shipment_file_update_view(request, pk):
         "mode": "update",
         "shipment_file": shipment,
         "shipping_agent_suggestions": get_shipping_agent_suggestions(),
+        "customers_for_search": customers_for_search,
+        "current_customer": current_customer, 
     })
-
 
 
 @login_required

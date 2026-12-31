@@ -253,37 +253,32 @@ class ShipmentFile(models.Model):
         if not self.file_number:
             self.file_number = self._generate_file_number()
         super().save(*args, **kwargs)
-
     def _generate_file_number(self):
+      year_prefix = timezone.now().strftime('%Y')
 
-       date_str = timezone.now().strftime('%Y%m%d')
-       prefix = date_str
+      last_number = self.__class__.objects.filter(
+        file_number__startswith=year_prefix
+      ).order_by('-file_number').values_list(
+        'file_number', flat=True
+      ).first()
 
-       last_number = self.__class__.objects.filter(
-              file_number__startswith=prefix
-       ).order_by('-file_number').values_list(
-              'file_number', flat=True
-       ).first()
+      if last_number:
+        try:
+            next_number = int(last_number[len(year_prefix):]) + 1
+        except ValueError:
+            next_number = 1
+      else:
+        next_number = 1
 
-       if last_number:
-              try:
-                     next_number = int(last_number[len(prefix):]) + 1
-              except ValueError:
-                     next_number = 1
-       else:
-              next_number = 1
+      while True:
+        file_number = f"{year_prefix}{next_number:04d}"
 
-       while True:
-              file_number = f"{prefix}{next_number:04d}"
+        if not self.__class__.objects.filter(
+            file_number=file_number
+        ).exists():
+            return file_number
 
-              exists = self.__class__.objects.filter(
-                     file_number=file_number
-              ).exists()
-
-              if not exists:
-                     return file_number
-
-              next_number += 1
+        next_number += 1
     def recalculate_total_expenses(self, save=True):
       total = self.expenses.aggregate(s=Sum('total_amount'))['s'] or Decimal('0')
       self.total_expenses = total

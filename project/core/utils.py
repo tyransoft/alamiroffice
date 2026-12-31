@@ -13,14 +13,14 @@ from django.utils.dateparse import parse_date
 from datetime import datetime, time, timedelta
 from project.settings import DEBUG
 
-if DEBUG:
-  TESSERACT_CMD = getattr(
-    settings,
-    "TESSERACT_CMD",
-    r"C:\Program Files\Tesseract-OCR\tesseract.exe",
-  )
-else:
-  TESSERACT_CMD = "/home/alameerl/micromamba/envs/ocr/bin/tesseract"
+#if DEBUG:
+ # TESSERACT_CMD = getattr(
+  #  settings,
+  #  "TESSERACT_CMD",
+  #  r"C:\Program Files\Tesseract-OCR\tesseract.exe",
+  #)
+
+TESSERACT_CMD = "/home/alameerl/micromamba/envs/ocr/bin/tesseract"
 
 SHIPMENT_EXPENSE_CATEGORY_NAME = "مصاريف الشحنات"
 

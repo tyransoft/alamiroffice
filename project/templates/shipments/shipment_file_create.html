@@ -357,8 +357,9 @@
             </label>
             <div class="customer-search-wrap">
               <input type="text" id="customer_search" class="form-control"
-                     placeholder="ابحث عن عميل..." autocomplete="off">
-              <span class="search-clear" id="customer_clear">✕</span>
+                     placeholder="ابحث عن عميل..." autocomplete="off"
+                     value="{% if current_customer %}{{ current_customer.name }}{% endif %}">
+              <span class="search-clear {% if current_customer %}visible{% endif %}" id="customer_clear">✕</span>
               <input type="hidden" id="id_customer" name="customer"
                      value="{{ form.customer.value|default:'' }}">
               <div id="customer_search_results" class="search-results"></div>
@@ -448,35 +449,40 @@
               </label>
               {{ form.status }}
               {% if form.status.errors %}<div class="field-error">{{ form.status.errors }}</div>{% endif %}
-              
             </div>
 
-            <div class="form-group">
-              <label for="{{ form.declar_number.id_for_label }}" class="form-label">
-                {{ form.declar_number.label }}
-              </label>
-              {{ form.declar_number }}
-              {% if form.declar_number.errors %}<div class="field-error">{{ form.declar_number.errors }}</div>{% endif %}
-            </div>
+            {% if not form.declar_number.field.disabled %}
+              <div class="form-group">
+                <label for="{{ form.declar_number.id_for_label }}" class="form-label">
+                  {{ form.declar_number.label }}
+                </label>
+                {{ form.declar_number }}
+                {% if form.declar_number.errors %}<div class="field-error">{{ form.declar_number.errors }}</div>{% endif %}
+              </div>
+            {% endif %}
 
-            <div class="form-group">
-              <label for="{{ form.declared_at.id_for_label }}" class="form-label">
-                {{ form.declared_at.label }}
-              </label>
-              {{ form.declared_at }}
-              {% if form.declared_at.errors %}<div class="field-error">{{ form.declared_at.errors }}</div>{% endif %}
-            </div>
+            {% if not form.declared_at.field.disabled %}
+              <div class="form-group">
+                <label for="{{ form.declared_at.id_for_label }}" class="form-label">
+                  {{ form.declared_at.label }}
+                </label>
+                {{ form.declared_at }}
+                {% if form.declared_at.errors %}<div class="field-error">{{ form.declared_at.errors }}</div>{% endif %}
+              </div>
+            {% endif %}
 
-            <div class="form-group">
-              <label for="{{ form.declar_approved_at.id_for_label }}" class="form-label">
-                {{ form.declar_approved_at.label }}
-              </label>
-              {{ form.declar_approved_at }}
-              {% if form.declar_approved_at.errors %}<div class="field-error">{{ form.declar_approved_at.errors }}</div>{% endif %}
-            </div>
+            {% if not form.declar_approved_at.field.disabled %}
+              <div class="form-group">
+                <label for="{{ form.declar_approved_at.id_for_label }}" class="form-label">
+                  {{ form.declar_approved_at.label }}
+                </label>
+                {{ form.declar_approved_at }}
+                {% if form.declar_approved_at.errors %}<div class="field-error">{{ form.declar_approved_at.errors }}</div>{% endif %}
+              </div>
+            {% endif %}
           {% endif %}
 
-          {% if mode == "update" and form.delivery_order.field.disabled == False %}
+          {% if mode == "update" and not form.delivery_order.field.disabled %}
             <div class="form-group">
               <label for="{{ form.delivery_order.id_for_label }}" class="form-label">
                 {{ form.delivery_order.label }}
@@ -602,6 +608,7 @@
 <script>
 (function(){
   const CUSTOMERS = {{ customers_for_search|safe }};
+  const CURRENT_CUSTOMER = {{ current_customer|safe|default:"null" }};
 
   const searchInput   = document.getElementById('customer_search');
   const hiddenInput   = document.getElementById('id_customer');
@@ -669,6 +676,19 @@
   if (selected) {
     searchInput.value = selected.name;
     clearBtn.classList.add('visible');
+  }
+
+  if (CURRENT_CUSTOMER) {
+    hiddenInput.value = CURRENT_CUSTOMER.id;
+    searchInput.value = CURRENT_CUSTOMER.name;
+    clearBtn.classList.add('visible');
+    if (!CUSTOMERS.some(c => String(c.id) === String(CURRENT_CUSTOMER.id))) {
+      CUSTOMERS.push({
+        id: CURRENT_CUSTOMER.id,
+        name: CURRENT_CUSTOMER.name,
+        phone: CURRENT_CUSTOMER.phone || '',
+      });
+    }
   }
 
   const modal        = document.getElementById('quick_customer_modal');
