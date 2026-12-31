@@ -21,4 +21,5 @@ admin.site.register(AbsenceRecord)
 admin.site.register(MonthlySalaryPayment)  
 admin.site.register(EmployeeBonus)  
 
+admin.site.register(Activelog)  
 
