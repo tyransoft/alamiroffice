@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static l10n%}
 
 {% block title %}مراجعة بوليصة الشحن{% endblock %}
 {% block page_title %}مراجعة بوليصة الشحن{% endblock %}
@@ -624,6 +624,8 @@
 {% endblock %}
 
 {% block content %}
+{% localize off %} 
+
 {% include "shipments/_loader.html" %}
 
 <div class="shipment-review-page">
@@ -826,12 +828,14 @@
             <div class="form-group highlight-box">
               <label for="id_percentage" class="form-label">النسبة</label>
               <select id="id_percentage" name="percentage" class="form-control" data-calc-financial>
-                <option value="0.01"     {% if invoice_percentage|stringformat:"s" == "0.01" %}selected{% endif %}>0.01%</option>
-                <option value="0.0125"   {% if invoice_percentage|stringformat:"s" == "0.0125" %}selected{% endif %}>0.0125%</option>
-                <option value="0.0225"   {% if invoice_percentage|stringformat:"s" == "0.0225" %}selected{% endif %}>0.0225%</option>
-                <option value="0.09"     {% if invoice_percentage|stringformat:"s" == "0.09" %}selected{% endif %}>0.09%</option>
-                <option value="0.10"     {% if invoice_percentage|stringformat:"s" == "0.10" %}selected{% endif %}>0.10%</option>
-                <option value="0.1125"   {% if invoice_percentage|stringformat:"s" == "0.1125" or not invoice_percentage %}selected{% endif %}>0.1125%</option>
+                {% with pct=invoice_percentage|stringformat:".4f" %}
+<option value="0.01"   {% if pct == "0.0100" %}selected{% endif %}>0.01%</option>
+<option value="0.0125" {% if pct == "0.0125" %}selected{% endif %}>0.0125%</option>
+<option value="0.0225" {% if pct == "0.0225" %}selected{% endif %}>0.0225%</option>
+<option value="0.09"   {% if pct == "0.0900" %}selected{% endif %}>0.09%</option>
+<option value="0.10"   {% if pct == "0.1000" %}selected{% endif %}>0.10%</option>
+<option value="0.1125" {% if pct == "0.1125" %}selected{% endif %}>0.1125%</option>
+{% endwith %}
               </select>
             </div>
 
@@ -987,5 +991,10 @@
 <button type="button" class="floating-btn" id="floatingScrollBtn" title="الانتقال إلى أزرار الحفظ">
   <i class="bi bi-arrow-down-circle"></i>
 </button>
-
+{% endlocalize %}  
+  <script>
+  document.querySelectorAll('input[type="number"]').forEach(el => {
+    el.lang = 'en';
+  });
+</script>         
 {% endblock %}

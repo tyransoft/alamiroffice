@@ -61,11 +61,7 @@
     margin-bottom: 16px;
     font-weight: 700;
   }
-  .field-error {
-    color: #c0392b;
-    font-size: 12.5px;
-    font-weight: 600;
-  }
+  .field-error { color: #c0392b; font-size: 12.5px; font-weight: 600; }
   .form-actions {
     display: flex;
     justify-content: flex-end;
@@ -104,6 +100,214 @@
     border: 1px solid #cfe0d9;
   }
   .btn-outline:hover { background: #f1f4f2; }
+
+  .customer-field-group .form-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .btn-quick-add {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: #26966F;
+    background: #e6f7ef;
+    border: 1px solid #9fd8c2;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .btn-quick-add:hover { background: #26966F; color: #fff; }
+
+  .customer-search-wrap { position: relative; }
+  .customer-search-wrap .form-control { padding-left: 32px; }
+  .search-clear {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    color: #8a9a93;
+    font-size: 14px;
+    display: none;
+  }
+  .search-clear.visible { display: block; }
+  .search-results {
+    position: absolute;
+    z-index: 100;
+    background: #fff;
+    border: 1px solid #e8eeeb;
+    border-radius: 10px;
+    max-height: 220px;
+    overflow-y: auto;
+    margin-top: 4px;
+    box-shadow: 0 4px 16px rgba(0,0,0,.1);
+    display: none;
+    width: 100%;
+  }
+  .search-results.visible { display: block; }
+  .search-results .search-item {
+    padding: 10px 14px;
+    cursor: pointer;
+    font-size: 13px;
+    color: #2d3a34;
+    border-bottom: 1px solid #f1f4f2;
+  }
+  .search-results .search-item:hover { background: #f0faf5; }
+  .search-results .search-item .phone {
+    color: #8a9a93;
+    font-size: 11px;
+    margin-right: 8px;
+  }
+  .search-results .search-empty {
+    padding: 12px;
+    text-align: center;
+    color: #8a9a93;
+    font-size: 12px;
+  }
+
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(18, 61, 50, .5);
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-box {
+    background: #fff;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 480px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(0,0,0,.3);
+  }
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid #eef2f0;
+  }
+  .modal-header h3 { margin: 0; font-size: 16px; font-weight: 700; color: #123D32; }
+  .modal-close {
+    background: none;
+    border: none;
+    font-size: 18px;
+    cursor: pointer;
+    color: #8a9a93;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    transition: all .2s;
+  }
+  .modal-close:hover { background: #f1f4f2; color: #c0392b; }
+  .modal-body { padding: 20px; }
+  .modal-body .form-group { margin-bottom: 14px; }
+  .modal-errors {
+    background: #fdecec;
+    color: #c0392b;
+    border: 1px solid #f5c6c6;
+    border-radius: 8px;
+    padding: 10px;
+    font-size: 12px;
+    margin-bottom: 12px;
+    display: none;
+  }
+  .modal-errors.visible { display: block; }
+  .modal-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    margin-top: 16px;
+  }
+
+  .bl-dropzone {
+    border: 2px dashed #9fd8c2;
+    border-radius: 14px;
+    background: #f7faf9;
+    padding: 28px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all .2s;
+    position: relative;
+  }
+  .bl-dropzone:hover {
+    border-color: #26966F;
+    background: #f0faf5;
+  }
+  .bl-dropzone.dragover {
+    border-color: #26966F;
+    background: #e6f7ef;
+    box-shadow: 0 0 0 4px rgba(38, 150, 111, 0.12);
+  }
+  .bl-dropzone.has-file {
+    border-style: solid;
+    border-color: #26966F;
+    background: #f0faf5;
+  }
+  .bl-dropzone-icon {
+    font-size: 36px;
+    color: #26966F;
+    margin-bottom: 8px;
+    display: block;
+  }
+  .bl-dropzone-text {
+    font-size: 14px;
+    font-weight: 700;
+    color: #123D32;
+    margin-bottom: 4px;
+  }
+  .bl-dropzone-hint {
+    font-size: 12px;
+    color: #5d736c;
+  }
+  .bl-file-info {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 10px;
+    padding: 10px 14px;
+    background: #fff;
+    border: 1px solid #9fd8c2;
+    border-radius: 10px;
+  }
+  .bl-file-info.visible { display: flex; }
+  .bl-file-info-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: #123D32;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .bl-file-info-name i { color: #26966F; font-size: 18px; }
+  .bl-file-remove {
+    background: #fdecec;
+    color: #c0392b;
+    border: none;
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all .2s;
+    flex-shrink: 0;
+  }
+  .bl-file-remove:hover { background: #c0392b; color: #fff; }
 </style>
 
 {% endblock %}
@@ -122,6 +326,7 @@
             <small class="card-subtitle">
               رقم الملف: {{ shipment_file.file_number }}
               — الحالة: {{ shipment_file.get_current_stage_display }}
+              — {{ shipment_file.get_status_display }}
             </small>
           {% endif %}
         {% endif %}
@@ -134,27 +339,42 @@
       </div>
     </div>
 
-
-    
     <div class="card-body" style="padding:24px;">
-      <form method="post" enctype="multipart/form-data" class="create-form"  {% if mode == "create" %}data-loader{% endif %}>
+      <form method="post" enctype="multipart/form-data" class="create-form" {% if mode == "create" %}data-loader{% endif %}>
         {% csrf_token %}
 
         {% if form.non_field_errors %}
-          <div class="alert-err">
-            {{ form.non_field_errors }}
-          </div>
+          <div class="alert-err">{{ form.non_field_errors }}</div>
         {% endif %}
 
         <div class="grid-2">
-          <div class="form-group">
-            <label for="{{ form.customer.id_for_label }}" class="form-label">
-              {{ form.customer.label }} {% if form.customer.field.required %}<span class="req">*</span>{% endif %}
+          <div class="form-group customer-field-group">
+            <label class="form-label">
+              العميل <span class="req">*</span>
+              <button type="button" class="btn-quick-add" id="btn_quick_add_customer" title="إضافة عميل جديد">
+                <i class="bi bi-plus-circle"></i> إضافة
+              </button>
             </label>
-            {{ form.customer }}
-            {% if form.customer.errors %}
-              <div class="field-error">{{ form.customer.errors }}</div>
-            {% endif %}
+            <div class="customer-search-wrap">
+              <input type="text" id="customer_search" class="form-control"
+                     placeholder="ابحث عن عميل..." autocomplete="off">
+              <span class="search-clear" id="customer_clear">✕</span>
+              <input type="hidden" id="id_customer" name="customer"
+                     value="{{ form.customer.value|default:'' }}">
+              <div id="customer_search_results" class="search-results"></div>
+            </div>
+            {% for e in form.customer.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">الوكيل الملاحي</label>
+            {{ form.shipping_agent }}
+            {% for e in form.shipping_agent.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+            <datalist id="shipping_agent_list">
+              {% for agent in shipping_agent_suggestions %}
+                <option value="{{ agent }}"></option>
+              {% endfor %}
+            </datalist>
           </div>
 
           <div class="form-group">
@@ -162,9 +382,7 @@
               {{ form.shipment_type.label }}
             </label>
             {{ form.shipment_type }}
-            {% if form.shipment_type.errors %}
-              <div class="field-error">{{ form.shipment_type.errors }}</div>
-            {% endif %}
+            {% if form.shipment_type.errors %}<div class="field-error">{{ form.shipment_type.errors }}</div>{% endif %}
           </div>
 
           <div class="form-group">
@@ -172,9 +390,7 @@
               {{ form.transport_type.label }} {% if form.transport_type.field.required %}<span class="req">*</span>{% endif %}
             </label>
             {{ form.transport_type }}
-            {% if form.transport_type.errors %}
-              <div class="field-error">{{ form.transport_type.errors }}</div>
-            {% endif %}
+            {% if form.transport_type.errors %}<div class="field-error">{{ form.transport_type.errors }}</div>{% endif %}
           </div>
 
           <div class="form-group">
@@ -182,9 +398,7 @@
               {{ form.customs_computer_number.label }}
             </label>
             {{ form.customs_computer_number }}
-            {% if form.customs_computer_number.errors %}
-              <div class="field-error">{{ form.customs_computer_number.errors }}</div>
-            {% endif %}
+            {% if form.customs_computer_number.errors %}<div class="field-error">{{ form.customs_computer_number.errors }}</div>{% endif %}
           </div>
 
           <div class="form-group">
@@ -192,9 +406,7 @@
               {{ form.assigned_to.label }}
             </label>
             {{ form.assigned_to }}
-            {% if form.assigned_to.errors %}
-              <div class="field-error">{{ form.assigned_to.errors }}</div>
-            {% endif %}
+            {% if form.assigned_to.errors %}<div class="field-error">{{ form.assigned_to.errors }}</div>{% endif %}
           </div>
 
           <div class="form-group">
@@ -202,9 +414,7 @@
               {{ form.expected_delivery_date.label }}
             </label>
             {{ form.expected_delivery_date }}
-            {% if form.expected_delivery_date.errors %}
-              <div class="field-error">{{ form.expected_delivery_date.errors }}</div>
-            {% endif %}
+            {% if form.expected_delivery_date.errors %}<div class="field-error">{{ form.expected_delivery_date.errors }}</div>{% endif %}
           </div>
 
           <div class="form-group">
@@ -212,9 +422,7 @@
               {{ form.import_date.label }}
             </label>
             {{ form.import_date }}
-            {% if form.import_date.errors %}
-              <div class="field-error">{{ form.import_date.errors }}</div>
-            {% endif %}
+            {% if form.import_date.errors %}<div class="field-error">{{ form.import_date.errors }}</div>{% endif %}
           </div>
 
           <div class="form-group">
@@ -222,21 +430,59 @@
               {{ form.import_license.label }}
             </label>
             {{ form.import_license }}
-            {% if form.import_license.errors %}
-              <div class="field-error">{{ form.import_license.errors }}</div>
-            {% endif %}
+            {% if form.import_license.errors %}<div class="field-error">{{ form.import_license.errors }}</div>{% endif %}
           </div>
 
-          {# حقول أمر التسليم — تظهر فقط عند السماح #}
+          {% if mode == "update" %}
+            <div class="form-group">
+              <label for="{{ form.current_stage.id_for_label }}" class="form-label">
+                {{ form.current_stage.label }} <span class="req">*</span>
+              </label>
+              {{ form.current_stage }}
+              {% if form.current_stage.errors %}<div class="field-error">{{ form.current_stage.errors }}</div>{% endif %}
+            </div>
+
+            <div class="form-group">
+              <label for="{{ form.status.id_for_label }}" class="form-label">
+                {{ form.status.label }} <span class="req">*</span>
+              </label>
+              {{ form.status }}
+              {% if form.status.errors %}<div class="field-error">{{ form.status.errors }}</div>{% endif %}
+              
+            </div>
+
+            <div class="form-group">
+              <label for="{{ form.declar_number.id_for_label }}" class="form-label">
+                {{ form.declar_number.label }}
+              </label>
+              {{ form.declar_number }}
+              {% if form.declar_number.errors %}<div class="field-error">{{ form.declar_number.errors }}</div>{% endif %}
+            </div>
+
+            <div class="form-group">
+              <label for="{{ form.declared_at.id_for_label }}" class="form-label">
+                {{ form.declared_at.label }}
+              </label>
+              {{ form.declared_at }}
+              {% if form.declared_at.errors %}<div class="field-error">{{ form.declared_at.errors }}</div>{% endif %}
+            </div>
+
+            <div class="form-group">
+              <label for="{{ form.declar_approved_at.id_for_label }}" class="form-label">
+                {{ form.declar_approved_at.label }}
+              </label>
+              {{ form.declar_approved_at }}
+              {% if form.declar_approved_at.errors %}<div class="field-error">{{ form.declar_approved_at.errors }}</div>{% endif %}
+            </div>
+          {% endif %}
+
           {% if mode == "update" and form.delivery_order.field.disabled == False %}
             <div class="form-group">
               <label for="{{ form.delivery_order.id_for_label }}" class="form-label">
                 {{ form.delivery_order.label }}
               </label>
               {{ form.delivery_order }}
-              {% if form.delivery_order.errors %}
-                <div class="field-error">{{ form.delivery_order.errors }}</div>
-              {% endif %}
+              {% if form.delivery_order.errors %}<div class="field-error">{{ form.delivery_order.errors }}</div>{% endif %}
             </div>
 
             <div class="form-group">
@@ -244,23 +490,27 @@
                 {{ form.delivery_order_date.label }}
               </label>
               {{ form.delivery_order_date }}
-              {% if form.delivery_order_date.errors %}
-                <div class="field-error">{{ form.delivery_order_date.errors }}</div>
-              {% endif %}
+              {% if form.delivery_order_date.errors %}<div class="field-error">{{ form.delivery_order_date.errors }}</div>{% endif %}
             </div>
           {% endif %}
         </div>
 
-        {# ملف البوليصة — للإنشاء فقط #}
         {% if mode == "create" %}
           <div class="form-group" style="margin-top:16px;">
-            <label for="{{ form.bl_file.id_for_label }}" class="form-label">
-              {{ form.bl_file.label }}
-            </label>
-            {{ form.bl_file }}
-            {% if form.bl_file.errors %}
-              <div class="field-error">{{ form.bl_file.errors }}</div>
-            {% endif %}
+            <label class="form-label">{{ form.bl_file.label }}</label>
+            <div class="bl-dropzone" id="bl_dropzone" tabindex="0">
+              <i class="bi bi-cloud-arrow-up bl-dropzone-icon"></i>
+              <div class="bl-dropzone-text">اسحب ملف البوليصة هنا أو انقر للاختيار</div>
+            </div>
+            <div class="bl-file-info" id="bl_file_info">
+              <span class="bl-file-info-name">
+                <i class="bi bi-file-earmark-pdf"></i>
+                <span id="bl_file_name"></span>
+              </span>
+              <button type="button" class="bl-file-remove" id="bl_file_remove">إزالة</button>
+            </div>
+            <div style="display:none;">{{ form.bl_file }}</div>
+            {% if form.bl_file.errors %}<div class="field-error">{{ form.bl_file.errors }}</div>{% endif %}
           </div>
         {% endif %}
 
@@ -269,16 +519,14 @@
             {{ form.notes.label }}
           </label>
           {{ form.notes }}
-          {% if form.notes.errors %}
-            <div class="field-error">{{ form.notes.errors }}</div>
-          {% endif %}
+          {% if form.notes.errors %}<div class="field-error">{{ form.notes.errors }}</div>{% endif %}
         </div>
 
         <div class="form-actions">
           <button type="submit" class="btn btn-primary">
             <i class="bi bi-check2-circle"></i>
             <span class="btn-text">
-              {% if mode == "create" %}حفظ ومتابعة{% else %}حفظ التعديلات{% endif %}
+              {% if mode == "create" %}حفظ {% else %}حفظ {% endif %}
             </span>
           </button>
 
@@ -294,4 +542,274 @@
   </div>
 </div>
 
+<div class="modal-overlay" id="quick_customer_modal" style="display:none;">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>إضافة عميل</h3>
+      <button type="button" class="modal-close" id="quick_customer_close">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="quick_customer_form" method="post" novalidate>
+        {% csrf_token %}
+        <div class="form-group">
+          <label class="form-label">الاسم الكامل <span class="req">*</span></label>
+          <input type="text" name="full_name" class="form-control" placeholder="الاسم الكامل" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">الهاتف</label>
+          <input type="text" name="phone" class="form-control" placeholder="09xxxxxxxx">
+        </div>
+        <div class="form-group">
+          <label class="form-label">رقم الاحصاءة</label>
+          <input type="text" name="census_number" class="form-control" placeholder="XXXX">
+        </div>
+        <div class="form-group">
+          <label class="form-label">العنوان</label>
+          <textarea name="address" class="form-control" rows="2" placeholder="العنوان"></textarea>
+        </div>
+        <div class="form-group" style="display:flex; align-items:center; gap:8px;">
+          <input type="checkbox" name="is_active" id="quick_is_active" checked
+                 style="width:18px; height:18px; cursor:pointer;">
+          <label for="quick_is_active" style="margin:0; cursor:pointer;">نشط</label>
+        </div>
+        <div class="form-group">
+          <label class="form-label">الدين الافتتاحي (د.ل)</label>
+          <input type="number" name="lyd_debt_balance" class="form-control"
+                 step="0.01" min="0" placeholder="0.00" value="0">
+        </div>
+        <div class="form-group">
+          <label class="form-label">الدين الافتتاحي (USD)</label>
+          <input type="number" name="usd_debt_balance" class="form-control"
+                 step="0.01" min="0" placeholder="0.00" value="0">
+        </div>
+        <div class="form-group">
+          <label class="form-label">الدين الافتتاحي (EUR)</label>
+          <input type="number" name="eur_debt_balance" class="form-control"
+                 step="0.01" min="0" placeholder="0.00" value="0">
+        </div>
+        <div class="modal-errors" id="quick_customer_errors"></div>
+        <div class="modal-actions">
+          <button type="submit" class="btn btn-primary">حفظ</button>
+          <button type="button" class="btn btn-outline" id="quick_customer_cancel">إلغاء</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+
+<script>
+(function(){
+  const CUSTOMERS = {{ customers_for_search|safe }};
+
+  const searchInput   = document.getElementById('customer_search');
+  const hiddenInput   = document.getElementById('id_customer');
+  const resultsBox    = document.getElementById('customer_search_results');
+  const clearBtn      = document.getElementById('customer_clear');
+
+  function renderResults(list) {
+    if (!list.length) {
+      resultsBox.innerHTML = '<div class="search-empty">لا توجد نتائج</div>';
+      resultsBox.classList.add('visible');
+      return;
+    }
+    resultsBox.innerHTML = list.map(c => `
+      <div class="search-item" data-id="${c.id}" data-name="${c.name}">
+        ${c.name} <span class="phone">${c.phone || ''}</span>
+      </div>
+    `).join('');
+    resultsBox.classList.add('visible');
+  }
+
+  function filterCustomers(q) {
+    if (!q) return [];
+    const term = q.trim().toLowerCase();
+    return CUSTOMERS.filter(c =>
+      c.name.toLowerCase().includes(term) ||
+      (c.phone || '').toLowerCase().includes(term)
+    ).slice(0, 20);
+  }
+
+  searchInput?.addEventListener('input', () => {
+    const q = searchInput.value;
+    hiddenInput.value = '';
+    clearBtn.classList.toggle('visible', q.length > 0);
+    if (!q.trim()) {
+      resultsBox.classList.remove('visible');
+      return;
+    }
+    renderResults(filterCustomers(q));
+  });
+
+  resultsBox?.addEventListener('click', (e) => {
+    const item = e.target.closest('.search-item');
+    if (!item) return;
+    hiddenInput.value = item.dataset.id;
+    searchInput.value = item.dataset.name;
+    resultsBox.classList.remove('visible');
+    clearBtn.classList.add('visible');
+  });
+
+  clearBtn?.addEventListener('click', () => {
+    searchInput.value = '';
+    hiddenInput.value = '';
+    resultsBox.classList.remove('visible');
+    clearBtn.classList.remove('visible');
+    searchInput.focus();
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.customer-field-group')) {
+      resultsBox?.classList.remove('visible');
+    }
+  });
+
+  const selected = CUSTOMERS.find(c => String(c.id) === String(hiddenInput.value));
+  if (selected) {
+    searchInput.value = selected.name;
+    clearBtn.classList.add('visible');
+  }
+
+  const modal        = document.getElementById('quick_customer_modal');
+  const openBtn      = document.getElementById('btn_quick_add_customer');
+  const closeBtn     = document.getElementById('quick_customer_close');
+  const cancelBtn    = document.getElementById('quick_customer_cancel');
+  const form         = document.getElementById('quick_customer_form');
+  const errorsBox    = document.getElementById('quick_customer_errors');
+  const csrfToken    = form.querySelector('[name=csrfmiddlewaretoken]').value;
+
+  function openModal() {
+    modal.style.display = 'flex';
+    form.reset();
+    form.querySelector('[name=csrfmiddlewaretoken]').value = csrfToken;
+    errorsBox.classList.remove('visible');
+    form.querySelector('[name=full_name]').focus();
+  }
+  function closeModal() { modal.style.display = 'none'; }
+
+  openBtn?.addEventListener('click', openModal);
+  closeBtn?.addEventListener('click', closeModal);
+  cancelBtn?.addEventListener('click', closeModal);
+  modal?.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    errorsBox.classList.remove('visible');
+
+    const fd = new FormData(form);
+    try {
+      const res = await fetch("{% url 'customer_quick_create' %}", {
+        method: 'POST',
+        headers: { 'X-CSRFToken': csrfToken },
+        body: fd,
+      });
+
+      const text = await res.text();
+      let data;
+      try { data = JSON.parse(text); }
+      catch (parseErr) {
+        errorsBox.innerHTML = 'خطأ من الخادم (' + res.status + ')';
+        errorsBox.classList.add('visible');
+        return;
+      }
+
+      if (data.success) {
+        CUSTOMERS.push({
+          id: data.customer.id,
+          name: data.customer.full_name,
+          phone: data.customer.phone,
+        });
+        hiddenInput.value = data.customer.id;
+        searchInput.value = data.customer.full_name;
+        clearBtn.classList.add('visible');
+        closeModal();
+      } else {
+        const messages = [];
+        for (const [field, errs] of Object.entries(data.errors || {})) {
+          errs.forEach(msg => messages.push(msg));
+        }
+        errorsBox.innerHTML = messages.join('<br>');
+        errorsBox.classList.add('visible');
+      }
+    } catch (err) {
+      errorsBox.innerHTML = 'حدث خطأ في الاتصال. حاول مرة أخرى.';
+      errorsBox.classList.add('visible');
+    }
+  });
+
+  const dropzone  = document.getElementById('bl_dropzone');
+  const fileInput = document.getElementById('id_bl_file');
+  const fileInfo  = document.getElementById('bl_file_info');
+  const fileName  = document.getElementById('bl_file_name');
+  const removeBtn = document.getElementById('bl_file_remove');
+
+  if (dropzone && fileInput) {
+    const MAX_SIZE = 10 * 1024 * 1024;
+
+    function showFile(file) {
+      if (!file) {
+        fileInfo.classList.remove('visible');
+        dropzone.classList.remove('has-file');
+        return;
+      }
+      fileName.textContent = file.name + ' (' + (file.size / 1024 / 1024).toFixed(2) + ' MB)';
+      fileInfo.classList.add('visible');
+      dropzone.classList.add('has-file');
+    }
+
+    function assignFile(file) {
+      if (!file) return;
+      if (file.type !== 'application/pdf') {
+        alert('الرجاء اختيار ملف PDF فقط.');
+        return;
+      }
+      if (file.size > MAX_SIZE) {
+        alert('حجم الملف يتجاوز 10 ميجابايت.');
+        return;
+      }
+      const dt = new DataTransfer();
+      dt.items.add(file);
+      fileInput.files = dt.files;
+      showFile(file);
+    }
+
+    dropzone.addEventListener('click', () => fileInput.click());
+    dropzone.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); }
+    });
+
+    dropzone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      dropzone.classList.add('dragover');
+    });
+    dropzone.addEventListener('dragleave', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      dropzone.classList.remove('dragover');
+    });
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      dropzone.classList.remove('dragover');
+      const files = e.dataTransfer.files;
+      if (files && files.length) assignFile(files[0]);
+    });
+
+    fileInput.addEventListener('change', () => {
+      if (fileInput.files && fileInput.files.length) {
+        showFile(fileInput.files[0]);
+      } else {
+        showFile(null);
+      }
+    });
+
+    removeBtn?.addEventListener('click', () => {
+      fileInput.value = '';
+      showFile(null);
+    });
+  }
+})();
+</script>
 {% endblock %}

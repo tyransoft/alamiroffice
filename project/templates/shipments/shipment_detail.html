@@ -269,129 +269,129 @@
     .card-header { padding: 14px 16px; }
     .card-title { font-size: 15px; }
   }
+
   /* ═══ Modal ═══ */
-.modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(18, 61, 50, 0.45);
-  display: none;
-  align-items: center;
-  justify-content: center;
-  z-index: 1000;
-  padding: 16px;
-}
-.modal-overlay.show { display: flex; }
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(18, 61, 50, 0.45);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 16px;
+  }
+  .modal-overlay.show { display: flex; }
 
-.modal-box {
-  background: #fff;
-  border-radius: 16px;
-  width: 100%;
-  max-width: 460px;
-  box-shadow: 0 12px 40px rgba(18, 61, 50, 0.25);
-  overflow: hidden;
-  animation: modalIn 0.2s ease;
-}
-@keyframes modalIn {
-  from { transform: translateY(12px); opacity: 0; }
-  to   { transform: translateY(0);    opacity: 1; }
-}
-.modal-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 16px 20px;
-  border-bottom: 1px solid #eef2f0;
-  background: #f7faf9;
-}
-.modal-title {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 15px;
-  font-weight: 700;
-  color: #123D32;
-}
-.modal-close {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  background: transparent;
-  border: none;
-  color: #5e6e66;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.2s;
-}
-.modal-close:hover {
-  background: #eef2f0;
-  color: #c0392b;
-}
-.modal-body { padding: 20px; }
+  .modal-box {
+    background: #fff;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 460px;
+    box-shadow: 0 12px 40px rgba(18, 61, 50, 0.25);
+    overflow: hidden;
+    animation: modalIn 0.2s ease;
+  }
+  @keyframes modalIn {
+    from { transform: translateY(12px); opacity: 0; }
+    to   { transform: translateY(0);    opacity: 1; }
+  }
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid #eef2f0;
+    background: #f7faf9;
+  }
+  .modal-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #123D32;
+  }
+  .modal-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: transparent;
+    border: none;
+    color: #5e6e66;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+  .modal-close:hover {
+    background: #eef2f0;
+    color: #c0392b;
+  }
+  .modal-body { padding: 20px; }
 
-.lang-options {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.lang-option {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 14px 16px;
-  background: #fff;
-  border: 1.5px solid #e8eeeb;
-  border-radius: 12px;
-  text-decoration: none;
-  color: inherit;
-  transition: all 0.2s;
-}
-.lang-option:hover {
-  border-color: #26966F;
-  background: #f2fbf7;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 14px rgba(38, 150, 111, 0.15);
-}
-.lang-option-flag {
-  width: 44px;
-  height: 44px;
-  border-radius: 10px;
-  background: #e6f7ef;
-  color: #1e6b4f;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 15px;
-  font-weight: 800;
-  flex-shrink: 0;
-}
-.lang-option:hover .lang-option-flag {
-  background: #26966F;
-  color: #fff;
-}
-.lang-option-info { flex: 1; }
-.lang-option-name {
-  font-size: 14px;
-  font-weight: 800;
-  color: #123D32;
-}
-.lang-option-sub {
-  font-size: 11px;
-  color: #5e6e66;
-  margin-top: 2px;
-}
-.lang-option > i {
-  color: #c8d2cd;
-  font-size: 16px;
-  transition: all 0.2s;
-}
-.lang-option:hover > i {
-  color: #26966F;
-  transform: translateX(-3px);
-}
+  .lang-options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .lang-option {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    background: #fff;
+    border: 1.5px solid #e8eeeb;
+    border-radius: 12px;
+    text-decoration: none;
+    color: inherit;
+    transition: all 0.2s;
+  }
+  .lang-option:hover {
+    border-color: #26966F;
+    background: #f2fbf7;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 14px rgba(38, 150, 111, 0.15);
+  }
+  .lang-option-flag {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    background: #e6f7ef;
+    color: #1e6b4f;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+  .lang-option:hover .lang-option-flag {
+    background: #26966F;
+    color: #fff;
+  }
+  .lang-option-info { flex: 1; }
+  .lang-option-name {
+    font-size: 14px;
+    font-weight: 800;
+    color: #123D32;
+  }
+  .lang-option-sub {
+    font-size: 11px;
+    color: #5e6e66;
+    margin-top: 2px;
+  }
+  .lang-option > i {
+    color: #c8d2cd;
+    font-size: 16px;
+    transition: all 0.2s;
+  }
+  .lang-option:hover > i {
+    color: #26966F;
+    transform: translateX(-3px);
+  }
 </style>
-
 
 {% endblock %}
 {% block content %}
@@ -440,7 +440,6 @@
   <div class="actions-bar">
     <div class="actions-group">
       <div class="actions-group-buttons">
-       
         <a href="{% url 'shipment_file_update' shipment.pk %}" class="btn btn-outline btn-sm">
           <i class="bi bi-pencil-square"></i> تعديل
         </a>
@@ -466,9 +465,12 @@
         <a href="{% url 'shipment_expenses_by_shipment' shipment.pk %}" class="btn btn-outline btn-sm">
           <i class="bi bi-list-check"></i> عرض المصاريف
         </a>
+        {% if shipment.status == 'open' %}
+
         <a href="{% url 'shipment_expense_create_for_shipment' shipment.pk %}" class="btn btn-outline btn-sm">
           <i class="bi bi-plus-lg"></i> إضافة مصروف
         </a>
+        {% endif %}
       </div>
     </div>
 
@@ -477,15 +479,20 @@
         <a href="{% url 'shipment_jl_print' shipment.pk %}" target="_blank" class="btn btn-outline btn-sm">
           <i class="bi bi-file-earmark-text"></i> طباعة ج.ل
         </a>
+        <a href="{% url 'shipment_packing_list_print' shipment.pk %}" target="_blank" class="btn btn-outline btn-sm">
+          <i class="bi bi-file-earmark-text"></i> طباعة قائمة تعبئة
+        </a>
+        <a href="#" class="btn btn-outline btn-sm" id="openCountryCertBtn">
+  <i class="bi bi-file-earmark-text"></i> طباعة شهادة منشأ
+</a>
         {% if shipment.current_stage == 'waiting_release'  %}
-        
         <a href="{% url 'print_declaration' shipment.pk %}" target="_blank" class="btn btn-outline btn-sm">
           <i class="bi bi-file-earmark-text"></i> طباعة الإقرار
         </a>
         {% endif %}
         {% if shipment.status == 'closed' %}
         <button type="button" class="btn btn-outline btn-sm" id="openFinalInvoiceBtn">
-         <i class="bi bi-file-earmark-text"></i> طباعة الفاتورة النهائية
+          <i class="bi bi-file-earmark-text"></i> طباعة الفاتورة النهائية
         </button>
         {% endif %}
       </div>
@@ -500,12 +507,12 @@
         {% endif %}
         {% if shipment.status == 'open' and shipment.current_stage == 'waiting_delivery' %}
           <a href="{% url 'shipment_to_declaration' shipment.pk %}" class="btn btn-primary btn-sm">
-            <i class="bi bi-check2-circle"></i> استلام امر التسليم 
+            <i class="bi bi-check2-circle"></i> استلام امر التسليم
           </a>
         {% endif %}
         {% if shipment.status == 'open' and shipment.current_stage == 'preparing_declaration' %}
           <a href="{% url 'shipment_file_submit_declaration' shipment.pk %}" class="btn btn-primary btn-sm">
-            <i class="bi bi-check2-circle"></i> تقديم الاقرار 
+            <i class="bi bi-check2-circle"></i> تقديم الاقرار
           </a>
         {% endif %}
       </div>
@@ -513,9 +520,7 @@
   </div>
 
   <div class="card">
-    <div class="card-header">
-     
-    </div>
+    <div class="card-header"></div>
     <div class="card-body" style="padding:24px;">
 
       <div class="info-grid">
@@ -524,37 +529,37 @@
           <span class="info-value">{{ shipment.customer.full_name }}</span>
         </div>
         <div class="info-item">
-          <span class="info-label"> الهاتف</span>
+          <span class="info-label">الهاتف</span>
           <span class="info-value">{{ shipment.customer.phone|default:"—" }}</span>
         </div>
         <div class="info-item">
-          <span class="info-label"> العنوان</span>
+          <span class="info-label">العنوان</span>
           <span class="info-value">{{ shipment.customer.address|default:"—" }}</span>
         </div>
         <div class="info-item">
-          <span class="info-label"> نوع العملية</span>
+          <span class="info-label">نوع العملية</span>
           <span class="info-value">{{ shipment.get_shipment_type_display }}</span>
         </div>
         <div class="info-item">
-          <span class="info-label"> نوع النقل</span>
+          <span class="info-label">نوع النقل</span>
           <span class="info-value">{{ shipment.get_transport_type_display }}</span>
         </div>
         <div class="info-item">
-          <span class="info-label"> الحاسب الآلي بالجمارك</span>
+          <span class="info-label">الحاسب الآلي بالجمارك</span>
           <span class="info-value">{{ shipment.customs_computer_number|default:"—" }}</span>
         </div>
         <div class="info-item">
-          <span class="info-label"> المخول الجمركي</span>
+          <span class="info-label">المخول الجمركي</span>
           <span class="info-value">{{ shipment.assigned_to|default:"—" }}</span>
         </div>
         <div class="info-item">
-          <span class="info-label"> أنشئ بواسطة</span>
+          <span class="info-label">أنشئ بواسطة</span>
           <span class="info-value">
             {{ shipment.created_by.get_full_name|default:shipment.created_by.username|default:"—" }}
           </span>
         </div>
         <div class="info-item">
-          <span class="info-label"> تاريخ الفتح</span>
+          <span class="info-label">تاريخ الفتح</span>
           <span class="info-value">{{ shipment.created_at|date:"Y-m-d H:i" }}</span>
         </div>
       </div>
@@ -565,11 +570,11 @@
           <span class="info-value">{{ shipment.credit_bank|default:"—" }}</span>
         </div>
         <div class="info-item">
-          <span class="info-label"> رقم الاعتماد</span>
+          <span class="info-label">رقم الاعتماد</span>
           <span class="info-value">{{ shipment.credit_number|default:"—" }}</span>
         </div>
         <div class="info-item">
-          <span class="info-label"> رخصة الاستيراد</span>
+          <span class="info-label">رخصة الاستيراد</span>
           <span class="info-value">{{ shipment.import_license|default:"—" }}</span>
         </div>
         <div class="info-item">
@@ -581,21 +586,35 @@
           <span class="info-value">{{ shipment.expected_delivery_date|date:"Y-m-d"|default:"—" }}</span>
         </div>
         <div class="info-item">
-          <span class="info-label"> رقم أمر التسليم</span>
+          <span class="info-label">رقم أمر التسليم</span>
           <span class="info-value">{{ shipment.delivery_order|default:"—" }}</span>
         </div>
         <div class="info-item">
-          <span class="info-label"> تاريخ أمر التسليم</span>
+          <span class="info-label">تاريخ أمر التسليم</span>
           <span class="info-value">{{ shipment.delivery_order_date|date:"Y-m-d"|default:"—" }}</span>
         </div>
         <div class="info-item">
-          <span class="info-label"> عدد النسخ</span>
+          <span class="info-label">عدد النسخ</span>
           <span class="info-value">{{ shipment.copeis_count }}</span>
         </div>
         <div class="info-item">
-          <span class="info-label"> العملة / سعر الصرف</span>
+          <span class="info-label">العملة / سعر الصرف</span>
           <span class="info-value">{{ shipment.currency }} — {{ shipment.exchange_rate }}</span>
         </div>
+
+        <div class="info-item">
+          <span class="info-label">رقم الإقرار الجمركي</span>
+          <span class="info-value">{{ shipment.declar_number|default:"—" }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">تاريخ تقديم الإقرار</span>
+          <span class="info-value">{{ shipment.declared_at|date:"Y-m-d"|default:"—" }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">تاريخ الموافقة على الإقرار</span>
+          <span class="info-value">{{ shipment.declar_approved_at|date:"Y-m-d"|default:"—" }}</span>
+        </div>
+
         {% if shipment.closed_at %}
         <div class="info-item">
           <span class="info-label">تاريخ الإغلاق</span>
@@ -610,7 +629,7 @@
 
       <div class="info-grid" style="margin-top:12px;">
         <div class="info-item">
-          <span class="info-label"> طريقة احتساب الأتعاب</span>
+          <span class="info-label">طريقة احتساب الأتعاب</span>
           <span class="info-value">
             {% if shipment.fee_type == "fixed" %}
               <span class="badge badge-info">أتعاب ثابتة</span>
@@ -633,14 +652,29 @@
 
         {% if shipment.fee_type == "percentage" or shipment.fee_type == "both" %}
         <div class="info-item">
-          <span class="info-label"> نسبة الأتعاب</span>
+          <span class="info-label">نسبة الأتعاب</span>
           <span class="info-value">{{ shipment.fee_percentage }}% — {{ percentage_amount|floatformat:2|intcomma }} د.ل</span>
         </div>
         {% endif %}
 
         <div class="info-item highlight-soft">
-          <span class="info-label"> إجمالي الأتعاب</span>
+          <span class="info-label">إجمالي الأتعاب</span>
           <span class="info-value">{{ shipment.fee_amount|floatformat:2|intcomma }} د.ل</span>
+        </div>
+
+        <!-- ═══ الربح ونسبته (جديد) ═══ -->
+        <div class="info-item highlight-soft">
+          <span class="info-label">الربح</span>
+          <span class="info-value" style="color: {% if profit_amount >= 0 %}#1e6b4f{% else %}#c0392b{% endif %};">
+            {{ profit_amount|floatformat:2|intcomma }} د.ل
+          </span>
+        </div>
+
+        <div class="info-item highlight-soft">
+          <span class="info-label">نسبة الربح</span>
+          <span class="info-value" style="color: {% if profit_percentage >= 0 %}#1e6b4f{% else %}#c0392b{% endif %};">
+            {{ profit_percentage|floatformat:2 }}%
+          </span>
         </div>
 
         <div class="info-item highlight-soft">
@@ -656,14 +690,14 @@
         {% if shipment.currency == 'USD' %}
           {% if shipment.usd_total_invoice_amount %}
           <div class="info-item highlight-soft">
-            <span class="info-label"> إجمالي العملية بالدولار</span>
+            <span class="info-label">إجمالي العملية بالدولار</span>
             <span class="info-value">{{ shipment.usd_total_invoice_amount|floatformat:2|intcomma }} USD</span>
           </div>
           {% endif %}
         {% elif shipment.currency == 'EUR' %}
           {% if shipment.eur_total_invoice_amount %}
           <div class="info-item highlight-soft">
-            <span class="info-label"> إجمالي العملية باليورو</span>
+            <span class="info-label">إجمالي العملية باليورو</span>
             <span class="info-value">{{ shipment.eur_total_invoice_amount|floatformat:2|intcomma }} EUR</span>
           </div>
           {% endif %}
@@ -672,7 +706,7 @@
 
       {% if shipment.notes %}
       <div class="notes-box">
-        <div class="notes-label"> ملاحظات</div>
+        <div class="notes-label">ملاحظات</div>
         <div class="notes-text">{{ shipment.notes }}</div>
       </div>
       {% endif %}
@@ -682,7 +716,7 @@
   <div class="card" style="margin-top:24px;">
     <div class="card-header">
       <div class="card-header-left">
-        <span class="card-title">بوليصة الشحن </span>
+        <span class="card-title">بوليصة الشحن</span>
       </div>
     </div>
     <div class="card-body" style="padding:0;overflow:hidden;">
@@ -709,7 +743,7 @@
               <td>
                 {% if bill.original_file %}
                 <a href="{{ bill.original_file.url }}" target="_blank" class="file-link">
-                   عرض الملف
+                  عرض الملف
                 </a>
                 {% else %}
                 <span class="text-muted">—</span>
@@ -726,10 +760,10 @@
               <td>{{ bill.created_at|date:"Y-m-d H:i" }}</td>
               <td>
                 <a href="{% url 'bill_of_lading_review' bill.pk %}" class="btn btn-outline btn-sm">
-                   مراجعة
+                  مراجعة
                 </a>
                 <a href="{% url 'shipment_bl_delete' bill.pk %}" class="btn btn-outline btn-sm">
-                   حذف
+                  حذف
                 </a>
               </td>
             </tr>
@@ -751,17 +785,65 @@
   </div>
 
   <div class="card" style="margin-top:24px;">
-    <div class="card-header" style="cursor:pointer;" data-toggle-financial>
+    <div class="card-header" style="cursor:pointer;" data-toggle-expenses-group>
       <div class="card-header-left">
         <span class="card-title">
-          البيانات المالية للفاتورة التجارية
+          مصاريف الشحنة 
+          <span class="badge badge-primary" style="margin-right:8px;">
+            {{ expense_groups|length }}
+          </span>
         </span>
+      </div>
+      <div class="card-header-right">
+        
+        <span class="toggle-arrow"><i class="bi bi-chevron-down"></i></span>
+      </div>
+    </div>
+    <div class="card-body collapsible-body" style="padding:0; display:none;">
+      {% if expense_groups %}
+      <div class="table-responsive">
+        <table class="erp-table">
+          <thead>
+            <tr>
+              <th style="width:60px;">#</th>
+              <th>اسم الفئة</th>
+              <th>عدد المصاريف</th>
+              <th>إجمالي الفئة</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for g in expense_groups %}
+            <tr>
+              <td>{{ forloop.counter }}</td>
+              <td><span class="fw-bold">{{ g.category_name }}</span></td>
+              <td><span class="badge badge-info">{{ g.count }}</span></td>
+              <td><span class="fw-bold">{{ g.total_amount|floatformat:2|intcomma }} د.ل</span></td>
+            </tr>
+            {% endfor %}
+            
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state" style="padding:40px 20px;">
+        <div class="empty-icon"><i class="bi bi-receipt"></i></div>
+        <h5>لا توجد مصاريف مسجلة</h5>
+        <p class="text-muted" style="font-size:14px;">لم يتم تسجيل أي مصاريف على هذه الشحنة بعد.</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:24px;">
+    <div class="card-header" style="cursor:pointer;" data-toggle-financial>
+      <div class="card-header-left">
+        <span class="card-title">البيانات المالية للفاتورة التجارية</span>
       </div>
       <div class="card-header-right">
         {% if invoice %}
         <a href="{% url 'commercial_invoice_print' shipment.pk %}" target="_blank"
            class="btn btn-outline btn-sm" onclick="event.stopPropagation();">
-           طباعة الفاتورة التجارية
+          طباعة الفاتورة التجارية
         </a>
         {% endif %}
         <span class="toggle-arrow"><i class="bi bi-chevron-down"></i></span>
@@ -771,11 +853,11 @@
       {% if invoice %}
       <div class="info-grid">
         <div class="info-item highlight-soft">
-          <span class="info-label"> إجمالي الدولار</span>
+          <span class="info-label">إجمالي الدولار</span>
           <span class="info-value">{{ invoice_usd_total }} USD</span>
         </div>
         <div class="info-item highlight-soft">
-          <span class="info-label"> سعر الصرف</span>
+          <span class="info-label">سعر الصرف</span>
           <span class="info-value">{{ invoice_exchange_rate }}</span>
         </div>
         <div class="info-item highlight-soft">
@@ -787,11 +869,11 @@
           <span class="info-value">{{ invoice_percentage|default:"—" }}</span>
         </div>
         <div class="info-item">
-          <span class="info-label"> التكاليف</span>
+          <span class="info-label">التكاليف</span>
           <span class="info-value">{{ invoice_coasts|default:"—" }}</span>
         </div>
         <div class="info-item">
-          <span class="info-label"> الإجمالي + التكاليف</span>
+          <span class="info-label">الإجمالي + التكاليف</span>
           <span class="info-value">{{ invoice_total_with_costs|default:"—" }}</span>
         </div>
         <div class="info-item">
@@ -799,11 +881,11 @@
           <span class="info-value">{{ invoice_tariff_clause|default:"—" }}</span>
         </div>
         <div class="info-item">
-          <span class="info-label"> فئة الضريبة</span>
+          <span class="info-label">فئة الضريبة</span>
           <span class="info-value">{{ invoice_tax_category|default:"—" }}%</span>
         </div>
         <div class="info-item highlight-soft">
-          <span class="info-label"> قيمة الضريبة</span>
+          <span class="info-label">قيمة الضريبة</span>
           <span class="info-value">{{ invoice_tax_amount|default:"—" }}</span>
         </div>
       </div>
@@ -861,48 +943,104 @@
   </div>
 
 </div>
+
 <div class="modal-overlay" id="finalInvoiceModal" aria-hidden="true">
   <div class="modal-box" role="dialog" aria-modal="true">
     <div class="modal-header">
-      <span class="modal-title">
-        اختر لغة الفاتورة
-      </span>
+      <span class="modal-title">اختر لغة الفاتورة</span>
       <button type="button" class="modal-close" id="closeFinalInvoiceModal">
         <i class="bi bi-x-lg"></i>
       </button>
     </div>
 
     <div class="modal-body">
-      
-
       <div class="lang-options">
         <a href="{% url 'shipment_invoice_print' shipment.pk %}?lang=ar"
            target="_blank" class="lang-option">
           <div class="lang-option-flag">ع</div>
-         
           <i class="bi bi-arrow-left"></i>
         </a>
 
         <a href="{% url 'shipment_invoice_print' shipment.pk %}?lang=en"
            target="_blank" class="lang-option">
           <div class="lang-option-flag">EN</div>
-         
           <i class="bi bi-arrow-left"></i>
         </a>
 
-        
         <a href="{% url 'shipment_invoice_print' shipment.pk %}?lang=tr"
            target="_blank" class="lang-option">
           <div class="lang-option-flag">TR</div>
-          
           <i class="bi bi-arrow-left"></i>
         </a>
       </div>
     </div>
   </div>
 </div>
+<!-- ═══ Modal اختيار الدولة لشهادة المنشأ ═══ -->
+<div class="modal-overlay" id="countryCertModal" aria-hidden="true">
+  <div class="modal-box" role="dialog" aria-modal="true">
+    <div class="modal-header">
+      <span class="modal-title">
+        <i class="bi bi-globe2"></i> اختر دولة شهادة المنشأ
+      </span>
+      <button type="button" class="modal-close" id="closeCountryCertModal">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <div class="lang-options">
+        <a href="{% url 'print_country_document' shipment.pk %}?country=uae"
+           target="_blank" class="lang-option">
+          <div class="lang-option-flag">UAE</div>
+          <i class="bi bi-arrow-left"></i>
+        </a>
+
+        <a href="{% url 'print_country_document' shipment.pk %}?country=turkey"
+           target="_blank" class="lang-option">
+          <div class="lang-option-flag">Turkey</div>
+          <i class="bi bi-arrow-left"></i>
+        </a>
+
+        <a href="{% url 'print_country_document' shipment.pk %}?country=saudi"
+           target="_blank" class="lang-option">
+          <div class="lang-option-flag">Saudi</div>
+          <i class="bi bi-arrow-left"></i>
+        </a>
+
+        <a href="{% url 'print_country_document' shipment.pk %}?country=usa"
+           target="_blank" class="lang-option">
+          <div class="lang-option-flag">USA</div>
+          <i class="bi bi-arrow-left"></i>
+        </a>
+
+        <a href="{% url 'print_country_document' shipment.pk %}?country=india"
+           target="_blank" class="lang-option">
+          <div class="lang-option-flag">India</div>
+          <i class="bi bi-arrow-left"></i>
+        </a>
+
+        <a href="{% url 'print_country_document' shipment.pk %}?country=eur"
+           target="_blank" class="lang-option">
+          <div class="lang-option-flag">EUR</div>
+          <i class="bi bi-arrow-left"></i>
+        </a>
+
+        <a href="{% url 'print_country_document' shipment.pk %}?country=china"
+           target="_blank" class="lang-option">
+          <div class="lang-option-flag">China</div>
+          <i class="bi bi-arrow-left"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+
 <script>
-  document.querySelectorAll("[data-toggle-financial], [data-toggle-items]").forEach((header) => {
+  document.querySelectorAll(
+    "[data-toggle-financial], [data-toggle-items], [data-toggle-expenses-group]"
+  ).forEach((header) => {
     header.addEventListener("click", () => {
       const body = header.nextElementSibling;
       const arrow = header.querySelector(".toggle-arrow");
@@ -939,6 +1077,37 @@
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && modal.classList.contains('show')) closeModal();
   });
-})();  
+})();
+
+(function () {
+  const openBtn = document.getElementById('openCountryCertBtn');
+  const modal = document.getElementById('countryCertModal');
+  const closeBtn = document.getElementById('closeCountryCertModal');
+
+  if (!openBtn || !modal) return;
+
+  function openModal() {
+    modal.classList.add('show');
+    modal.setAttribute('aria-hidden', 'false');
+  }
+  function closeModal() {
+    modal.classList.remove('show');
+    modal.setAttribute('aria-hidden', 'true');
+  }
+
+  openBtn.addEventListener('click', function (e) {
+    e.preventDefault();
+    openModal();
+  });
+  if (closeBtn) closeBtn.addEventListener('click', closeModal);
+
+  modal.addEventListener('click', function (e) {
+    if (e.target === modal) closeModal();
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && modal.classList.contains('show')) closeModal();
+  });
+})();
 </script>
 {% endblock %}

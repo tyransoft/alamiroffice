@@ -323,9 +323,7 @@
         <div class="empty-state">
           <div class="empty-icon"><i class="bi bi-receipt"></i></div>
           <h5>لا توجد مدفوعات</h5>
-          {% if customer.debt_balance > 0 %}
-          <a href="{% url 'payment_create' customer.pk %}" class="btn btn-primary mt-3">إضافة دفعة</a>
-          {% endif %}
+          
         </div>
         {% endfor %}
       </div>
@@ -382,9 +380,7 @@
                 <div class="empty-state">
                   <div class="empty-icon"><i class="bi bi-receipt"></i></div>
                   <h5>لا توجد مدفوعات</h5>
-                  {% if customer.debt_balance > 0 %}
-                  <a href="{% url 'payment_create' customer.pk %}" class="btn btn-primary mt-3">إضافة دفعة</a>
-                  {% endif %}
+                  
                 </div>
               </td>
             </tr>

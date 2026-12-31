@@ -11,15 +11,16 @@ from bl_extractor.pipeline import process_document
 from .models import *
 from django.utils.dateparse import parse_date
 from datetime import datetime, time, timedelta
+from project.settings import DEBUG
 
-
-#TESSERACT_CMD = getattr(
-#    settings,
-#    "TESSERACT_CMD",
-#    r"C:\Program Files\Tesseract-OCR\tesseract.exe",
-#)
-
-TESSERACT_CMD = "/home/alameerl/micromamba/envs/ocr/bin/tesseract"
+if DEBUG:
+  TESSERACT_CMD = getattr(
+    settings,
+    "TESSERACT_CMD",
+    r"C:\Program Files\Tesseract-OCR\tesseract.exe",
+  )
+else:
+  TESSERACT_CMD = "/home/alameerl/micromamba/envs/ocr/bin/tesseract"
 
 SHIPMENT_EXPENSE_CATEGORY_NAME = "مصاريف الشحنات"
 
@@ -165,25 +166,40 @@ def _sync_shipment_expense_to_expense(shipment_expense, old_paid=Decimal('0'), o
     from .models import Expense
 
     paid = Decimal(shipment_expense.paid_from_due_amount or 0)
+    old_paid = Decimal(old_paid or 0)
     wallet = shipment_expense.wallet
-
-    if old_wallet and old_paid > 0 and (wallet is None or old_wallet.pk != wallet.pk):
-        old_wallet.balance = old_wallet.balance + old_paid
+    if old_wallet and wallet.pk != old_wallet.pk:
+      if old_paid > 0:
+        old_wallet.balance += old_paid
         old_wallet.save(update_fields=['balance', 'updated_at'])
+
+      if paid > 0:
+        _validate_wallet_for_payment(wallet, paid)
+        wallet.balance -= paid
+        wallet.save(update_fields=['balance', 'updated_at'])
+
+    else:
+       difference = paid - old_paid
+ 
+       if difference > 0:
+         _validate_wallet_for_payment(wallet, difference)
+         wallet.balance -= difference
+         wallet.save(update_fields=['balance', 'updated_at'])
+
+       elif difference < 0:
+         wallet.balance += abs(difference)
+         wallet.save(update_fields=['balance', 'updated_at'])
 
     existing = Expense.objects.filter(shipment_expense=shipment_expense).first()
 
     if paid <= 0:
         if existing:
-            if wallet and old_wallet and wallet.pk == old_wallet.pk:
-                wallet.balance = wallet.balance + old_paid
-                wallet.save(update_fields=['balance', 'updated_at'])
+            
             existing.delete()
         return
 
     _validate_wallet_for_payment(wallet, paid)
-    wallet.balance = wallet.balance - paid
-    wallet.save(update_fields=['balance', 'updated_at'])
+
 
     category = get_or_create_shipment_expense_category()
 
@@ -209,6 +225,82 @@ def _sync_shipment_expense_to_expense(shipment_expense, old_paid=Decimal('0'), o
     else:
         Expense.objects.create(shipment_expense=shipment_expense, **defaults)
 
+def sync_shipment_supplier_payment(expense, user=None):
+   
+
+    paid = Decimal(expense.paid_from_due_amount or 0)
+
+    payment = expense.supplier_payment
+
+    if paid <= 0 or not expense.supplier:
+        if payment:
+            payment.delete()
+
+        expense.supplier_payment = None
+        expense.save(update_fields=['supplier_payment'])
+        return
+
+    payment_date = timezone.make_aware(
+        datetime.combine(expense.expense_date, datetime.min.time())
+    )
+
+    if payment:
+        payment.supplier = expense.supplier
+        payment.amount = paid
+        payment.wallet = expense.wallet
+        payment.payment_date = payment_date
+        payment.notes = f"دفعة مرتبطة بمصروف شحنة {expense.shipment.file_number}"
+        payment.created_by = user
+        payment.save()
+
+    else:
+        payment = SupplierPayment.objects.create(
+            supplier=expense.supplier,
+            amount=paid,
+            wallet=expense.wallet,
+            payment_date=payment_date,
+            notes=f"دفعة مرتبطة بمصروف شحنة {expense.shipment.file_number}",
+            created_by=user,
+        )
+
+        expense.supplier_payment = payment
+        expense.save(update_fields=['supplier_payment'])
+
+from decimal import Decimal
+
+
+def _dec(value):
+    """تحويل آمن إلى Decimal."""
+    if value is None:
+        return Decimal("0.00")
+    if isinstance(value, Decimal):
+        return value
+    try:
+        return Decimal(str(value))
+    except Exception:
+        return Decimal("0.00")
+
+
+def _adjust_customer_debt(customer, currency, delta):
+    
+    ZERO = Decimal("0.00")
+    delta = _dec(delta)
+    if delta == ZERO:
+        return
+
+    if currency == "USD":
+        current = _dec(customer.usd_debt_balance)
+        customer.usd_debt_balance =  current + delta
+    elif currency == "EUR":
+        current = _dec(customer.eur_debt_balance)
+        customer.eur_debt_balance =  current + delta
+    else:
+        current = _dec(customer.lyd_debt_balance)
+        customer.lyd_debt_balance =  current + delta
+
+    customer.save(update_fields=[
+        "lyd_debt_balance", "usd_debt_balance", "eur_debt_balance"
+    ])
 
 
 LIBYAN_PORTS_MAP = {
@@ -1693,7 +1785,6 @@ def _set_ocr_status(bill: ShipmentBillOfLading, status_value: str, save: bool = 
 
 
 def _extract_doc_and_pattern(file_path: str):
-    """تشغيل المحرك المشترك والأنماط والتحقق كما تم الاتفاق عليه سابقاً."""
     engine = SharedExtractionEngine(
         tesseract_cmd=TESSERACT_CMD if os.path.exists(TESSERACT_CMD) else None,
         always_run_ocr=True,
@@ -1986,3 +2077,145 @@ def _create_or_update_commercial_invoice(bill, items_payload, post_data=None,per
             item_name=description,
             container_number=(it.get("container_number") or "").strip(), 
         )
+
+
+
+
+from decimal import Decimal, ROUND_HALF_UP
+
+
+from django.utils import timezone
+from django.utils.dateparse import parse_date
+
+
+ZERO = Decimal('0')
+
+CURRENCIES = [
+    ('LYD', 'دينار', 'total_invoice_amount', 'lyd_debt_balance'),
+    ('USD', 'دولار', 'usd_total_invoice_amount', 'usd_debt_balance'),
+    ('EUR', 'يورو', 'eur_total_invoice_amount', 'eur_debt_balance'),
+]
+NAMES = {code: name for code, name, _, _ in CURRENCIES}
+
+
+def money(value):
+    value = Decimal(value).quantize(Decimal('0.01'), ROUND_HALF_UP)
+    text = f'{value:,.2f}'
+    return text[:-3] if text.endswith('.00') else text
+
+
+def payment_currency(payment):
+    return payment.wallet.currency
+
+
+def shipment_description(shipment):
+    return f'تخليص ملف رقم ({shipment.file_number})'
+
+
+def payment_description(payment):
+    parts = [f'دفعة - إيصال {payment.receipt_number}']
+    if payment.notes.strip():
+        parts.append(payment.notes.strip())
+    return ' - '.join(parts)
+
+
+def _label(balance):
+    if balance > 0:
+        return 'عليه'
+    if balance < 0:
+        return 'له'
+    return 'خالص'
+
+
+def build_statement(customer, date_from=None, date_to=None):
+    
+    entries = {code: [] for code, *_ in CURRENCIES}
+    received = {} 
+    for shipment in customer.shipment_files.all():
+        day = timezone.localtime(shipment.created_at).date()
+        for code, _, invoice_field, _ in CURRENCIES:
+            amount = getattr(shipment, invoice_field) or ZERO
+            if amount:
+                entries[code].append({
+                    'date': day,
+                    'sort': (day, 0, shipment.created_at),
+                    'description': shipment_description(shipment),
+                    'debit': amount,
+                    'credit': ZERO,
+                })
+
+    for payment in customer.payments.select_related('wallet'):
+        day = timezone.localtime(payment.payment_date).date()
+        currency = payment_currency(payment)
+        entries[currency].append({
+            'date': day,
+            'sort': (day, 1, payment.payment_date),
+            'description': payment_description(payment),
+            'debit': ZERO,
+            'credit': payment.amount,
+        })
+        if (not date_from or day >= date_from) and (not date_to or day <= date_to):
+            received[currency] = received.get(currency, ZERO) + payment.amount
+
+    sections = []
+    for code, name, _, balance_field in CURRENCIES:
+        opening = total_debit = total_credit = ZERO
+        rows = []
+        balance = ZERO
+        everything = ZERO  
+        for entry in sorted(entries[code], key=lambda e: e['sort']):
+            delta = entry['debit'] - entry['credit']
+            everything += delta
+            if date_to and entry['date'] > date_to:
+                continue
+            balance += delta
+            if date_from and entry['date'] < date_from:
+                opening = balance
+                continue
+            total_debit += entry['debit']
+            total_credit += entry['credit']
+            rows.append({
+                'date': entry['date'],
+                'description': entry['description'],
+                'debit': money(entry['debit']) if entry['debit'] else '',
+                'credit': money(entry['credit']) if entry['credit'] else '',
+                'balance': money(balance),
+            })
+
+        current = getattr(customer, balance_field) or ZERO
+        sections.append({
+            'code': code,
+            'name': name,
+            'rows': rows,
+            'opening': money(opening),
+            'has_opening': bool(opening),
+            'total_debit': money(total_debit),
+            'total_credit': money(total_credit),
+            'closing': money(abs(balance)),
+            'closing_label': _label(balance),
+            'current': money(abs(current)),
+            'current_label': _label(current),
+            'computed': money(everything),
+            'stored': money(current),
+            'mismatch': everything != current,
+            'show_table': bool(rows or opening),
+        })
+
+    return {
+        'sections': sections,
+        'received': [
+            {'name': NAMES.get(code, code), 'amount': money(total)}
+            for code, total in received.items()
+        ],
+    }
+
+
+
+
+def _date_param(request, name):
+    try:
+        return parse_date(request.GET.get(name, ''))
+    except ValueError: 
+        return None
+
+

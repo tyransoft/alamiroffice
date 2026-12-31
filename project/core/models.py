@@ -226,7 +226,7 @@ class ShipmentFile(models.Model):
     updated_at = models.DateTimeField(auto_now=True,verbose_name='آخر تحديث')
     total_expenses = models.DecimalField(max_digits=10,decimal_places=2,default=0,verbose_name='إجمالي المصروفات')
     closed_at = models.DateTimeField(null=True,blank=True,verbose_name='تاريخ إغلاق الملف')
-    
+    #الايرادات
     total_invoice_amount = models.DecimalField(max_digits=12,decimal_places=2,default=0,verbose_name='إجمالي قيمةالفاتورة')   
     usd_total_invoice_amount = models.DecimalField(max_digits=12,decimal_places=2,default=0,verbose_name='إجمالي قيمة الفاتورة بالدولار')
     eur_total_invoice_amount = models.DecimalField(max_digits=12,decimal_places=2,default=0,verbose_name='إجمالي قيمة الفاتورة ياليورو')
@@ -238,7 +238,9 @@ class ShipmentFile(models.Model):
     delivery_order_date = models.DateField(null=True,blank=True,verbose_name='تاريخ امر التسليم ')
     declared_at = models.DateField(null=True,blank=True,verbose_name='تاريخ تقديم الإقرار الجمركي')
 
-
+    declar_approved_at = models.DateField(null=True,blank=True,verbose_name='تاريخ الموافقة علي الإقرار الجمركي')
+    declar_number = models.CharField(max_length=200,default='-',verbose_name='رقم الاقرار')
+    shipping_agent = models.CharField(max_length=200,blank=True,default='-',verbose_name='الوكيل الملاحي')
     class Meta:
         verbose_name = 'ملف شحنة'
         verbose_name_plural = 'ملفات الشحنات'
@@ -425,7 +427,7 @@ class Supplier(models.Model):
         return f"{self.total_paid_lyd():,.2f} د.ل"
 class SupplierPayment(models.Model):
     supplier = models.ForeignKey(Supplier, on_delete=models.CASCADE, related_name='payments')
-    amount = models.DecimalField(max_digits=12, decimal_places=2, verbose_name='المبلغ المسدد')
+    amount = models.DecimalField(max_digits=12, decimal_places=3, verbose_name='المبلغ المسدد')
     payment_date = models.DateTimeField(verbose_name='تاريخ التسديد')
     wallet = models.ForeignKey(Wallets, null=True,on_delete=models.SET_NULL,  related_name='supplier_payments', verbose_name='المحفظة')
     notes = models.TextField(blank=True, verbose_name='ملاحظات')

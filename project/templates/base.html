@@ -1,7 +1,6 @@
-{% load static %}
-
+{% load static l10n %} 
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+  <html lang="ar-LY" dir="rtl">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -176,12 +175,47 @@
   </div>
   {% endif %}
 
-  {% block content %}{% endblock %}
+  {% block content %}
+  
+  
+  {% endblock %}
 </main>
     </div>
   </div>
 <script src="{% static 'js/main.js' %}"></script>
-  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ar.js"></script>
+
+<script>
+(() => {
+  // حقول الأرقام: نص مع لوحة أرقام في الهاتف
+  document.querySelectorAll('input[type="number"]').forEach(el => {
+    el.type = 'text';
+    el.inputMode = 'decimal';
+    el.dir = 'ltr';
+    el.dataset.numeric = '1';
+  });
+
+  // لو كتب المستخدم بأرقام هندية أو فاصلة عربية، حولها
+  document.addEventListener('input', e => {
+    const el = e.target;
+    if (!el.dataset.numeric) return;
+    const clean = el.value
+      .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+      .replace(/[٫,،]/g, '.')
+      .replace(/[^0-9.\-]/g, '');
+    if (clean !== el.value) el.value = clean;
+  }, true);
+
+  flatpickr('input[type="date"]', {
+    dateFormat: 'Y-m-d',     
+    locale: 'ar',
+    allowInput: true,
+    disableMobile: true      
+  });
+})();
+</script>
 {% block extra_js %}{% endblock %}
 
 </body>

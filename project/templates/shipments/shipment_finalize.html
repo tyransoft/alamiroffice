@@ -346,7 +346,7 @@
             <label class="form-label">سعر الصرف</label>
             {{ form.exchange_rate }}
             {% for e in form.exchange_rate.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
-            <
+            
           </div>
 
           <div class="form-group">
@@ -354,9 +354,24 @@
             {{ form.closed_at }}
             {% for e in form.closed_at.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
           </div>
+          
         </div>
+        <div class="grid-3" style="margin-top:16px;">
+          <div class="form-group">
+            <label class="form-label">رقم الإقرار الجمركي</label>
+            {{ form.declar_number }}
+            {% for e in form.declar_number.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+          </div>
 
-        <!-- ═══ المعاينة اللحظية ═══ -->
+          <div class="form-group">
+            <label class="form-label">تاريخ الموافقة على الإقرار</label>
+            {{ form.declar_approved_at }}
+            {% for e in form.declar_approved_at.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+          </div>
+
+          <div class="form-group">
+          </div>
+        </div>
         <div class="preview-box" style="margin-top:24px;">
           <div class="preview-grid">
             <div class="preview-item">

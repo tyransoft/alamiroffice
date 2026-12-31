@@ -65,12 +65,11 @@
 <div class="card">
   <div class="card-header">
     <div class="card-header-left">
-      <span class="card-title"><i class="bi bi-wallet2" style="color:#26966F;"></i> كل المصاريف</span>
     </div>
     <div class="card-header-right">
       <button type="button" class="btn btn-outline" id="toggleFiltersBtn" aria-expanded="false">
         <i class="bi bi-chevron-down" id="toggleFiltersIcon"></i>
-        <span id="toggleFiltersText">إظهار الفلترة والإحصائيات</span>
+        <span id="toggleFiltersText">إظهار</span>
       </button>
       <a href="{% url 'shipment_expense_category_list' %}" class="btn btn-outline">
         <i class="bi bi-tags"></i> الفئات
@@ -104,8 +103,16 @@
           <option value="{{ c.id }}" {% if filters.category == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>
           {% endfor %}
         </select>
-        <input type="date" name="date_from" value="{{ filters.date_from }}" class="form-control">
-        <input type="date" name="date_to" value="{{ filters.date_to }}" class="form-control">
+        <div class="filter-field">
+          <label>من تاريخ</label>
+
+          <input type="date" name="date_from" value="{{ filters.date_from }}" class="form-control">
+        </div>
+        <div class="filter-field">
+          <label>من تاريخ</label>
+
+          <input type="date" name="date_to" value="{{ filters.date_to }}" class="form-control">
+        </div>
         <button class="btn btn-primary" type="submit"><i class="bi bi-funnel"></i> تصفية</button>
         <a href="{% url 'shipment_expense_list' %}" class="btn btn-outline">إعادة تعيين</a>
       </form>
@@ -196,7 +203,7 @@
   btn.addEventListener('click', function () {
     const collapsed = panel.classList.toggle('collapsed');
     icon.className = collapsed ? 'bi bi-chevron-down' : 'bi bi-chevron-up';
-    text.textContent = collapsed ? 'إظهار الفلترة والإحصائيات' : 'إخفاء الفلترة والإحصائيات';
+    text.textContent = collapsed ? 'إظهار' : 'إخفاء';
     btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
   });
 })();

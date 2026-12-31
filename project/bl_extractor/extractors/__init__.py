@@ -5,3 +5,4 @@ from .pattern4_cosco_multi import extract_pattern_4_cosco_multi
 from .pattern5_akkon import extract_pattern_5_akkon
 from .pattern6_arkas import extract_pattern_6_arkas
 from .pattern7_medkon import extract_pattern_7_medkon
+from .pattern8_akkon_release import extract_pattern_8_akkon_release

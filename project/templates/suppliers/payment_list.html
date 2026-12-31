@@ -327,11 +327,9 @@
   
   <div class="page-header">
     <div class="page-header-left">
-      <h2 class="page-title">تسديدات الموردين</h2>
     </div>
     <div class="page-header-actions">
       <a href="{% url 'supplier_list' %}" class="btn btn-outline">
-        <i class="bi bi-truck"></i>
         <span class="btn-text">الموردون</span>
       </a>
       <a href="{% url 'supplier_payment_create' %}" class="btn btn-primary">
@@ -470,7 +468,7 @@
               </td>
               <td>
                 <span class="user-cell">
-                  <i class="bi bi-person-circle"></i>
+                  
                   {{ p.created_by.get_full_name|default:p.created_by.username|default:"—" }}
                 </span>
               </td>
@@ -490,7 +488,6 @@
                   <div class="empty-icon"><i class="bi bi-cash-stack"></i></div>
                   <h5>لا توجد تسديدات</h5>
                   <p class="text-muted" style="font-size:14px;">ابدأ بتسديد جديد</p>
-                  <a href="{% url 'supplier_payment_create' %}" class="btn btn-primary mt-3">تسديد جديد</a>
                 </div>
               </td>
             </tr>

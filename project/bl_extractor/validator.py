@@ -116,6 +116,8 @@ def finalize_and_validate(result: ExtractionResult) -> ExtractionResult:
                 party_diffs[field_name] = {"native": native[0].value, "ocr": ocr[0].value}
 
     for mf in MANDATORY_FIELDS:
+        if getattr(result, "doc_type", "") == "release_instruction" and mf == "shipment_date":
+            continue  # أمر الإفراج لا يحمل تاريخ شحن
         val = getattr(result, mf, None)
         if not val or not str(val).strip():
             missing_fields.append(mf)
@@ -130,7 +132,7 @@ def finalize_and_validate(result: ExtractionResult) -> ExtractionResult:
         m = match_port(pv) if pv else None
         if m:
             normalized[pf] = {"port": m["canonical"], "unlocode": m["unlocode"]}
-    result.normalized = normalized
+    result.normalized = {**(result.normalized or {}), **normalized}  # يحفظ بيانات أمر الإفراج (release_date…)
 
     # الحاويات
     seen_c, duplicate_containers, bad_check_containers = set(), [], []

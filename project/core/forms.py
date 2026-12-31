@@ -536,6 +536,29 @@ def validate_bl_file(uploaded_file):
     return uploaded_file
 
 
+def get_shipping_agent_suggestions():
+    fixed_agents = [
+        'SEDRALINES',
+        'EVERGREEN',
+        'COSGO',
+        'AKKON',
+        'ARKAS',
+        'MEDKON',
+    ]
+
+    db_agents = ShipmentFile.objects.exclude(
+        shipping_agent__isnull=True
+    ).exclude(
+        shipping_agent__exact=''
+    ).values_list(
+        'shipping_agent', flat=True
+    ).distinct()
+
+    return sorted(
+        set(fixed_agents) | set(db_agents),
+        key=str.casefold
+    )
+
 
 class ShipmentFileBaseForm(forms.ModelForm):
 
@@ -543,13 +566,28 @@ class ShipmentFileBaseForm(forms.ModelForm):
         queryset=Customer.objects.filter(is_active=True),
         label="العميل",
         required=True,
-        widget=forms.Select(attrs={"class": "form-control", "id": "id_customer"}),
+        widget=forms.Select(attrs={
+            "class": "form-control",
+            "id": "id_customer",
+            "data-search": "true",
+        }),
     )
     transport_type = forms.ChoiceField(
         choices=ShipmentFile.TransportType.choices,
         label="طريقة الشحن",
         required=True,
         widget=forms.Select(attrs={"class": "form-control", "id": "id_transport_type"}),
+    )
+    shipping_agent = forms.CharField(
+        label="الوكيل الملاحي",
+        required=False,
+        widget=forms.TextInput(attrs={
+            "class": "form-control",
+            "id": "id_shipping_agent",
+            "list": "shipping_agent_list",
+            "placeholder": "اكتب أو اختر الوكيل الملاحي",
+            "autocomplete": "off",
+        }),
     )
 
     class Meta:
@@ -558,6 +596,7 @@ class ShipmentFileBaseForm(forms.ModelForm):
             "customer",
             "shipment_type",
             "transport_type",
+            "shipping_agent",
             "customs_computer_number",
             "assigned_to",
             "expected_delivery_date",
@@ -592,6 +631,7 @@ class ShipmentFileBaseForm(forms.ModelForm):
             ),
             "notes": forms.Textarea(attrs={"class": "form-control", "rows": 3}),
         }
+ 
 
     DELIVERY_ORDER_STAGES = (
         ShipmentFile.Stage.WAITING_DELIVERY,
@@ -599,9 +639,8 @@ class ShipmentFileBaseForm(forms.ModelForm):
     )
 
     def _stage_allows_delivery_order(self) -> bool:
-        """هل الحالة الحالية تسمح بإدخال أمر التسليم؟"""
-        stage = getattr(self.instance, "stage", None)
-        if not stage: 
+        stage = getattr(self.instance, "current_stage", None)
+        if not stage:
             return False
         return stage not in self.DELIVERY_ORDER_STAGES
 
@@ -628,6 +667,9 @@ class ShipmentFileBaseForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields["delivery_order"].required = False
         self.fields["delivery_order_date"].required = False
+        self.fields["shipping_agent"].required = False
+
+        self.shipping_agent_suggestions = get_shipping_agent_suggestions()
 
 
 class ShipmentFileCreateForm(ShipmentFileBaseForm):
@@ -658,20 +700,115 @@ class ShipmentFileCreateForm(ShipmentFileBaseForm):
         return uploaded
 
 class ShipmentFileUpdateForm(ShipmentFileBaseForm):
-
+   
     class Meta(ShipmentFileBaseForm.Meta):
         fields = [
             f for f in ShipmentFileBaseForm.Meta.fields
             if f not in ("delivery_order", "delivery_order_date")
-        ] + ["delivery_order", "delivery_order_date"]
+        ] + [
+            "current_stage",
+            "status",
+            "declar_number",
+            "declared_at",
+            "declar_approved_at",
+            "delivery_order",
+            "delivery_order_date",
+        ]
+
+        widgets = {
+            **ShipmentFileBaseForm.Meta.widgets,
+            "current_stage": forms.Select(attrs={"class": "form-control"}),
+            "status": forms.Select(attrs={"class": "form-control"}),
+            "declar_number": forms.TextInput(
+                attrs={"class": "form-control", "placeholder": "رقم الإقرار الجمركي"}
+            ),
+            "declared_at": forms.DateInput(
+                attrs={"type": "date", "class": "form-control"}
+            ),
+            "declar_approved_at": forms.DateInput(
+                attrs={"type": "date", "class": "form-control"}
+            ),
+        }
+
+    PROTECTED_FIELDS = ("total_expenses",)
+
+    ALWAYS_EDITABLE = (
+        "current_stage",
+        "status",
+        "declar_number",
+        "declared_at",
+        "declar_approved_at",
+    )
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+
+        self.fields["current_stage"].required = True
+        self.fields["status"].required = True
+
+        for name in ("declar_number", "declared_at", "declar_approved_at"):
+            self.fields[name].required = False
+
+        for f in self.PROTECTED_FIELDS:
+            if f in self.fields:
+                self.fields[f].disabled = True
+
+        self._apply_open_file_rules()
+
         if not self._stage_allows_delivery_order():
             for name in ("delivery_order", "delivery_order_date"):
                 self.fields[name].disabled = True
                 self.fields[name].widget.attrs["class"] += " d-none"
                 self.fields[name].required = False
+
+    def _apply_open_file_rules(self):
+       
+        if not self.instance or not self.instance.pk:
+            return
+        if self.instance.status != ShipmentFile.FileStatus.OPEN:
+            return
+
+        def is_empty(value):
+            if value is None:
+                return True
+            if isinstance(value, str):
+                v = value.strip()
+                return v in ("", "-", "0", "0.00") or v == "  "
+            return False
+
+        for name, field in self.fields.items():
+            if name in self.PROTECTED_FIELDS:
+                continue
+            if name in self.ALWAYS_EDITABLE:
+                continue
+            current_value = getattr(self.instance, name, None)
+            if is_empty(current_value):
+                field.disabled = True
+                field.required = False
+
+    def clean(self):
+        cleaned = super().clean()
+
+        if not self._stage_allows_delivery_order():
+            cleaned["delivery_order"] = "-"
+            cleaned["delivery_order_date"] = None
+
+        for f in self.PROTECTED_FIELDS:
+            if f in self.fields and f in cleaned:
+                cleaned[f] = getattr(self.instance, f)
+
+        if (
+            self.instance
+            and self.instance.pk
+            and self.instance.status == ShipmentFile.FileStatus.OPEN
+        ):
+            for name, field in self.fields.items():
+                if field.disabled and name not in self.ALWAYS_EDITABLE:
+                    original = getattr(self.instance, name, None)
+                    if name in cleaned:
+                        cleaned[name] = original
+
+        return cleaned
 
 class BillOfLadingReviewForm(forms.ModelForm):
     original_file = forms.FileField(
@@ -1090,14 +1227,13 @@ class EmployeeForm(forms.ModelForm):
         
         return cleaned_data
 
-
-
 class ShipmentFinalizeForm(forms.ModelForm):
     class Meta:
         model = ShipmentFile
         fields = [
             'fee_type', 'fixed_fee', 'fee_percentage',
             'currency', 'exchange_rate',
+            'declar_number', 'declar_approved_at',
             'closed_at',
         ]
         widgets = {
@@ -1106,6 +1242,8 @@ class ShipmentFinalizeForm(forms.ModelForm):
             'fee_percentage': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'min': '0', 'max': '100', 'id': 'id_fee_percentage'}),
             'currency': forms.Select(attrs={'class': 'form-control', 'id': 'id_currency'}),
             'exchange_rate': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.001', 'min': '0', 'id': 'id_exchange_rate'}),
+            'declar_number': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'رقم الإقرار الجمركي'}),
+            'declar_approved_at': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}, format='%Y-%m-%d'),
             'closed_at': forms.DateTimeInput(attrs={'class': 'form-control', 'type': 'datetime-local'}, format='%Y-%m-%dT%H:%M'),
         }
 
@@ -1117,22 +1255,25 @@ class ShipmentFinalizeForm(forms.ModelForm):
         self.fields['fixed_fee'].required = False
         self.fields['fee_percentage'].required = False
         self.fields['exchange_rate'].required = False
+        self.fields['declar_approved_at'].input_formats = ['%Y-%m-%d']
+        self.fields['declar_approved_at'].required = False
+        self.fields['declar_number'].required = False
 
     def clean(self):
-       cleaned = super().clean()
-       fee_type = cleaned.get('fee_type')
-       fixed_fee = cleaned.get('fixed_fee') or Decimal('0')
-       percentage = cleaned.get('fee_percentage') or Decimal('0')
-       currency = cleaned.get('currency')
-       rate = cleaned.get('exchange_rate') or Decimal('0')
+        cleaned = super().clean()
+        fee_type = cleaned.get('fee_type')
+        fixed_fee = cleaned.get('fixed_fee') or Decimal('0')
+        percentage = cleaned.get('fee_percentage') or Decimal('0')
+        currency = cleaned.get('currency')
+        rate = cleaned.get('exchange_rate') or Decimal('0')
 
-       if fee_type in ('fixed', 'both') and fixed_fee <= 0:
-          self.add_error('fixed_fee', 'يجب إدخال الأتعاب الثابتة.')
+        if fee_type in ('fixed', 'both') and fixed_fee <= 0:
+            self.add_error('fixed_fee', 'يجب إدخال الأتعاب الثابتة.')
 
-       if fee_type in ('percentage', 'both') and percentage <= 0:
-          self.add_error('fee_percentage', 'يجب إدخال نسبة الأتعاب.')
+        if fee_type in ('percentage', 'both') and percentage <= 0:
+            self.add_error('fee_percentage', 'يجب إدخال نسبة الأتعاب.')
 
-       if currency in ('USD', 'EUR') and rate <= 0:
-          self.add_error('exchange_rate', 'يجب إدخال سعر الصرف عند اختيار الدولار أو اليورو.')
+        if currency in ('USD', 'EUR') and rate <= 0:
+            self.add_error('exchange_rate', 'يجب إدخال سعر الصرف عند اختيار الدولار أو اليورو.')
 
-       return cleaned
+        return cleaned

@@ -29,7 +29,9 @@ urlpatterns = [
     path('customers/<int:pk>/delete/', customer_delete, name='customer_delete'),
     path('customers/<int:pk>/', customer_detail, name='customer_detail'),
     path('customers/payments/', customer_payment_list, name='customer_payment_list'),
-    
+    path('customers/quick-create/', customer_quick_create, name='customer_quick_create'), 
+    path('customers/statment/<int:pk>', customer_statement, name='customer_statement'), 
+       
     path('customers/<int:pk>/payments/', customer_payments, name='customer_payments'),
     path('customers/<int:customer_id>/payments/create/', payment_create, name='payment_create'),
     path('payments/<int:pk>/edit/', payment_update, name='payment_update'),
@@ -53,6 +55,10 @@ urlpatterns = [
     path("bl/<int:bill_pk>/process/", process_bill_now_view, name="process_bill_now"),
     path("bl/<int:bill_pk>/delete/",shipment_bl_delete,name="shipment_bl_delete"),
     path('shipments/<int:pk>/jl-print/', shipment_jl_print, name='shipment_jl_print'),
+    path('shipments/<int:pk>/packing-list/print/',shipment_packing_list_print,name='shipment_packing_list_print'),
+    path('shipments/<int:pk>/origin-print/',print_country_document,name='print_country_document'),
+
+    
     
     path('expenses/shipments/', shipment_expense_list, name='shipment_expense_list'),
     path('expenses/shipments/create/', shipment_expense_create, name='shipment_expense_create'),

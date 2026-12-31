@@ -1,4 +1,4 @@
-from django.http import JsonResponse
+from django.http import JsonResponse,HttpResponse,Http404
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import login, logout, authenticate
 from django.contrib.auth.decorators import login_required
@@ -15,12 +15,13 @@ from datetime import datetime, timedelta,time
 from django.utils import timezone
 
 
-from .utils import (_build_items_from_result, _create_financial_tx, _create_or_update_commercial_invoice, _extract_doc_and_pattern, _normalize_port_name, _reverse_payment_from_shipment_expenses, _run_bl_extraction_and_populate, _set_ocr_status, _to_decimal, _to_decimal,_translate_car_name, filter_by_date, get_or_create_shipment_expense_category, 
+from .utils import (_adjust_customer_debt, _build_items_from_result, _create_financial_tx, _create_or_update_commercial_invoice, _date_param, _extract_doc_and_pattern, _normalize_port_name, _reverse_payment_from_shipment_expenses, _run_bl_extraction_and_populate, _set_ocr_status, _to_decimal, _to_decimal,_translate_car_name, build_statement, filter_by_date, get_or_create_shipment_expense_category, 
                     log,_load_tariffs, _translate_car_description
                      ,_sync_shipment_expense_to_expense,_first_n_words,
-                    TESSERACT_CMD,_apply_payment_to_shipment_expenses,_adjust_supplier_debt
+                    TESSERACT_CMD,_apply_payment_to_shipment_expenses,_adjust_supplier_debt, sync_shipment_supplier_payment
                     
                     )
+
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.shortcuts import render
@@ -28,10 +29,155 @@ from django.db import transaction
 from django.views.decorators.http import require_GET, require_POST
 
 import os
-from django.http import HttpResponse
-from .customs_print import build_declaration_pdf
-from django.db.models.functions import  TruncMonth
+from django.conf import settings
+from PIL import Image, ImageDraw, ImageFont
+import io
+from arabic_reshaper import reshape
+from bidi.algorithm import get_display
+import os, re
+from PIL import ImageFont, features
+from arabic_reshaper import reshape
+from bidi.algorithm import get_display
 
+ARABIC = re.compile(r"[\u0600-\u06FF]")
+
+def draw_text(draw, xy, text, size=16):
+    text = str(text).replace("\r", "")
+    is_arabic = bool(ARABIC.search(text))
+    has_raqm = features.check("raqm")
+    font_name = "Cairo-Regular.ttf"
+    options = {}
+
+    if is_arabic:
+        if has_raqm:
+            options = {"direction": "rtl", "language": "ar", "align": "right"}
+        else:
+            font_name = "Amiri-Regular.ttf"
+            text = "\n".join(get_display(reshape(line)) for line in text.split("\n"))
+
+    path = os.path.join(settings.BASE_DIR, "static", "fonts", font_name)
+    font = ImageFont.truetype(path, size)
+    draw.text(xy, text, font=font, fill="black", **options)
+
+def print_country_document(request,pk):
+    invoice=CommercialInvoice.objects.get(shipment__pk=pk)
+    items_text = "\n".join(
+    invoice.items.values_list('item_name', flat=True))
+    country = request.GET.get("country", "").lower().strip()
+    ar =['saudi']
+    description = invoice.bill_of_lading.goods_description or ""
+
+
+    data = {
+        "our_company": invoice.customer_name,#مستورد
+        "recipient_company": invoice.supplier_name,#مصدر
+        "description":description if country in ar else   items_text ,
+        "total": f'{invoice.bill_of_lading.total_weigth} KG',
+    }
+
+    templates = {
+        "uae": {
+            "our_company": (100, 125),
+            "recipient_company": (100, 35),
+            "description": (100, 400),
+            "total": (620, 400),
+        },
+
+        "turkey": {
+            "our_company": (100, 320),
+            "recipient_company": (100, 180),
+            "description": (100, 600),
+            "total": (600, 600),
+        },
+
+        "saudi": {
+            "our_company": (450, 360),
+            "recipient_company": (450, 250),
+            "description": (600, 600),
+            "total": (180, 600),
+        },
+
+        "usa": {
+            "our_company": (100, 230),
+            "recipient_company": (100, 330),
+            "description": (230, 600),
+            "total": (500, 600),
+        },
+
+        "india": {
+            "our_company": (100, 250),
+            "recipient_company": (100, 100),
+            "description": (230, 500),
+            "total": (570, 500),
+        },
+
+        "eur": {
+            "our_company": (100, 160),
+            "recipient_company": (100, 80),
+            "description": (100, 430),
+            "total": (580, 430),
+        },
+
+        "china": {
+            "our_company": (100, 180),
+            "recipient_company": (100, 80),
+            "description": (210, 450),
+            "total": (570, 450),
+        },
+    }
+
+
+    if country not in templates:
+        raise Http404("Document template not found")
+
+    image_path = os.path.join(
+        settings.BASE_DIR,
+        "static",
+        "documents",
+        f"{country}.png"
+    )
+
+    if not os.path.exists(image_path):
+        raise Http404("Template image not found")
+
+    image = Image.open(image_path).convert("RGB")
+    draw = ImageDraw.Draw(image)
+
+     
+    font_path = os.path.join(
+        settings.BASE_DIR,
+        "static",
+        "fonts",
+        "Cairo-Regular.ttf"
+    )
+
+    font = ImageFont.truetype(font_path, 16)
+
+
+    positions = templates[country]
+
+    for field_name, value in data.items():
+        draw_text(draw, positions[field_name], value)
+    pdf_buffer = io.BytesIO()
+
+    image.save(
+        pdf_buffer,
+        format="PDF",
+        resolution=300
+    )
+
+    pdf_buffer.seek(0)
+
+    response = HttpResponse(
+        pdf_buffer.getvalue(),
+        content_type="application/pdf"
+    )
+
+    response["Content-Disposition"] = (
+        f'inline; filename="{country}.pdf"'
+    )
+
+    return response
 
 
 
@@ -807,7 +953,7 @@ def customer_detail(request, pk):
     )
     expenses_count = expenses_qs.count()
 
-    total_revenue = total_invoices_revenue + total_commission
+    total_revenue = total_invoices_revenue 
 
     total_expenses = total_expenses_no_commission
 
@@ -895,7 +1041,7 @@ def customer_update(request, pk):
 def customer_delete(request, pk):
     customer = get_object_or_404(Customer, pk=pk)
 
-    if customer.debt_balance > 0:
+    if (customer.lyd_debt_balance + customer.eur_debt_balance + customer.usd_debt_balance) > 0:
         messages.error(
             request,
             f'لا يمكن حذف العميل "{customer.full_name}" لوجود رصيد دين مستحق ({customer.debt_balance}).'
@@ -916,6 +1062,28 @@ def customer_delete(request, pk):
     messages.success(request, f'تم حذف العميل "{name}" بنجاح.')
     return redirect('customers_list')
 
+@login_required
+def customer_statement(request, pk):
+    customer = get_object_or_404(Customer, pk=pk)
+    date_from = _date_param(request, 'from')
+    date_to = _date_param(request, 'to')
+    if date_from and date_to and date_from > date_to:
+        date_from, date_to = date_to, date_from
+
+    lang = request.GET.get('lang', 'ar')
+    if lang not in ('ar', 'en', 'tr'):
+        lang = 'ar'
+
+    context = build_statement(customer, date_from, date_to)
+    context.update(
+        customer=customer,
+        date_from=date_from,
+        date_to=date_to,
+        today=timezone.localdate(),
+        lang=lang,
+        is_rtl=(lang == 'ar'),
+    )
+    return render(request, 'customers/statement.html', context)
 
 
 @login_required
@@ -1256,39 +1424,130 @@ def shipment_file_create_view(request):
     return render(
         request,
         "shipments/shipment_file_create.html",
-        {"form": form, "mode": "create", "title": "إضافة شحنة"},
+        {"form": form, "mode": "create", "title": "إضافة شحنة",
+                     "shipping_agent_suggestions": get_shipping_agent_suggestions(),
+            "customers_for_search": [
+                {"id": c.pk, "name": c.full_name, "phone": c.phone or ""}
+                for c in Customer.objects.filter(is_active=True).only('id', 'full_name', 'phone')
+            ],
+         
+         },
     )
-
 @login_required
+@transaction.atomic
 def shipment_file_update_view(request, pk):
-    shipment_file = get_object_or_404(ShipmentFile, pk=pk)
+    shipment = get_object_or_404(ShipmentFile, pk=pk)
+
+    old_customer_id = shipment.customer_id
+    old_currency = shipment.currency or "LYD"
+    old_total_invoice = _dec(shipment.total_invoice_amount)
+    old_usd_total = _dec(shipment.usd_total_invoice_amount)
+    old_eur_total = _dec(shipment.eur_total_invoice_amount)
+    old_status = shipment.status
 
     if request.method == "POST":
-        form = ShipmentFileUpdateForm(
-            request.POST, request.FILES, instance=shipment_file
-        )
+        form = ShipmentFileUpdateForm(request.POST, request.FILES, instance=shipment)
         if form.is_valid():
-            with transaction.atomic():
-                obj = form.save(commit=False)
-                obj.save()
-                
+            shipment = form.save(commit=False)
 
-            log(request.user,f'تعديل شحنة رقم {shipment_file.file_number}   ')
-            return redirect("shipment_list")  
+            shipment.total_expenses = (
+                ShipmentFile.objects.only("total_expenses").get(pk=pk).total_expenses
+            )
+
+            new_status = shipment.status
+            if new_status == ShipmentFile.FileStatus.CLOSED and old_status != ShipmentFile.FileStatus.CLOSED:
+                if not shipment.closed_at:
+                    shipment.closed_at = timezone.now()
+            elif new_status == ShipmentFile.FileStatus.OPEN and old_status != ShipmentFile.FileStatus.OPEN:
+                shipment.closed_at = None
+
+            if shipment.current_stage == ShipmentFile.Stage.COMPLETED:
+                shipment.status = ShipmentFile.FileStatus.CLOSED
+                if not shipment.closed_at:
+                    shipment.closed_at = timezone.now()
+
+            new_customer_id = shipment.customer_id
+            new_currency = shipment.currency or "LYD"
+            new_total_invoice = _dec(shipment.total_invoice_amount)
+            new_usd_total = _dec(shipment.usd_total_invoice_amount)
+            new_eur_total = _dec(shipment.eur_total_invoice_amount)
+
+            fees_changed = (
+                new_total_invoice != old_total_invoice
+                or new_usd_total != old_usd_total
+                or new_eur_total != old_eur_total
+                or new_currency != old_currency
+            )
+            customer_changed = new_customer_id != old_customer_id
+
+            if fees_changed or customer_changed:
+                ZERO = Decimal("0.00")
+
+                old_customer = Customer.objects.select_for_update().get(pk=old_customer_id)
+                if old_currency == "USD":
+                    old_amount = old_usd_total
+                elif old_currency == "EUR":
+                    old_amount = old_eur_total
+                else:
+                    old_amount = old_total_invoice
+
+                if old_amount > ZERO:
+                    _adjust_customer_debt(old_customer, old_currency, -old_amount)
+
+                new_customer = Customer.objects.select_for_update().get(pk=new_customer_id)
+                if new_currency == "USD":
+                    new_amount = new_usd_total
+                elif new_currency == "EUR":
+                    new_amount = new_eur_total
+                else:
+                    new_amount = new_total_invoice
+
+                if new_amount > ZERO:
+                    _adjust_customer_debt(new_customer, new_currency, new_amount)
+
+            shipment.save()
+            messages.success(request, "تم حفظ التعديلات بنجاح.")
+            return redirect("shipment_detail", shipment.pk)
     else:
-        form = ShipmentFileUpdateForm(instance=shipment_file)
+        form = ShipmentFileUpdateForm(instance=shipment)
 
-    return render(
-        request,
-        "shipments/shipment_file_create.html",
-        {
-            "form": form,
-            "mode": "update",
-            "title": "تعديل شحنة",
-            "shipment_file": shipment_file,
-        },
-    )
 
+    return render(request, "shipments/shipment_file_create.html", {
+        "form": form,
+        "title": "تعديل ملف الشحنة",
+        "mode": "update",
+        "shipment_file": shipment,
+        "shipping_agent_suggestions": get_shipping_agent_suggestions(),
+    })
+
+
+
+@login_required
+@csrf_exempt
+def customer_quick_create(request):
+    form = CustomerForm(request.POST)
+    if form.is_valid():
+        customer = form.save(commit=False)
+        customer.created_by = request.user
+        customer.save()
+       
+        
+
+        log(request.user, f'إضافة عميل : {customer.full_name}')
+
+        return JsonResponse({
+            'success': True,
+            'customer': {
+                'id': customer.pk,
+                'full_name': customer.full_name,
+                'phone': customer.phone or '',
+            }
+        })
+
+    return JsonResponse({
+        'success': False,
+        'errors': form.errors,
+    }, status=400)
 
 @login_required
 def add_bill_of_lading_view(request, shipment_pk: int):
@@ -1791,7 +2050,41 @@ def shipment_detail_view(request, shipment_pk: int):
         percentage_amount = Decimal(shipment.fee_amount or 0) - fixed
 
     total_packages = bill.total_packages if bill else 0 
+    expense_groups_qs = (
+        ShipmentExpense.objects
+        .filter(shipment=shipment)
+        .values('category__id', 'category__name')
+        .annotate(
+            total_amount=Sum('total_amount'),
+            count=Sum('id'),   
+        )
+        .order_by('category__name')
+    )
+    expense_groups = []
+    for g in expense_groups_qs:
+        cat_id = g['category__id']
+        cat_expenses = ShipmentExpense.objects.filter(
+            shipment=shipment, category_id=cat_id
+        )
+        if not cat_expenses.exists():
+            continue
+        expense_groups.append({
+            'category_name': g['category__name'],
+            'total_amount': g['total_amount'] or Decimal('0'),
+            'count': cat_expenses.count(),
+            'expenses': cat_expenses.select_related('supplier').order_by('-expense_date'),
+        })
 
+    total_expenses_grouped = sum((g['total_amount'] for g in expense_groups), Decimal('0'))
+
+    invoice_total_lyd = shipment.total_invoice_amount or Decimal('0')
+    total_expenses_for_profit = shipment.total_expenses or Decimal('0')
+
+    profit_amount = invoice_total_lyd - total_expenses_for_profit
+    if invoice_total_lyd > 0:
+        profit_percentage = (profit_amount / invoice_total_lyd) * Decimal('100')
+    else:
+        profit_percentage = Decimal('0')
     return render(request, "shipments/shipment_detail.html", {
         "shipment": shipment,
         "bill": bill,
@@ -1809,7 +2102,10 @@ def shipment_detail_view(request, shipment_pk: int):
         "invoice_tax_amount": invoice_tax_amount,
         "total_packages": total_packages,
         'percentage_amount': percentage_amount,
-
+        'expense_groups': expense_groups,
+        'total_expenses_grouped': total_expenses_grouped,
+        'profit_amount': profit_amount,
+        'profit_percentage': profit_percentage,
         "print_url": reverse("commercial_invoice_print", args=[shipment.pk]),
           
     })
@@ -1851,9 +2147,10 @@ def commercial_invoice_print_view(request, shipment_pk: int):
         "usd_total": invoice.usd_total_value if invoice else 0,
         "supplier_name": (invoice.supplier_name if invoice else "") or "",
         "customer_name": (invoice.customer_name if invoice else "") or "",
-        "print_date": timezone.now().date(),
+        "print_date": shipment.import_date if shipment.import_date else timezone.now().date(),
     }
     return render(request, "shipments/commercial_invoice_print.html", context)
+
 
 
 
@@ -1876,7 +2173,63 @@ def print_declaration(request, shipment_pk):
     return HttpResponse(build_declaration_html(shipment, calibrate=calibrate, form=form, boxes=boxes))
 
 
+@login_required
+def shipment_packing_list_print(request, pk):
+    shipment = get_object_or_404(ShipmentFile, pk=pk)
+    bills = shipment.bills_of_lading.all()
 
+    qty_mode = request.GET.get('qty_mode', 'weight')
+    if qty_mode not in ('weight', 'count'):
+        qty_mode = 'weight'
+
+    total_packages = sum((b.total_packages or 0) for b in bills)
+    total_weight_kg = sum((Decimal(b.total_weigth or 0) for b in bills), Decimal('0'))
+    total_weight_ton = total_weight_kg / Decimal('1000')
+
+    descriptions = []
+    for b in bills:
+        desc = (b.goods_description or b.goods_kind or '').strip()
+        if desc and desc not in descriptions:
+            descriptions.append(desc)
+
+    commercial_invoices = CommercialInvoice.objects.filter(shipment=shipment).first()
+    goods_desc = '، '.join(descriptions) if descriptions else '-'
+    tariff_code = getattr(commercial_invoices, 'tariff_clause', None) 
+
+    if qty_mode == 'weight':
+        if total_weight_kg > 0:
+            qty_text = f"{total_weight_ton:,.2f}".rstrip('0').rstrip('.') + " طن"
+        else:
+            qty_text = "-"
+    else:  
+        if total_packages > 0:
+            qty_text = f"{total_packages} طرد"
+        else:
+            qty_text = "-"
+
+    rows = []
+    if goods_desc != '-' or tariff_code != '-':
+        rows.append({
+            'index': 1,
+            'goods_desc': goods_desc,
+            'tariff_code': tariff_code,
+            'qty_text': qty_text,
+        })
+    for i in range(len(rows) + 1, 18):
+        rows.append({'index': i, 'goods_desc': '', 'tariff_code': '', 'qty_text': ''})
+
+    context = {
+        'shipment': shipment,
+        'customer': shipment.customer,
+        'print_date': timezone.now(),
+        'customs_center': 'بنغازي',
+        'declarant': 'مكتب الأمير للتخليص الجمركي',
+        'rows': rows,
+        'qty_mode': qty_mode,
+        'has_weight': total_weight_kg > 0,
+        'has_packages': total_packages > 0,
+    }
+    return render(request, 'shipments/packing_list_print.html', context)
 
 @login_required
 def shipment_file_send_to_declaration_view(request, pk):
@@ -2123,6 +2476,8 @@ def shipment_finalize(request, pk):
             'fee_percentage': shipment.fee_percentage or Decimal('0'),
             'currency': shipment.currency or 'LYD',
             'exchange_rate': shipment.exchange_rate or Decimal('0'),
+            'declar_number': shipment.declar_number if shipment.declar_number != '-' else '',
+            'declar_approved_at': shipment.declar_approved_at,
         }
         form = ShipmentFinalizeForm(instance=shipment, initial=initial, request=request)
 
@@ -2137,6 +2492,7 @@ def shipment_finalize(request, pk):
         'expenses_count': expenses_count,
         'preview': preview,
     })
+
 @login_required
 @transaction.atomic
 def shipment_expense_create(request, shipment_pk=None):
@@ -2151,6 +2507,7 @@ def shipment_expense_create(request, shipment_pk=None):
                 expense = form.save()
                 _sync_shipment_expense_to_expense(expense, 0, None, request.user)
                 expense.shipment.recalculate_total_expenses()
+                sync_shipment_supplier_payment( expense,user=request.user)
 
                 _adjust_supplier_debt(expense.supplier, expense.remaining_amount or Decimal('0'))
 
@@ -2203,6 +2560,7 @@ def shipment_expense_update(request, pk):
                 _sync_shipment_expense_to_expense(
                     expense, old_paid=old_paid, old_wallet=old_wallet, user=request.user
                 )
+                sync_shipment_supplier_payment( expense,user=request.user)
 
                 if old_supplier and expense.supplier and old_supplier.pk == expense.supplier.pk:
                     delta = (expense.remaining_amount or Decimal('0')) - old_remaining
@@ -2213,7 +2571,6 @@ def shipment_expense_update(request, pk):
                     if expense.supplier:
                         _adjust_supplier_debt(expense.supplier, expense.remaining_amount or Decimal('0'))
 
-                _sync_supplier_payment(expense, user=request.user)
 
                 new_paid = Decimal(expense.paid_from_due_amount or 0)
                 new_wallet = expense.wallet
@@ -2380,7 +2737,6 @@ def shipment_expense_list(request):
         },
     })
 
-
 @login_required
 def shipment_invoice_print(request, pk):
     shipment = get_object_or_404(ShipmentFile, pk=pk)
@@ -2424,10 +2780,8 @@ def shipment_invoice_print(request, pk):
         })
 
     grand_total_expenses = sum(r['total_amount'] for r in rows)
-
     fee_amount = _dec(shipment.fee_amount)
-
-    grand_grand_total = grand_total_expenses  + fee_amount
+    grand_grand_total = grand_total_expenses + fee_amount
 
     exchange_rate = _dec(shipment.exchange_rate)
     is_foreign_currency = shipment.currency != 'LYD'
@@ -2445,12 +2799,17 @@ def shipment_invoice_print(request, pk):
     grand_total_expenses_foreign = to_foreign(grand_total_expenses)
     grand_grand_total_foreign = to_foreign(grand_grand_total)
 
-    customer = shipment.customer
-    customer_debts = {
-        'lyd': _dec(customer.lyd_debt_balance),
-        'usd': _dec(customer.usd_debt_balance),
-        'eur': _dec(customer.eur_debt_balance),
-    }
+    bill = shipment.bills_of_lading.first()  
+    bill_number = bill.bill_number if bill else '-'
+    vessel_name = bill.vessel_name if bill else '-'
+    total_packages = bill.total_packages if bill else 0
+    containers_count = bill.containers.count() if bill else 0
+
+    if not containers_count:
+        containers_count = sum(b.containers.count() for b in shipment.bills_of_lading.all())
+
+    if not total_packages:
+        total_packages = sum(b.total_packages or 0 for b in shipment.bills_of_lading.all())
 
     context = {
         'shipment': shipment,
@@ -2464,13 +2823,19 @@ def shipment_invoice_print(request, pk):
         'fee_amount_foreign': fee_amount_foreign,
         'grand_total_expenses_foreign': grand_total_expenses_foreign,
         'grand_grand_total_foreign': grand_grand_total_foreign,
-        'customer_debts': customer_debts,
         'notes': shipment.notes,
         'lang': lang,
         'is_rtl': lang == 'ar',
+
+        'bill_number': bill_number,
+        'containers_count': containers_count,
+        'total_packages': total_packages,
+        'shipping_agent': shipment.shipping_agent or '-',
+        'declar_number': shipment.declar_number or '-',
+        'declar_approved_at': shipment.declar_approved_at,
+        'vessel_name': vessel_name,
     }
     return render(request, 'shipments/invoice_print.html', context)
-
 
 @login_required
 def shipment_jl_print(request, pk):
@@ -2485,28 +2850,19 @@ def shipment_jl_print(request, pk):
         .order_by('created_at')
     )
 
-    containers = []
-    for bill in bills:
-        containers.extend(list(bill.containers.all()))
-
-    type_counts = {}
-    for c in containers:
-        label = (c.container_type or '').strip() or 'غير محدد'
-        type_counts[label] = type_counts.get(label, 0) + 1
-
-    containers_summary = '، '.join(
-        f'{count} حاوية {label}'
-        for label, count in type_counts.items()
-    )
+  
+   
 
     total_packages = sum((b.total_packages or 0) for b in bills)
+   
+    kind = 'طرد'
 
-    if containers_summary and total_packages > 0:
-        packages_summary = f'{containers_summary} ({total_packages} طرد)'
-    elif containers_summary:
-        packages_summary = containers_summary
-    elif total_packages > 0:
-        packages_summary = f'{total_packages} طرد'
+    if  bills[0].goods_kind == 'سيارات':
+        kind = 'سيارات'
+
+    if  total_packages > 0:
+        packages_summary = f'{total_packages} {kind}'
+   
     else:
         packages_summary = '—'
 

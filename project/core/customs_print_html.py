@@ -4,15 +4,23 @@ from pathlib import Path
 
 from django.conf import settings
 from django.utils.html import escape
-
+import threading
 from . import customs_print_config as cfg
 from .customs_print import (P1_T1_LABELS, P1_T2_LABELS, SUPP_LABELS,
                             build_header, build_table1, build_table2, fmt )
 
-KX = cfg.A4_W_MM / cfg.PAGE_W_PX
-KY = cfg.A4_H_MM / cfg.PAGE_H_PX
-PT = 0.3528  # ملم لكل نقطة
 
+PT = 0.3528  
+_ctx = threading.local()
+
+
+def _geometry(preview):
+    kx = cfg.PAPER_W_MM / cfg.PAGE_W_PX
+    ky = cfg.PAPER_H_MM / cfg.PAGE_H_PX
+    if preview:   
+        return {'kx': kx, 'ky': ky, 'page_w': cfg.PAPER_W_MM, 'page_h': cfg.PAPER_H_MM, 'ox0': 0, 'oy0': 0}
+    return {'kx': kx, 'ky': ky, 'page_w': cfg.PAGE_W_MM, 'page_h': cfg.PAGE_H_MM,
+            'ox0': cfg.PAGE_ORIGIN_X_MM, 'oy0': cfg.PAGE_ORIGIN_Y_MM}
 
 def _offset(page_no):
     off = getattr(settings, 'CUSTOMS_PRINT_OFFSET', {}).get(page_no, {})
@@ -22,9 +30,10 @@ def _offset(page_no):
 def _field(page_no, spec, text, label, calibrate):
     x_px, y_px, w_px, size = spec
     ox, oy = _offset(page_no)
-    width = w_px * KX
-    right = cfg.A4_W_MM - x_px * KX - ox
-    top = y_px * KY - size * PT * 0.85 - oy
+    g = _ctx.geo
+    width = w_px * g['kx']
+    right = g['page_w'] - (x_px * g['kx'] - g['ox0']) - ox
+    top = (y_px * g['ky'] - g['oy0']) - size * PT * 0.85 - oy
     text = '' if text in (None, '') else str(text)
     if not text and not calibrate:
         return ''
@@ -122,6 +131,8 @@ def build_declaration_html(shipment, calibrate=False, form=False, boxes=False):
     bg_mode = 'full' if (calibrate or form) else None
     if boxes:
         bg_mode = 'faded'
+
+    _ctx.geo = _geometry(preview=bool(calibrate or form or boxes))    
     calibrate = boxes  
     missing = bool(bg_mode) and not _bg_src(1)
     h, bills, invs = build_header(shipment)
@@ -147,7 +158,8 @@ def build_declaration_html(shipment, calibrate=False, form=False, boxes=False):
         body += _table(2, cfg.SUPP_T1, cfg.SUPP_T1_FIRST_BASE, cfg.SUPP_T1_PITCH, cfg.SUPP_T1_ROWS, c1, calibrate, SUPP_LABELS)
         body += _table(2, cfg.SUPP_T2, cfg.SUPP_T2_FIRST_BASE, cfg.SUPP_T2_PITCH, cfg.SUPP_T2_ROWS, c2, calibrate, SUPP_LABELS)
         pages.append(_page(2, body, bg_mode))
-
+    g = _ctx.geo
+    css = CSS.replace('__PW__', f"{g['page_w']:g}").replace('__PH__', f"{g['page_h']:g}")
     bar = ('<div class="bar">'
            
            '<button onclick="window.print()">طباعة</button> '
@@ -156,5 +168,5 @@ def build_declaration_html(shipment, calibrate=False, form=False, boxes=False):
               '</b>' if missing else '')
            + '</div>')
     return (f'<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">'
-            f'<title>إقرار {escape(str(shipment.file_number))}</title><style>{CSS}</style></head>'
+            f'<title>إقرار {escape(str(shipment.file_number))}</title><style>{css}</style></head>'
             f'<body>{bar}<div class="wrap">{"".join(pages)}</div><script>{JS}</script></body></html>')

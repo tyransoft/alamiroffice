@@ -18,12 +18,7 @@ from .models import DocumentData, PageData, TextBlock
 
 
 class SharedExtractionEngine:
-    """
-    محرك الاستخراج المشترك (الخطوة 1):
-    - يستخرج النص الأصلي (Native) مع الإحداثيات باستخدام PyMuPDF.
-    - يستخرج النص عبر OCR مع الإحداثيات باستخدام Tesseract عند الحاجة أو دائماً للمقارنة.
-    - يدعم أيضاً التحميل من مخرجات مسبقة (JSON / TXT) للمقارنة والاختبار.
-    """
+   
 
     def __init__(
         self,

@@ -23,6 +23,7 @@ PORTS: Dict[str, Tuple[str, Tuple[str, ...]]] = {
     "ISTANBUL": ("TRIST", ("ISTANBUL",)),
     "MERSIN": ("TRMER", ("MERSIN",)),
     "IZMIR": ("TRIZM", ("IZMIR",)),
+    "DERINCE": ("TRDRC", ("DERINCE",)),
     "ALIAGA": ("TRALI", ("ALIAGA",)),
     "GEMLIK": ("TRGEM", ("GEMLIK",)),
     "KOCAELI": ("TRKOC", ("KOCAELI", "EVYAP", "EVYAP KOCAELI", "EVYAP PORT")),

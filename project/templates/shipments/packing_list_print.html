@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>نموذج تثمين وإحصاء — {{ shipment.file_number }}</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #e5e5e5;
+    font-family: 'Amiri', 'Noto Naskh Arabic', 'Traditional Arabic', 'Times New Roman', serif;
+    color: #000;
+    display: flex;
+    justify-content: center;
+    padding: 20px 0;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ورقة A4 بالعرض */
+  .page {
+    width: 297mm;
+    height: 210mm;
+    background: #fff;
+    padding: 8mm 10mm;
+    box-shadow: 0 4px 24px rgba(0,0,0,.25);
+    font-size: 9.5pt;
+    line-height: 1.4;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ═══ الترويسة ═══ */
+  .header {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr 1fr;
+    align-items: start;
+    margin-bottom: 3mm;
+    font-size: 9pt;
+    font-weight: 700;
+  }
+  .header-right { text-align: right; line-height: 1.5; }
+  .header-center { text-align: center; }
+  .header-center .title { font-size: 11.5pt; font-weight: 700; }
+  .header-left { text-align: left; line-height: 1.5; }
+
+  /* ═══ شريط المعلومات ═══ */
+  .info-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2mm 10mm;
+    margin: 3mm 0 3mm 0;
+    font-size: 9.5pt;
+    font-weight: 700;
+  }
+  .info-item { display: flex; gap: 4px; }
+  .info-item .lbl { white-space: nowrap; }
+  .info-item .val { flex: 1; border-bottom: 0.3mm dotted #000; padding: 0 2mm; }
+
+  /* ═══ الجدول ═══ */
+  table.customs-table {
+    width: 100%;
+    border-collapse: collapse;
+    border: 0.4mm solid #000;
+    table-layout: fixed;
+    margin-bottom: 3mm;
+    flex: 1;
+  }
+  table.customs-table th {
+    background: #fff;
+    border: 0.35mm solid #000;
+    padding: 1.5mm 1mm;
+    font-size: 8.5pt;
+    font-weight: 700;
+    text-align: center;
+    height: 10mm;
+    vertical-align: middle;
+    line-height: 1.3;
+  }
+  table.customs-table td {
+    border: 0.3mm solid #000;
+    height: 7mm;
+    padding: 0.8mm 1.2mm;
+    font-size: 9pt;
+    font-weight: 700;
+    vertical-align: middle;
+    text-align: center;
+  }
+  .col-no       { width: 4%; }
+  .col-desc     { width: 24%; }
+  .col-tariff   { width: 13%; }
+  .col-qty      { width: 15%; }
+  .col-unit     { width: 9%; }
+  .col-words    { width: 14%; }
+  .col-customs  { width: 11%; }
+  .col-fees     { width: 5%; }
+  .col-excise   { width: 5%; }
+
+  /* ═══ التوقيعات ═══ */
+  .signatures {
+    margin-top: 3mm;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 3mm 10mm;
+    font-size: 9pt;
+    font-weight: 700;
+  }
+  .sig-block { line-height: 1.8; }
+  .sig-block .title { margin-bottom: 1mm; }
+  .sig-block .dotted { border-bottom: 0.3mm dotted #000; height: 5mm; margin-bottom: 2mm; }
+
+  /* ═══ الملاحظة ═══ */
+  .note {
+    margin-top: 3mm;
+    font-size: 8.5pt;
+    font-weight: 700;
+    display: flex;
+    justify-content: space-between;
+    border-top: 0.4mm solid #000;
+    padding-top: 1.5mm;
+  }
+
+  /* ═══ شريط الطباعة ═══ */
+  .print-toolbar {
+    position: fixed; top: 16px; left: 16px; display: flex; gap: 8px; z-index: 1000;
+  }
+  .print-btn, .back-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 10px 18px;
+    font-family: 'Tajawal', sans-serif; font-size: 14px; font-weight: 700;
+    border-radius: 10px; border: none; cursor: pointer; text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0,0,0,.15); transition: all 0.2s;
+  }
+  .print-btn { background: linear-gradient(135deg, #E08A2B 0%, #B5650F 100%); color: #fff; }
+  .back-btn { background: #fff; color: #5e6e66; border: 1.5px solid #f0e0cc; }
+
+  /* ═══ نافذة اختيار الوزن/العدد ═══ */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,.5);
+    display: none; align-items: center; justify-content: center; z-index: 2000;
+  }
+  .modal-backdrop.show { display: flex; }
+  .modal {
+    background: #fff; border-radius: 16px; padding: 24px 28px;
+    width: 360px; max-width: 90%; box-shadow: 0 20px 50px rgba(0,0,0,.3);
+    text-align: center;
+  }
+  .modal h3 { font-size: 16pt; color: #B5650F; margin-bottom: 14px; }
+  .modal p { font-size: 10pt; color: #555; margin-bottom: 18px; }
+  .modal-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .modal-btn {
+    flex: 1; min-width: 120px;
+    padding: 12px 16px; border-radius: 10px; border: none; cursor: pointer;
+    font-family: inherit; font-size: 13px; font-weight: 700; transition: all .2s;
+  }
+  .modal-btn.weight { background: #E08A2B; color: #fff; }
+  .modal-btn.weight:hover { background: #B5650F; }
+  .modal-btn.count { background: #3E3E3E; color: #fff; }
+  .modal-btn.count:hover { background: #222; }
+  .modal-btn.cancel { background: #f0f0f0; color: #555; flex: 0 0 auto; min-width: 80px; }
+
+  /* ═══ إعدادات الصفحة: A4 بالعرض ═══ */
+  @page {
+    size: A4 landscape;
+    margin: 0;
+  }
+
+  @media print {
+    body {
+      background: #fff;
+      padding: 0;
+      margin: 0;
+      display: block;
+    }
+    .page {
+      width: 297mm;
+      height: 210mm;
+      box-shadow: none;
+      margin: 0;
+      page-break-inside: avoid;
+      page-break-after: avoid;
+    }
+    .print-toolbar,
+    .modal-backdrop { display: none !important; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+
+  @media screen and (max-width: 700px) {
+    body { padding: 10px; overflow-x: auto; }
+    .page { min-width: 297mm; }
+  }
+</style>
+</head>
+<body>
+
+<div class="print-toolbar">
+  <button type="button" class="print-btn" onclick="openPrintChoice()"> طباعة</button>
+  <a href="javascript:history.back()" class="back-btn"> رجوع</a>
+</div>
+
+<!-- نافذة اختيار الوزن / العدد -->
+<div class="modal-backdrop" id="printChoiceModal">
+  <div class="modal">
+    <h3> طريقة الطباعة</h3>
+    <div class="modal-btns">
+      <button type="button" class="modal-btn weight"
+              onclick="printWithMode('weight')"
+              {% if not has_weight %}disabled style="opacity:.4;cursor:not-allowed;"{% endif %}>
+         وزن (طن)
+      </button>
+      <button type="button" class="modal-btn count"
+              onclick="printWithMode('count')"
+              {% if not has_packages %}disabled style="opacity:.4;cursor:not-allowed;"{% endif %}>
+         عدد (طرود)
+      </button>
+      <button type="button" class="modal-btn cancel" onclick="closePrintChoice()">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- الصفحة -->
+<div class="page">
+
+  <!-- الترويسة -->
+  <div class="header">
+    <div class="header-right">
+      <div>مركز جمرك {{ customs_center }}</div>
+      <div>مقدم الإقرار : {{ declarant }}</div>
+      <div>التاريخ: {{ print_date|date:"Y/m/d" }}</div>
+    </div>
+    <div class="header-center">
+      <div class="title">نموذج تثمين و إحصاء و احتساب الضريبة الجمركية</div>
+    </div>
+    <div class="header-left"></div>
+  </div>
+
+  <!-- شريط المعلومات -->
+  <div class="info-bar">
+    <div class="info-item">
+      <span class="lbl">اسم المستورد :</span>
+      <span class="val">{{ customer.full_name }}</span>
+    </div>
+    <div class="info-item">
+      <span class="lbl">رقم الملف :</span>
+      <span class="val">{{ shipment.file_number }}</span>
+    </div>
+  </div>
+
+  <!-- الجدول -->
+  <table class="customs-table">
+    <thead>
+      <tr>
+        <th class="col-no">ت</th>
+        <th class="col-desc">نوع البضاعة</th>
+        <th class="col-tariff">بند التعريفة</th>
+        <th class="col-qty">الكمية + وحدة القياس</th>
+        <th class="col-unit">سعر الوحدة</th>
+        <th class="col-words">القيمة بالحروف</th>
+        <th class="col-customs">القيمة للأغراض الجمركية</th>
+        <th class="col-fees">قيمة الرسوم</th>
+        <th class="col-excise">قيمة ضريبة الاستهلاك</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+      <tr>
+        <td>{{ row.index }}</td>
+        <td>{{ row.goods_desc }}</td>
+        <td>{{ row.tariff_code }}</td>
+        <td>{{ row.qty_text }}</td>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <!-- التوقيعات -->
+  <div class="signatures">
+    <div class="sig-block">
+      <div class="title">صاحب الشأن أو وكيله /</div>
+      <div class="dotted"></div>
+      <div class="dotted"></div>
+    </div>
+    <div class="sig-block">
+      <div class="title">المفتش /</div>
+      <div class="dotted"></div>
+      <div class="dotted"></div>
+    </div>
+    <div class="sig-block">
+      <div class="title">لجنة التثمين /</div>
+      <div class="dotted"></div>
+      <div class="dotted"></div>
+    </div>
+    <div class="sig-block">
+      <div class="title">الإحصاء /</div>
+      <div class="dotted"></div>
+      <div class="dotted"></div>
+    </div>
+  </div>
+
+  <div class="note">
+    <span>ملاحظة: على أن يتم ادخال جميع بيانات الإقرار في الحاسوب</span>
+    <span>الإدارة العامة للتخطيط و التدريب</span>
+  </div>
+
+</div>
+
+<script>
+  function openPrintChoice() {
+    document.getElementById('printChoiceModal').classList.add('show');
+  }
+  function closePrintChoice() {
+    document.getElementById('printChoiceModal').classList.remove('show');
+  }
+  function printWithMode(mode) {
+    closePrintChoice();
+    const url = new URL(window.location.href);
+    url.searchParams.set('qty_mode', mode);
+    url.searchParams.set('autoprint', '1');
+    window.location.href = url.toString();
+  }
+</script>
+
+{% if request.GET.autoprint == '1' %}
+<script>
+  window.addEventListener('load', function () {
+    setTimeout(function () { window.print(); }, 300);
+  });
+</script>
+{% endif %}
+
+</body>
+</html>

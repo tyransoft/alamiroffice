@@ -26,17 +26,41 @@ SECRET_KEY = 'django-insecure-0hqnm(5$-b_mmrb3ucvzhqj$w7z))sisgl03yqwyim&5tk=)^z
 
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
+
+if DEBUG:
+  DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': BASE_DIR / 'db.sqlite3',
+    }
+  }
+  ALLOWED_HOSTS = [ ]
 
 
-
-ALLOWED_HOSTS = [
+else:  
+  DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.mysql',
+        'NAME': 'alameerl_system',
+        'USER': 'alameerl_moad',
+        'PASSWORD': 'C~)i]^vv3qq{yde-',
+        'HOST': 'localhost',
+        'PORT': '3306',
+        'OPTIONS': {
+            'charset': 'utf8mb4',
+        },
+    }
+   }
+  
+  ALLOWED_HOSTS = [
     'system.alameer.ly',
-]
+  ]
 
-CSRF_TRUSTED_ORIGINS = [
+  CSRF_TRUSTED_ORIGINS = [
     'https://system.alameer.ly',
-]
+  ]
+
 # Application definition
 
 INSTALLED_APPS = [
@@ -82,20 +106,6 @@ WSGI_APPLICATION = 'project.wsgi.application'
 
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
-
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'alameerl_system',
-        'USER': 'alameerl_moad',
-        'PASSWORD': 'C~)i]^vv3qq{yde-',
-        'HOST': 'localhost',
-        'PORT': '3306',
-        'OPTIONS': {
-            'charset': 'utf8mb4',
-        },
-    }
-}
 
 # Password validation
 # https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators
@@ -174,3 +184,5 @@ SESSION_COOKIE_AGE = 3600
 
 SESSION_SAVE_EVERY_REQUEST = True
 
+
+FORMAT_MODULE_PATH = ["project.formats"]

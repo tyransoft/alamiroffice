@@ -159,6 +159,7 @@ class ExtractionResult:
     declared_pages: Optional[int] = None
     received_pages: Optional[int] = None
     declared_containers: Optional[int] = None
+    doc_type: str = "bill_of_lading"  # أو release_instruction
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)

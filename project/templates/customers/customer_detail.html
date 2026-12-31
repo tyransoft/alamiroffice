@@ -128,12 +128,11 @@
 {% block content %}
 <div class="customer-detail-page">
 
-  <!-- ═══════════ بيانات العميل ═══════════ -->
   <div class="card">
     <div class="card-header">
       <div class="card-header-left">
         <span class="card-title">
-          <i class="bi bi-person-circle" style="color:#26966F;"></i>
+          
           بيانات العميل
         </span>
       </div>
@@ -141,6 +140,12 @@
         <a href="{% url 'payment_create' customer.pk %}" class="btn btn-outline btn-sm">
           <i class="bi bi-cash-stack"></i> تسديد جديد
         </a>
+        <a href="{% url 'customer_statement' customer.pk %}" class="btn btn-outline btn-sm">
+          <i class="bi bi-file-earmark-text"></i> كشف حساب
+        </a>
+        <a href="{% url 'customer_payments' customer.pk %}" class="btn btn-primary btn-sm">
+              <i class="bi bi-cash-coin"></i> دفعات
+            </a>
         <a href="{% url 'customers_list' %}" class="btn btn-outline btn-sm">
           <i class="bi bi-arrow-right"></i> العودة
         </a>
@@ -149,23 +154,23 @@
     <div class="card-body" style="padding:24px;">
       <div class="info-grid">
         <div class="info-item">
-          <span class="info-label"><i class="bi bi-person"></i> الاسم</span>
+          <span class="info-label"> الاسم</span>
           <span class="info-value">{{ customer.full_name }}</span>
         </div>
         <div class="info-item">
-          <span class="info-label"><i class="bi bi-telephone"></i> الهاتف</span>
+          <span class="info-label"> الهاتف</span>
           <span class="info-value">{{ customer.phone|default:"—" }}</span>
         </div>
         <div class="info-item">
-          <span class="info-label"><i class="bi bi-geo-alt"></i> العنوان</span>
+          <span class="info-label"> العنوان</span>
           <span class="info-value">{{ customer.address|default:"—" }}</span>
         </div>
         <div class="info-item">
-          <span class="info-label"><i class="bi bi-hash"></i> رقم الإحصاءة</span>
+          <span class="info-label"> رقم الإحصاءة</span>
           <span class="info-value">{{ customer.census_number|default:"—" }}</span>
         </div>
         <div class="info-item">
-          <span class="info-label"><i class="bi bi-activity"></i> الحالة</span>
+          <span class="info-label"> الحالة</span>
           <span class="info-value">
             {% if customer.is_active %}
               <span class="badge badge-success">نشط</span>
@@ -175,7 +180,7 @@
           </span>
         </div>
         <div class="info-item">
-          <span class="info-label"><i class="bi bi-calendar-event"></i> تاريخ الإضافة</span>
+          <span class="info-label"> تاريخ الإضافة</span>
           <span class="info-value">{{ customer.created_at|date:"Y-m-d" }}</span>
         </div>
       </div>
@@ -199,11 +204,7 @@
       <div class="stat-label">الدين باليورو</div>
       <div class="stat-sub">EUR</div>
     </div>
-    <div class="stat-card purple">
-      <div class="stat-number">{{ payments_count }}</div>
-      <div class="stat-label">عدد المدفوعات</div>
-      <div class="stat-sub">إجمالي {{ total_paid|floatformat:2|intcomma }} د.ل</div>
-    </div>
+    
   </div>
 
   <!-- ═══════════ الملخص المالي ═══════════ -->
@@ -211,7 +212,6 @@
     <div class="card-header">
       <div class="card-header-left">
         <span class="card-title">
-          <i class="bi bi-cash-coin" style="color:#26966F;"></i>
           الملخص المالي
         </span>
       </div>
@@ -221,64 +221,44 @@
       <div class="financial-grid">
         <!-- إيراد الفواتير -->
         <div class="fin-box revenue">
-          <div class="fin-label"><i class="bi bi-receipt"></i> إيراد الفواتير (ملف الشحنة)</div>
+          <div class="fin-label"> إيراد الشحنات </div>
           <div class="fin-value">{{ total_invoices_revenue|floatformat:2|intcomma }} <small>د.ل</small></div>
-          <div class="fin-sub">إجمالي قيمة الفواتير</div>
         </div>
 
         <!-- إيراد العمولات -->
         <div class="fin-box revenue">
-          <div class="fin-label"><i class="bi bi-percent"></i> إيراد العمولات</div>
+          <div class="fin-label"> إيراد العمولات</div>
           <div class="fin-value">{{ total_commission|floatformat:2|intcomma }} <small>د.ل</small></div>
-          <div class="fin-sub">مجموع عمولات المصروفات</div>
         </div>
 
-        <!-- إجمالي الإيرادات -->
-        <div class="fin-box revenue">
-          <div class="fin-label"><i class="bi bi-cash-stack"></i> إجمالي الإيرادات</div>
-          <div class="fin-value">{{ total_revenue|floatformat:2|intcomma }} <small>د.ل</small></div>
-          <div class="fin-sub">فواتير + عمولات</div>
-        </div>
 
         <!-- مصروفات بدون عمولة -->
         <div class="fin-box expense">
-          <div class="fin-label"><i class="bi bi-wallet2"></i> مصروفات الشحنات (بدون عمولة)</div>
+          <div class="fin-label"> مصروفات الشحنات (بدون عمولة)</div>
           <div class="fin-value">{{ total_expenses_no_commission|floatformat:2|intcomma }} <small>د.ل</small></div>
-          <div class="fin-sub">{{ expenses_count }} مصروف — تُطرح من الإيرادات</div>
         </div>
 
         <!-- الربح -->
         <div class="fin-box profit {% if total_profit >= 0 %}positive{% else %}negative{% endif %}">
-          <div class="fin-label"><i class="bi bi-graph-up-arrow"></i> إجمالي الأرباح</div>
+          <div class="fin-label"> إجمالي الأرباح</div>
           <div class="fin-value">{{ total_profit|floatformat:2|intcomma }} <small>د.ل</small></div>
-          <div class="fin-sub">إجمالي الإيرادات − مصروفات الشحنات</div>
         </div>
 
         <!-- نسبة الربحية -->
         <div class="fin-box margin {% if profit_margin >= 0 %}positive{% else %}negative{% endif %}">
-          <div class="fin-label"><i class="bi bi-speedometer2"></i> نسبة الربحية</div>
+          <div class="fin-label"> نسبة الربحية</div>
           <div class="fin-value">{{ profit_margin|floatformat:1 }}<small>%</small></div>
-          <div class="fin-sub">الربح ÷ إجمالي الإيرادات</div>
         </div>
       </div>
 
-      <!-- تفاصيل إضافية -->
-      <div style="margin-top:20px;padding-top:16px;border-top:1px dashed #e0e6e3;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;font-size:13px;color:#5e6e66;">
-        <div><strong>إجمالي إيراد الفواتير:</strong> {{ total_invoices_revenue|floatformat:2|intcomma }} د.ل</div>
-        <div><strong>إجمالي العمولات:</strong> {{ total_commission|floatformat:2|intcomma }} د.ل</div>
-        <div><strong>إجمالي الإيرادات:</strong> {{ total_revenue|floatformat:2|intcomma }} د.ل</div>
-        <div><strong>إجمالي المصروفات:</strong> {{ total_expenses|floatformat:2|intcomma }} د.ل</div>
-        <div><strong>عدد الشحنات:</strong> {{ shipments_count }}</div>
-        <div><strong>إجمالي المدفوعات:</strong> {{ total_paid|floatformat:2|intcomma }} د.ل</div>
-      </div>
+      
     </div>
   </div>
 
-  <!-- ═══════════ آخر الشحنات ═══════════ -->
   <div class="card" style="margin-top:20px;">
     <div class="card-header">
       <div class="card-header-left">
-        <span class="card-title"><i class="bi bi-box-seam" style="color:#26966F;"></i> آخر الشحنات</span>
+        <span class="card-title"> آخر الشحنات</span>
       </div>
     </div>
     <div class="table-responsive">
@@ -310,11 +290,10 @@
     </div>
   </div>
 
-  <!-- ═══════════ آخر المدفوعات ═══════════ -->
   <div class="card" style="margin-top:20px;">
     <div class="card-header">
       <div class="card-header-left">
-        <span class="card-title"><i class="bi bi-cash-stack" style="color:#26966F;"></i> آخر المدفوعات</span>
+        <span class="card-title"> آخر المدفوعات</span>
       </div>
     </div>
     <div class="table-responsive">

@@ -10,6 +10,7 @@ from .extractors import (
     extract_pattern_5_akkon,
     extract_pattern_6_arkas,
     extract_pattern_7_medkon,
+    extract_pattern_8_akkon_release,
 )
 
 PATTERN_DISPATCHER: Dict[str, Callable[[DocumentData], ExtractionResult]] = {
@@ -20,6 +21,7 @@ PATTERN_DISPATCHER: Dict[str, Callable[[DocumentData], ExtractionResult]] = {
     "PATTERN_5_AKKON_ATTACHED_SPEC": extract_pattern_5_akkon,
     "PATTERN_6_ARKAS_DENSE_TERMS": extract_pattern_6_arkas,
     "PATTERN_7_MEDKON": extract_pattern_7_medkon,
+    "PATTERN_8_AKKON_RELEASE": extract_pattern_8_akkon_release,
 }
 
 

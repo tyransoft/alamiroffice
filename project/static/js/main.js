@@ -140,3 +140,30 @@ navItems.forEach(function(item) {
     }, { once: true });
   }
 })();    
+
+document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' || e.isComposing) return;
+
+    const field = e.target;
+    if (!['INPUT', 'SELECT'].includes(field.tagName)) return;   
+    if (['submit', 'button', 'reset', 'image', 'file'].includes(field.type)) return;
+
+    const form = field.closest('form');
+    if (!form) return;
+
+    e.preventDefault();
+
+    if (e.shiftKey || e.ctrlKey || e.altKey || e.metaKey) return;
+
+    const fields = Array.from(form.querySelectorAll('input, select, textarea')).filter(el =>
+        !el.disabled &&
+        !['hidden', 'submit', 'button', 'reset', 'image'].includes(el.type) &&
+        el.tabIndex >= 0 &&
+        el.getClientRects().length > 0
+    );
+
+    const index = fields.indexOf(field);
+    if (index !== -1 && index < fields.length - 1) {
+        fields[index + 1].focus();
+    }
+}, true);

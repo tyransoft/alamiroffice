@@ -10,6 +10,7 @@ PATTERN_DEFINITIONS: Dict[str, str] = {
     "PATTERN_4_COSCO_MULTI_VEHICLES": "النمط 4: بوليصة COSCO متعددة الصفحات مزدحمة بالسيارات (قائمة طويلة + شروط)",
     "PATTERN_5_AKKON_ATTACHED_SPEC": "النمط 5: نموذج AKKON مع مرفق تفصيلي للحاويات",
     "PATTERN_6_ARKAS_DENSE_TERMS": "النمط 6: نموذج ARKAS (صفحة بيانات كثيفة + صفحة شروط)",
+    "PATTERN_8_AKKON_RELEASE": "النمط 8: AKKON RELEASE INSTRUCTION (أمر إفراج وليس بوليصة)",
     "PATTERN_7_MEDKON": "النمط 7: نموذج MEDKON LINES (جدول حاويات PIECES/TARE/CARGO GROSS)",
 }
 
@@ -158,6 +159,7 @@ def classify_bill_pattern(doc: DocumentData) -> PatternClassification:
         scores["PATTERN_5_AKKON_ATTACHED_SPEC"] += 0.15
         signals["PATTERN_5_AKKON_ATTACHED_SPEC"].append("صفحة ثانية مخصصة لتفاصيل الحاويات دون سيارات")
 
+    # --- تقييم النمط 6: ARKAS ---
     if re.search(r"\bARKAS\b", p1_combined) or "ARKU" in all_combined:
         scores["PATTERN_6_ARKAS_DENSE_TERMS"] += 0.55
         signals["PATTERN_6_ARKAS_DENSE_TERMS"].append("وجود علامة ARKAS / حاوية ARKU")
@@ -168,6 +170,7 @@ def classify_bill_pattern(doc: DocumentData) -> PatternClassification:
         scores["PATTERN_6_ARKAS_DENSE_TERMS"] += 0.18
         signals["PATTERN_6_ARKAS_DENSE_TERMS"].append("صفحتان بـ OCR (بيانات كثيفة + صفحة شروط)")
 
+    # --- تقييم النمط 7: MEDKON ---
     if re.search(r"\bMEDKON\b|MED[ «]?KON", p1_combined) or re.search(r"\bMEDALI?BEN\d", p1_combined):
         scores["PATTERN_7_MEDKON"] += 0.55
         signals["PATTERN_7_MEDKON"].append("وجود علامة MEDKON / MEDKON LINES")
@@ -178,7 +181,18 @@ def classify_bill_pattern(doc: DocumentData) -> PatternClassification:
         scores["PATTERN_7_MEDKON"] += 0.15
         signals["PATTERN_7_MEDKON"].append("أعمدة TARE / CARGO GROSS WEIGHT")
     if scores["PATTERN_7_MEDKON"] >= 0.55:
+        # SIDRA تُعطي نقاط "بضائع عامة" لأي بوليصة 40HC؛ لا تنافس علامة Medkon الصريحة
         scores["PATTERN_1_SIDRA_GENERAL"] = min(scores["PATTERN_1_SIDRA_GENERAL"], 0.3)
+
+    # --- تقييم النمط 8: AKKON RELEASE INSTRUCTION (وثيقة مختلفة عن بوليصة AKKON) ---
+    if re.search(r"RELEASE\s+INSTRUCTION", p1_combined):
+        scores["PATTERN_8_AKKON_RELEASE"] += 0.60
+        signals["PATTERN_8_AKKON_RELEASE"].append("عنوان RELEASE INSTRUCTION")
+        if re.search(r"\bAKKON\b|AKKIZT", p1_combined):
+            scores["PATTERN_8_AKKON_RELEASE"] += 0.30
+            signals["PATTERN_8_AKKON_RELEASE"].append("AKKON / AKKIZT")
+        if re.search(r"QTTY\s+OF\s+CONTAINERS|RELEASE\s+REF\s+NO", p1_combined):
+            scores["PATTERN_8_AKKON_RELEASE"] += 0.08
 
     best_pattern_id = max(scores, key=lambda k: scores[k])
     best_score = round(min(scores[best_pattern_id], 0.99), 4)

@@ -1,0 +1,307 @@
+{% load static %}<!DOCTYPE html>
+<html lang="{{ lang }}" dir="{% if is_rtl %}rtl{% else %}ltr{% endif %}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>
+  {% if lang == 'ar' %}كشف حساب{% elif lang == 'en' %}Statement of Account{% else %}Hesap Ekstresi{% endif %}
+  - {{ customer.full_name }}
+</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: {% if lang == 'ar' %}"Cairo", "Tajawal", Tahoma, Arial, sans-serif{% else %}"DejaVu Sans", "Segoe UI", Tahoma, Arial, sans-serif{% endif %};
+    margin: 0 auto;
+    max-width: 210mm;
+    padding: 14px;
+    color: #1a1a1a;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  table { width: 100%; border-collapse: collapse; }
+  th, td {
+    border: 1px solid #e6d5c0;
+    padding: 7px 6px;
+    text-align: {% if is_rtl %}right{% else %}left{% endif %};
+  }
+  thead { display: table-header-group; }
+  tr { break-inside: avoid; }
+
+  /* ═══ الهيدر ═══ */
+  .brand {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-size: 15px;
+    font-weight: 800;
+    color: #E08A2B;
+  }
+  .brand img { height: 72px; object-fit: contain; }
+  .brand-sub {
+    font-size: 10px;
+    color: #555;
+    font-weight: 600;
+    margin-top: 2px;
+  }
+
+  .title {
+    text-align: center;
+    background: #fbeee0;
+    color: #B5650F;
+    font-size: 14px;
+    font-weight: 800;
+    border-color: #E08A2B !important;
+  }
+
+  .cols th {
+    background: #E08A2B;
+    color: #fff;
+    font-weight: 700;
+    font-size: 12.5px;
+    text-align: center;
+    border-color: #E08A2B !important;
+  }
+
+  .num {
+    white-space: nowrap;
+    font-weight: 700;
+    direction: ltr;
+    text-align: {% if is_rtl %}right{% else %}left{% endif %};
+  }
+  .date { white-space: nowrap; width: 1%; }
+
+  section { margin-bottom: 20px; }
+  .totals td {
+    font-weight: 800;
+    background: #fdf8f2;
+    color: #B5650F;
+    border-color: #E08A2B !important;
+  }
+  .summary th { background: #fbeee0; color: #B5650F; }
+  .meta {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 10px;
+    font-style: italic;
+    font-size: 11px;
+    color: #555;
+  }
+
+  /* ═══ شريط الأدوات ═══ */
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: end;
+    margin-bottom: 14px;
+    padding: 12px;
+    background: #fdf8f2;
+    border: 1px solid #f0e0cc;
+    border-radius: 10px;
+  }
+  .toolbar label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #B5650F;
+  }
+  .toolbar input, .toolbar select, .toolbar button, .toolbar a {
+    font: inherit;
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid #e6d5c0;
+    background: #fff;
+    color: #333;
+    text-decoration: none;
+    cursor: pointer;
+    font-size: 12.5px;
+  }
+  .toolbar input:focus, .toolbar select:focus { outline: 2px solid #E08A2B; }
+  .toolbar button[type="submit"] {
+    background: #E08A2B;
+    color: #fff;
+    border-color: #E08A2B;
+    font-weight: 700;
+  }
+  .toolbar button[type="submit"]:hover { background: #B5650F; }
+  .toolbar .print-btn {
+    background: linear-gradient(135deg, #E08A2B 0%, #B5650F 100%);
+    color: #fff;
+    border: none;
+    font-weight: 700;
+  }
+  .toolbar .print-btn:hover { transform: translateY(-1px); }
+
+  .warning {
+    background: #fff3cd;
+    border: 1px solid #e0b100;
+    padding: 8px;
+    margin-bottom: 12px;
+  }
+
+  @page {
+    size: A4;
+    margin: 10mm 10mm 14mm;
+    @bottom-left {
+      content: counter(page) " / " counter(pages);
+      font-size: 11px;
+      direction: ltr;
+      unicode-bidi: bidi-override;
+    }
+  }
+
+  @media print {
+    body { max-width: none; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .no-print { display: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<form method="get" class="toolbar no-print">
+  <input type="hidden" name="lang" value="{{ lang }}">
+
+  <label>من تاريخ<br>
+    <input type="date" name="from" value="{{ date_from|date:'Y-m-d' }}">
+  </label>
+  <label>إلى تاريخ<br>
+    <input type="date" name="to" value="{{ date_to|date:'Y-m-d' }}">
+  </label>
+  <button type="submit">
+    عرض
+  </button>
+  <a href="{{ request.path }}?lang={{ lang }}">
+   كل الفترة
+  </a>
+
+  <label>اللغة<br>
+    <select onchange="window.location.href='?lang='+this.value+'&from={{ date_from|date:'Y-m-d' }}&to={{ date_to|date:'Y-m-d' }}'">
+      <option value="ar" {% if lang == 'ar' %}selected{% endif %}>العربية</option>
+      <option value="en" {% if lang == 'en' %}selected{% endif %}>English</option>
+      <option value="tr" {% if lang == 'tr' %}selected{% endif %}>Türkçe</option>
+    </select>
+  </label>
+
+  <button type="button" class="print-btn" onclick="window.print()">
+     {% if lang == 'ar' %}طباعة{% elif lang == 'en' %}Print{% else %}Yazdır{% endif %}
+  </button>
+</form>
+
+<!-- ═══ الأقسام ═══ -->
+{% for s in sections %}{% if s.show_table %}
+<section>
+  <table>
+    <thead>
+      <tr><th colspan="5" style="border-color:#E08A2B;">
+        <div class="brand">
+          <div>
+            {% if lang == 'ar' %}مكتب الأمير للتخليص الجمركي{% elif lang == 'en' %}Office of the Ameer for Customs Clearance{% else %}Ameer Gümrük Müşavirliği{% endif %}
+            <div class="brand-sub">
+              {% if lang == 'ar' %}والأعمال المكملة لها{% elif lang == 'en' %}And Complementary Services{% else %}Ve Tamamlayıcı Hizmetler{% endif %}
+            </div>
+          </div>
+          <img src="{% static 'images/logo.png' %}" alt="" onerror="this.remove()">
+        </div>
+      </th></tr>
+      <tr><th colspan="5" class="title">
+        {% if lang == 'ar' %}كشف الحساب{% elif lang == 'en' %}Statement of Account{% else %}Hesap Ekstresi{% endif %}
+        # {{ customer.full_name }} — {{ s.name }}
+        {% if date_from %} — {% if lang == 'ar' %}من{% elif lang == 'en' %}From{% else %}Başlangıç{% endif %} {{ date_from|date:"d-m-Y" }}{% endif %}
+        {% if date_to %} — {% if lang == 'ar' %}إلى{% elif lang == 'en' %}To{% else %}Bitiş{% endif %} {{ date_to|date:"d-m-Y" }}{% endif %}
+      </th></tr>
+      <tr class="cols">
+        <th>{% if lang == 'ar' %}التاريخ{% elif lang == 'en' %}Date{% else %}Tarih{% endif %}</th>
+        <th>{% if lang == 'ar' %}التفاصيل{% elif lang == 'en' %}Description{% else %}Açıklama{% endif %}</th>
+        <th>{% if lang == 'ar' %}عليه{% elif lang == 'en' %}Debit{% else %}Borç{% endif %}</th>
+        <th>{% if lang == 'ar' %}له{% elif lang == 'en' %}Credit{% else %}Alacak{% endif %}</th>
+        <th>{% if lang == 'ar' %}الرصيد{% elif lang == 'en' %}Balance{% else %}Bakiye{% endif %}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% if s.has_opening %}
+      <tr>
+        <td class="date">{{ date_from|date:"d-m-Y" }}</td>
+        <td colspan="3">
+          {% if lang == 'ar' %}رصيد سابق{% elif lang == 'en' %}Opening Balance{% else %}Açılış Bakiyesi{% endif %}
+        </td>
+        <td class="num"><bdi>{{ s.opening }}</bdi></td>
+      </tr>
+      {% endif %}
+      {% for row in s.rows %}
+      <tr>
+        <td class="date">{{ row.date|date:"d-m-Y" }}</td>
+        <td>{{ row.description }}</td>
+        <td class="num">{{ row.debit }}</td>
+        <td class="num">{{ row.credit }}</td>
+        <td class="num">{{ row.balance }}</td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="5" style="text-align:center;color:#999;padding:16px;">
+          {% if lang == 'ar' %}لا توجد حركات في هذه الفترة{% elif lang == 'en' %}No transactions in this period{% else %}Bu dönemde işlem yok{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+      <tr class="totals">
+        <td colspan="2">
+          {% if lang == 'ar' %}إجمالي العمليات{% elif lang == 'en' %}Total Transactions{% else %}Toplam İşlemler{% endif %} - {{ s.name }}
+        </td>
+        <td class="num">{{ s.total_debit }}</td>
+        <td class="num">{{ s.total_credit }}</td>
+        <td></td>
+      </tr>
+      <tr class="totals">
+        <td colspan="2">
+          {% if lang == 'ar' %}الإجمالي{% elif lang == 'en' %}Total{% else %}Toplam{% endif %} - {{ s.closing_label }}
+        </td>
+        <td colspan="3"><bdi>{{ s.closing }}</bdi> {{ s.name }}</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+{% endif %}{% endfor %}
+
+<!-- ═══ الملخص ═══ -->
+<section class="summary">
+  {% if received %}
+  <p style="font-size:12.5px;margin-bottom:8px;">
+    <b>
+      {% if lang == 'ar' %}إجمالي المدفوع{% elif lang == 'en' %}Total Paid{% else %}Toplam Ödenen{% endif %}
+      {% if date_from or date_to %}
+        {% if lang == 'ar' %}خلال الفترة{% elif lang == 'en' %}during the period{% else %}dönem içinde{% endif %}
+      {% endif %}:
+    </b>
+    {% for r in received %}<bdi>{{ r.amount }}</bdi> {{ r.name }}{% if not forloop.last %} ، {% endif %}{% endfor %}
+  </p>
+  {% endif %}
+
+  <table>
+    <thead>
+      <tr>
+        <th colspan="3" class="title">
+          {% if lang == 'ar' %}المتبقي عليكم{% elif lang == 'en' %}Your Debt{% else %} Güncel Bakiye{% endif %}
+          ({% if lang == 'ar' %}حتى{% elif lang == 'en' %}as of{% else %}tarihi itibarıyla{% endif %} {{ today|date:"d-m-Y" }})
+        </th>
+      </tr>
+    </thead>
+    <tbody class="totals">
+      {% for s in sections %}
+      <tr>
+        <td>{{ s.name }}</td>
+        <td>{{ s.current_label }}</td>
+        <td class="num">{{ s.current }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="meta">
+    <span>{{ customer.full_name }}</span>
+    <span>
+      {% if lang == 'ar' %}تاريخ الطباعة{% elif lang == 'en' %}Print Date{% else %}Yazdırma Tarihi{% endif %}: {{ today|date:"d-m-Y" }}
+    </span>
+  </div>
+</section>
+
+</body>
+</html>
