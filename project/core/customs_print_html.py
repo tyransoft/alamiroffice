@@ -89,7 +89,7 @@ def _bg_style(page_no):
 
 def _page(page_no, body, bg_mode):
     """bg_mode: None بدون خلفية، 'faded' للمعايرة، 'full' نموذج كامل مع البيانات."""
-    bg = ''
+    bg = f'<img class="bg {bg_mode}" src="{escape(src)}"{_bg_style(page_no)}>'
     if bg_mode:
         src = _bg_src(page_no)
         if src:
