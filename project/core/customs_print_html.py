@@ -75,6 +75,17 @@ def _bg_src(page_no):
         _bg_cache[page_no] = ('data:image/jpeg;base64,' + base64.b64encode(f.read_bytes()).decode()) if f.exists() else ''
     return _bg_cache[page_no]
 
+def _bg_style(page_no):
+    fr = getattr(cfg, 'FORM_FRAME_MM', {}).get(page_no)
+    if not fr:
+        return ''
+    left, top, right, bottom = fr
+    fx0, fy0, fx1, fy1 = cfg.FORM_FRAME_PX[page_no]
+    iw, ih = cfg.FORM_IMG_SIZE
+    sx = (cfg.PAPER_W_MM - left - right) / (fx1 - fx0)
+    sy = (cfg.PAPER_H_MM - top - bottom) / (fy1 - fy0)
+    return (f' style="inset:auto;left:{left - fx0 * sx:.2f}mm;top:{top - fy0 * sy:.2f}mm;'
+            f'width:{iw * sx:.2f}mm;height:{ih * sy:.2f}mm"')
 
 def _page(page_no, body, bg_mode):
     """bg_mode: None بدون خلفية، 'faded' للمعايرة، 'full' نموذج كامل مع البيانات."""
